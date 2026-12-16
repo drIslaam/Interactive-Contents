@@ -470,6 +470,38 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
 .mbGrid button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#ffffff07;font-size:14px;color:#dce6eb}
 .mbNote{font-size:12.5px;color:#9fb0bb;padding:2px 3px}
 @media(max-width:365px){#gridPanel{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 6px}.chips button,.seg button{font-size:11px;gap:4px}}
+
+/* one layout for every view: pinned time bar, collapsible options, then the model */
+body #space,body.mansions #space,body.celestial #space{display:flex;flex-direction:column;overflow:clip}
+body #world{flex:none;height:clamp(340px,52vh,620px);height:clamp(340px,52dvh,620px)}
+body main{grid-template-areas:"space info";grid-template-rows:auto;min-height:0;align-items:start}
+body.mansions main{grid-template-areas:"space";grid-template-rows:auto}
+@media(max-width:800px),(max-height:535px){body main{grid-template-areas:"space" "info";grid-template-rows:auto auto}}
+@media(max-height:535px){body #world{height:max(230px,58vh)}}
+body #manTime{position:sticky;top:0;z-index:5;display:grid;gap:7px;padding:8px 10px 9px;background:var(--surface);border-bottom:1px solid var(--line)}
+body #mtMore{justify-content:space-between}
+body #manTime{gap:4px;padding:7px 10px}
+body #manTime .mtRail input{height:19px}
+body #manTime .mtRail input::-webkit-slider-runnable-track{height:5px;border-radius:5px}
+body #manTime .mtRail input::-webkit-slider-thumb{width:17px;height:17px;margin-top:-6px;border-width:2px;box-shadow:0 0 0 1px #ffe35a,0 0 8px #ffe35a99}
+body #mtMore{min-height:30px}
+body .mtMoreText{margin:0}
+#mtNow[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+body #mtBody{padding:9px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+body #mtBody[hidden]{display:none}
+body:not(.mansions):not(.celestial) :is(.mtViews,.mtFocus,.mtSpeeds,.mtSun,#mtState){display:none}
+body:not(.mansions) #mtBody :is(.manLayers,#zodStrip){display:none}
+body #mtBody #time{display:block;border:0;border-radius:0;background:transparent;padding:0}
+body.mansions #mtBody #time,body.celestial #mtBody #time{display:none}
+body #mtBody #time :is(#now,#dateBtn){display:none}
+body #mtBody #time .timeRow{justify-content:center}
+body #mtBody #gridPanel{border:0;padding:0;background:transparent}
+.mtSize{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:5px;align-items:center}
+.mtSize small{font-size:11px;color:var(--faint);padding-inline-end:3px}
+.mtSize button{min-height:36px;min-width:0;border:1px solid var(--line);border-radius:10px;font-size:12px;color:#9fb0bb}
+.mtSize button[aria-pressed=true]{color:#e3edff;border-color:#7aa7ff;background:#7aa7ff24}
+body.focus #space{overflow-y:auto}
+body.focus #world{flex:1 0 auto;height:auto;min-height:55dvh}
 </style>
 </head>
 <body>
@@ -493,16 +525,17 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
       <button data-view="3"><i data-i="dome"></i><span data-t="dome"></span></button>
       <button data-view="4"><i data-i="star"></i><span data-t="man"></span></button>
     </nav>
-    <div id="manTime" hidden>
-      <label class="mtRail"><small data-t="mtHour"></small><input type="range" id="mtTime" min="0" max="1439" step="1"></label>
-      <label class="mtRail"><small data-t="mtDate"></small><input type="range" id="mtDay" min="0" max="364" step="1"></label>
-      <button id="mtMore" aria-controls="mtBody"><span id="mtSummary"></span><span class="mtMoreText"></span><i class="mtChevron"></i></button>
-      <div id="mtBody" hidden>
+    <div id="manTime">
       <div class="mtRow">
         <button id="mtPlay"><i data-i="play"></i></button>
         <button id="mtDate"><span id="mtDay_"></span><b id="mtClock" dir="ltr"></b></button>
         <button id="mtNow"><span data-t="now"></span></button>
       </div>
+      <label class="mtRail"><small data-t="mtHour"></small><input type="range" id="mtTime" min="0" max="1439" step="1"></label>
+      <label class="mtRail"><small data-t="mtDate"></small><input type="range" id="mtDay" min="0" max="364" step="1"></label>
+      <button id="mtMore" aria-controls="mtBody"><span class="mtMoreText"></span><i class="mtChevron"></i></button>
+    </div>
+    <div id="mtBody" hidden>
       <div class="mtViews" role="group">
         <button data-pov="0"><span data-t="pov0"></span></button>
         <button data-pov="1"><span data-t="pov1"></span></button>
@@ -513,7 +546,6 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
         <button data-opt="full"><span data-t="optFull"></span></button>
         <button data-opt="trio"><span data-t="optTrio"></span></button>
       </div>
-      <button id="mtLabels"><span></span></button>
       <div class="mtSpeeds" dir="ltr">
         <button data-rate="1">1h/s</button><button data-rate="3">3h/s</button><button data-rate="6">6h/s</button><button data-rate="12">12h/s</button><button data-rate="24">1d/s</button>
       </div>
@@ -523,16 +555,26 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
         <button data-sun="set"><span data-t="mtSet"></span><b dir="ltr"></b></button>
       </div>
       <p id="mtState"></p>
+      <button id="mtLabels"><span></span></button>
+      <div class="mtSize" role="group">
+        <small data-t="lsize"></small>
+        <button data-lsize="0"><span data-t="lsize0"></span></button>
+        <button data-lsize="1"><span data-t="lsize1"></span></button>
+        <button data-lsize="2"><span data-t="lsize2"></span></button>
       </div>
+  <section id="time">
+    <div class="timeRow">
+      <button id="now"><i data-i="now"></i><span data-t="now"></span></button>
+      <button id="dateBtn" data-a="changeTime"><i data-i="calendar"></i><span id="day"></span><span id="clock" dir="ltr"></span></button>
+      <button id="speed" dir="ltr" data-a="speed"></button>
     </div>
-    <div id="world">
-      <canvas id="scene" tabindex="0" data-a="using" role="img"></canvas>
-      <span id="loading" data-t="loading"></span>
+    <div id="rail" dir="ltr"><div class="ruler"></div><input type="range" id="scrub" min="-15" max="15" step=".0020833333333333333" value="0" data-a="scrub"></div>
+    <div class="transport" dir="ltr">
+      <span id="before"></span>
+      <div><button data-step="-1" data-a="prev"><i data-i="prev"></i></button><button id="play" data-a="play"><i data-i="play"></i></button><button data-step="1" data-a="next"><i data-i="next"></i></button></div>
+      <span id="after"></span>
     </div>
-    <div id="key" aria-live="off">
-      <span><i class="line-sample"></i><span id="keyA"></span></span>
-      <span><i class="line-sample"></i><span id="keyB"></span></span>
-    </div>
+  </section>
     <div id="gridPanel" role="group" data-a="gridOptions" hidden>
       <p id="lesson"></p>
       <b data-t="gridLines"></b>
@@ -555,8 +597,6 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
         <button data-measure="3"><span data-t="mEcl"></span></button>
       </div>
     </div>
-    <div id="manPanel" hidden>
-      <button id="mbOpen"><b></b><small></small></button>
       <div class="manLayers" role="group">
         <button data-mgrid="1" style="--c:#f0a35e"><span data-t="gEcliptic"></span></button>
         <button data-mgrid="2" style="--c:#df8ee0"><span data-t="gMeridian"></span></button>
@@ -570,6 +610,17 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
         <button data-mgrid="512" style="--c:#7aa7ff"><span data-t="manZodiac"></span></button>
       </div>
       <div id="zodStrip"></div>
+    </div>
+    <div id="world">
+      <canvas id="scene" tabindex="0" data-a="using" role="img"></canvas>
+      <span id="loading" data-t="loading"></span>
+    </div>
+    <div id="key" aria-live="off">
+      <span><i class="line-sample"></i><span id="keyA"></span></span>
+      <span><i class="line-sample"></i><span id="keyB"></span></span>
+    </div>
+    <div id="manPanel" hidden>
+      <button id="mbOpen"><b></b><small></small></button>
       <div class="manJumps">
         <button data-jump="dawn"><span data-t="manDawn"></span></button>
         <button data-jump="0"><span data-t="manSpring"></span></button>
@@ -603,19 +654,6 @@ html[lang=en] #mbOpen,html[lang=en] #miQA{display:none}
     <div id="options"><div class="toolgroup"><button id="minus" data-a="zoomOut"><i data-i="minus"></i></button><button id="home" data-a="home"><i data-i="reset"></i></button><button id="plus" data-a="zoomIn"><i data-i="plus"></i></button></div>
       <div id="hint"><i data-i="drag"></i><span data-t="gesture"></span></div>
       <div class="toolgroup"><button id="numbers" data-a="toggleNumbers" aria-controls="scene key"><b dir="ltr">123</b><span data-t="numbers"></span></button><button id="labels" data-a="labels"><i data-i="label"></i></button><button id="expand" data-a="expand"><i data-i="expand"></i></button></div>
-    </div>
-  </section>
-  <section id="time">
-    <div class="timeRow">
-      <button id="now"><i data-i="now"></i><span data-t="now"></span></button>
-      <button id="dateBtn" data-a="changeTime"><i data-i="calendar"></i><span id="day"></span><span id="clock" dir="ltr"></span></button>
-      <button id="speed" dir="ltr" data-a="speed"></button>
-    </div>
-    <div id="rail" dir="ltr"><div class="ruler"></div><input type="range" id="scrub" min="-15" max="15" step=".0020833333333333333" value="0" data-a="scrub"></div>
-    <div class="transport" dir="ltr">
-      <span id="before"></span>
-      <div><button data-step="-1" data-a="prev"><i data-i="prev"></i></button><button id="play" data-a="play"><i data-i="play"></i></button><button data-step="1" data-a="next"><i data-i="next"></i></button></div>
-      <span id="after"></span>
     </div>
   </section>
   <aside>
@@ -1365,7 +1403,7 @@ const boxHit=(a,b)=>abs(a.x-b.x)<(a.w+b.w)/2+3&&abs(a.y-b.y)<(a.h+b.h)/2+3;
 const inside=b=>b.x>b.w/2+2&&b.x<W-b.w/2-2&&b.y>b.h/2+2&&b.y<H-b.h/2-2;
 function putNumber(p,text,avoid,color='#b9cbd5',scale=1){
   ctx.save();
-  const fs=(W<500?11:W<800?12:13)*scale;
+  const fs=(W<500?11:W<800?12:13)*scale*LS();
   ctx.font='500 '+fs+'px Arial,sans-serif';
   const b={x:p.x,y:p.y,w:ctx.measureText(text).width+4,h:fs+2};
   if(!inside(b)||avoid.some(q=>boxHit(q,b))){ctx.restore();return false}
@@ -1577,7 +1615,7 @@ function tagPlate(x,y,w,h,color){
 function paintLabels(labels,bodies){
   const occupied=bodies.map(b=>({x:b.x,y:b.y,w:2*b.r+5,h:2*b.r+5}));
   if(!state.labels)return occupied;
-  const fontSize=W<470?12:W<700?13:15,top=4,low=H-4;
+  const fontSize=(W<470?12:W<700?13:15)*LS(),top=4,low=H-4;
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   for(const [p,key,color,angles,which,apsis] of labels){
     const tag=apsis!==undefined,text=tr(key),fs=fontSize;
@@ -1679,7 +1717,7 @@ function stepSentence(ms){
 }
 function stepPlate(p,title,val,color,avoid,cx,cy){
   ctx.save();
-  const fs=W<500?11:13,f1='500 '+fs+'px Plex,Arial,sans-serif',f2='600 '+(fs+1)+'px Arial,sans-serif';
+  const fs=(W<500?11:13)*LS(),f1='500 '+fs+'px Plex,Arial,sans-serif',f2='600 '+(fs+1)+'px Arial,sans-serif';
   ctx.font=f1;let w=ctx.measureText(title).width;ctx.font=f2;w=max(w,ctx.measureText(val).width)+18;
   const h=fs*2+15,base=atan2(p.y-cy,p.x-cx);
   let pos=null;
@@ -1829,7 +1867,7 @@ function paint(){
       for(const k of [1,-1]){
         const ux=k*np[0]/v,uy=-k*np[1]/v;
         line(ctx,x+ux*r*.92,y+uy*r*.92,x+ux*r*1.025,y+uy*r*1.025,'#b8c7ccc4',1.2);
-        ctx.fillStyle='#c3d7df';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px Arial';
+        ctx.fillStyle='#c3d7df';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+11*LS()+'px Arial';
         ctx.fillText(k>0?'N':'S',x+ux*(r+15),y+uy*(r+15))
       }
     }
@@ -1938,7 +1976,8 @@ function icon(el,key){
 }
 const words={
  title:['مدارات الأرض والقمر','Earth & Moon'],wide:['مدار الأرض','Earth orbit'],pair:['مدار القمر','Moon orbit'],solo:['سطح القمر','Lunar surface'],
- dome:['القبة السماوية','Celestial'],
+ dome:['القبة','Dome'],
+  lsize:['حجم الأسماء','Label size'],lsize0:['عادي','Normal'],lsize1:['صغير','Small'],lsize2:['أصغر','Smaller'],
   optTrio:['البرج وما قبله وما بعده','Previous and next'],
   optSolo:['طالع الشمس فقط','Sun’s mansion only'],optFull:['البرج كامل','Whole constellation'],
   pov0:['من مكاني','From where I stand'],pov1:['الكرة السماوية','Celestial sphere'],pov2:['من الفضاء','From space'],
@@ -2100,7 +2139,7 @@ function save(){
   if(!native)return;
   const p=new URLSearchParams({native:1,lang:english?'en':'ar',lat:initial.lat,lon:initial.lon,at:initial.at,
     siteLat:state.lat,siteLon:state.lon,time:state.at,live:state.live?1:0,mode:state.mode,yaw:state.yaw,
-    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
+    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
   try{history.replaceState(null,'','#'+p)}catch(e){}
 }
 function reset(mode=state.mode){
@@ -2302,7 +2341,7 @@ $('scrub').onchange=$('scrub').onpointercancel=$('scrub').onblur=endSlide;
 $('home').onclick=()=>reset();$('plus').onclick=()=>{zoomBy(1.22);save()};$('minus').onclick=()=>{zoomBy(1/1.22);save()};
 $('numbers').onclick=()=>{state.numbers=!state.numbers;updateControls();requestPaint();save()};
 $('expand').onclick=toggleFocus;$('labels').onclick=()=>{state.labels=!state.labels;updateControls();requestPaint();save()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>reset(+b.dataset.view));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(playing)goToTime(state.at);reset(+b.dataset.view)});
 document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{state.grid^=+b.dataset.grid;updateControls();requestPaint();save()});
 document.querySelectorAll('button[data-measure]').forEach(b=>b.onclick=()=>{state.measure=+b.dataset.measure;updateControls();requestPaint();save()});
 $('phaseBtn').onclick=()=>{reset(2);$('space').scrollIntoView({block:'nearest'})};
@@ -2376,8 +2415,7 @@ function mansionFacts(){
 }
 const manName=i=>MAN[i][english?1:0];
 function mansionCard(){
-  $('manTime').hidden=state.mode<3;
-  if(state.mode>=3&&sky)manTimeBar();
+  if(sky)manTimeBar();
   if(state.mode!==4||!sky){cardKey='';return}
   const f=mansionFacts(),i=selMan===null?f.i:selMan,today=i===f.i,
     key=[i,f.i,f.day,f.sun,f.moon,f.ahead,english].join();
@@ -2580,6 +2618,7 @@ function mansionSky(cam,quick){
   });
   const tag=(p,text,color,size,force)=>{
     if(!state.labels)return null;
+    size*=LS();
     ctx.save();
     ctx.font='600 '+size+'px Plex,Arial,sans-serif';
     const w=ctx.measureText(text).width+8,h=size+7;
@@ -2624,7 +2663,7 @@ document.querySelectorAll('[data-fact]').forEach(b=>b.onclick=()=>{
 });
 function cardinals(at,F,avoid){
   const names=english?['North','East','South','West']:['الشمال','الشرق','الجنوب','الغرب'],
-    fs=W<500?12:14,h=fs+9;
+    fs=(W<500?12:14)*LS(),h=fs+9;
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=english?'ltr':'rtl';
   ctx.font='600 '+fs+'px Plex,Arial,sans-serif';
   names.forEach((text,i)=>{
@@ -2683,7 +2722,8 @@ function sunPhase(alt,ev){
 }
 function manTimeBar(){
   const ev=dayEvents(),t=new Date(state.at),y=t.getFullYear();
-  put('mtSummary',dateName(t,true)+'  ·  '+hhmm(state.at));
+  document.querySelectorAll('[data-lsize]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lsize===state.lsize));
+  $('mtNow').setAttribute('aria-pressed',state.live);
   document.querySelector('.mtMoreText').textContent=state.more?(english?'Hide options':'إخفاء الخيارات'):(english?'Options':'الخيارات');
   $('mtBody').hidden=!state.more;$('mtMore').setAttribute('aria-expanded',!!state.more);
   $('mtLabels').setAttribute('aria-pressed',!state.labels);
@@ -2722,6 +2762,7 @@ function dayAdvance(time){
 function seek(ms){state.live=false;state.at=clamp(ms,firstMs,lastMs);refresh()}
 $('mtPlay').onclick=()=>{
   if(playing){goToTime(state.at);return}
+  if(state.mode<3){play();return}
   stop();state.live=false;playing=true;lastFrame=0;updateControls();refresh();save();
   frame=requestAnimationFrame(dayAdvance)
 };
@@ -2904,6 +2945,7 @@ function groundSky(cam){
   const avoid=[{x:ox,y:oy-u*.5,w:u*.7,h:u*1.1}],small=W<500;
   const tag=(p,text,color,size)=>{
     if(!state.labels)return null;
+    size*=LS();
     ctx.save();ctx.font='600 '+size+'px Plex,Arial,sans-serif';
     const w=ctx.measureText(text).width+14,h=size+9;
     for(const [dx,dy] of [[0,-h*1.15],[0,h*1.15],[w*.62,0],[-w*.62,0],[0,-h*2.2],[0,h*2.2]]){
@@ -3077,6 +3119,8 @@ function zodTrio(sel){
 function trioLegend(trio,up){
   const roles=english?['before','now','after']:['قبله','البرج','بعده'];
   ctx.save();
+  if(!english)ctx.translate(W*(1-LS()),0);
+  ctx.scale(LS(),LS());
   ctx.font='600 11.5px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign=english?'left':'right';ctx.direction=english?'ltr':'rtl';
   trio.forEach((t,k)=>{
     const text=roles[k]+': '+FIG[t.n].name[english?1:0]+(up(FIG[t.n].c)?'':(english?' · below':' · تحت الأرض')),
@@ -3088,13 +3132,15 @@ function trioLegend(trio,up){
   });
   ctx.restore()
 }
+const LS=()=>[1,.82,.68][state.lsize||0];
+document.querySelectorAll('[data-lsize]').forEach(b=>b.onclick=()=>{state.lsize=+b.dataset.lsize;updateControls();requestPaint();save()});
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
   $('close').hidden=!native;
   state.lat=value('siteLat',initial.lat,-90,90);state.lon=value('siteLon',initial.lon,-180,180);
   state.at=state.live?Date.now():value('time',initial.at,firstMs,lastMs);anchor=state.at;
   state.speed=round(value('speed',1,0,3));state.labels=params.get('labels')!=='0';state.numbers=params.get('numbers')==='1';
-  state.grid=round(value('grid',23,0,63));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
+  state.grid=round(value('grid',23,0,63));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.lsize=round(value('lsize',0,0,2));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
   translate();refresh();
   const mode=round(value('mode',4,0,4));
   if(params.has('yaw')){
