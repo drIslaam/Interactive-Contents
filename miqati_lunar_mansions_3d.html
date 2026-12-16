@@ -567,6 +567,35 @@ body:is(.mansions,.celestial,.ground) .mtRates{display:none}
 #conBtn{position:absolute;z-index:3;left:9px;padding:7px 12px;min-height:0;border-radius:99px;border:1px solid #d7a6ff;background:#060b12d9;color:#d7a6ff;font:600 12px Plex,Arial,sans-serif;cursor:pointer}
 #conBtn[aria-pressed=true]{background:#d7a6ff;color:#1b0d2e}
 #conBtn[hidden]{display:none}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 4px;padding:7px 8px}
+#crumbs span{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;font-size:11.5px;line-height:1.3;border:1px solid}
+#crumbs b{font-weight:600}
+#crumbs i{font-style:normal;color:#6f818d;font-size:14px}
+#crumbs .cr0{color:#ffe08a;background:#ffe08a17;border-color:#ffe08a55}
+#crumbs .cr1{color:#8fe6d2;background:#8fe6d217;border-color:#8fe6d255}
+#crumbs .cr2{color:#9cc7ff;background:#9cc7ff17;border-color:#9cc7ff55}
+#crumbs .cr3{color:#e2b8ff;background:#e2b8ff17;border-color:#e2b8ff55}
+.spEcl li{transition:opacity .2s}
+.spEcl li.done{opacity:.42}
+.spEcl li.done b,.spEcl li.done span,.spEcl li.done em{text-decoration:line-through}
+#eclClear{display:block;margin:0 0 9px;min-height:0;padding:6px 12px;border-radius:99px;border:1px solid #9fe0d066;background:#9fe0d014;color:var(--mint);font:600 11.5px Plex,Arial,sans-serif;cursor:pointer}
+#eclClear[hidden]{display:none}
+#moonCard{display:grid;gap:8px;margin:2px 10px 10px;padding:10px;border:1px solid var(--line);border-radius:13px;background:#ffffff06;min-width:0}
+#moonCard[hidden]{display:none}
+.mcRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mc{display:grid;gap:2px;justify-items:center;align-content:center;min-height:0;padding:7px 4px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);color:#eef4f8;font:inherit;cursor:pointer;text-align:center}
+.mc.now{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.mc small{font-size:10px;color:var(--c)}
+.mc b{font-size:12.5px;font-weight:600}
+.mcInfo h4{margin:2px 0 6px;font-size:13px;color:#ffd166}
+.mcInfo p{margin:0 0 7px;font-size:12px;line-height:1.75;color:#c7d3db}
+.mcInfo p span{display:inline-block;margin-inline-end:6px;padding:1px 9px;border-radius:99px;background:#8fe6d217;border:1px solid #8fe6d255;color:#8fe6d2;font-size:10.5px}
+.mcQA summary{font-size:12px;color:var(--mint);cursor:pointer;padding:4px 0}
+.mcAct{display:flex;flex-wrap:wrap;gap:6px}
+.mcAct button{min-height:0;padding:7px 12px;border-radius:99px;border:1px solid #9fe0d066;background:#9fe0d014;color:var(--mint);font:600 11.5px Plex,Arial,sans-serif;cursor:pointer}
+.mcAct button[aria-pressed=true]{background:#4f86ff;border-color:#4f86ff;color:#fff}
+#fontRow{display:flex;align-items:center;gap:10px;margin:8px 2px 2px;font-size:12px;color:#9fb0bb}
+#fontRow select{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0d151b;color:#e6eef3;font:inherit}
 </style>
 </head>
 <body>
@@ -1921,8 +1950,8 @@ function paint(){
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  hereUI();consUI();
-  if(grounded()&&mode!==4){groundSky(cam);consDraw(cam);compassDial();return}
+  fontUI();hereUI();consUI();crumbs();moonCard();
+  if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);compassDial();return}
   if(mode===3){celestial(cam,quick);consDraw(cam);compassDial();return}
   if(mode===4){mansionSky(cam,quick);consDraw(cam);compassDial();return}
   if(mode===5){sunGlobe(cam,quick);compassDial();return}
@@ -3503,13 +3532,14 @@ function sunPanel(){
       card(L('معادلة الزمن (دقائق)','Equation of time (minutes)'),L('الفرق بين الساعة الشمسية وساعة يدك. فوق الصفر: الشمس سابقة. تحته: الشمس متأخرة.','Sundial minus wristwatch. Above zero the Sun is early, below zero it is late.'),chart(Y.eot,-20,20,'#35e06b',[-15,-10,-5,0,5,10,15],true))+
       card(L('بُعد القمر عنا (ألف كم)','Distance to the Moon (thousand km)'),L('قمة كل موجة أوج، وقاعها حضيض. دورة كاملة كل 27.55 يومًا.','Each crest is an apogee and each trough a perigee, one cycle every 27.55 days.'),chart(Y.moonD,350,410,'#bfe3fb',[360,375,390,405])+'<dl><dt>'+L('أقرب حضيض في السنة','Closest perigee of the year')+'</dt><dd>'+(Y.near?fmt(Y.near.time.date):'—')+'</dd><dt>'+L('أبعد أوج في السنة','Farthest apogee of the year')+'</dt><dd>'+(Y.far?fmt(Y.far.time.date):'—')+'</dd></dl>')+
       card(L('الفصول الفلكية ','Astronomical seasons ')+y,'','<dl>'+S.dates.map((d,k)=>'<dt>'+sn[k]+'</dt><dd>'+fmt(d)+'<small>'+cal('islamic-umalqura',d)+'</small></dd>').join('')+'</dl>')+
-      card(L('الكسوف والخسوف ','Eclipses ')+y,L('الوقت هو ذروة الحدث بتوقيت جهازك. الخسوف شبه الظلي غير معروض.','Times are the peak, in your device’s time zone. Penumbral lunar eclipses are left out.'),'<ul class="spEcl">'+(Y.ecl.length?Y.ecl.map(x=>'<li><b>'+(x.body?L('كسوف شمس','Solar'):L('خسوف قمر','Lunar'))+' · '+(kinds[x.kind]||x.kind)+'</b><span>'+fmt(x.t)+'</span><em class="'+(x.seen?'yes':'no')+'">'+(x.seen?L('يُرى من موقعك','Visible from your location'):L('لا يُرى من موقعك','Not visible from your location'))+'</em></li>').join(''):'<li>—</li>')+'</ul>')+
+      card(L('الكسوف والخسوف ','Eclipses ')+y,L('الوقت هو ذروة الحدث بتوقيت جهازك. الخسوف شبه الظلي غير معروض.','Times are the peak, in your device’s time zone. Penumbral lunar eclipses are left out.'),'<button type="button" id="eclClear"></button><ul class="spEcl">'+(Y.ecl.length?Y.ecl.map(x=>'<li data-end="'+(+x.t+3*36e5)+'"><b>'+(x.body?L('كسوف شمس','Solar'):L('خسوف قمر','Lunar'))+' · '+(kinds[x.kind]||x.kind)+'</b><span>'+fmt(x.t)+'</span><em class="'+(x.seen?'yes':'no')+'">'+(x.seen?L('يُرى من موقعك','Visible from your location'):L('لا يُرى من موقعك','Not visible from your location'))+'</em></li>').join(''):'<li>—</li>')+'</ul>')+
       card(L('هذا اليوم في التقاويم','This day in the calendars'),'','<dl id="spDate"></dl>');
     P.querySelectorAll('.spChart').forEach(svg=>svg.addEventListener('click',ev=>{
       const r=svg.getBoundingClientRect(),f=clamp(((ev.clientX-r.left)/r.width*334-34)/292,0,.999),c=new Date(state.at);
       goToTime(+new Date(y,0,1+floor(f*yearFacts(y).days),c.getHours(),c.getMinutes()),false,true)
     }))
   }
+  eclUI();
   const Y=yearFacts(y),f=(t-new Date(y,0,1))/(Y.days*DAY),x=(34+f*292).toFixed(1);
   P.querySelectorAll('.spChart .now').forEach(l=>{l.setAttribute('x1',x);l.setAttribute('x2',x)});
   const ev0=eotMin(t),sec=round(abs(ev0)*60),vals=[
@@ -3541,7 +3571,7 @@ function sunPanel(){
     th=new Date(d0);th.setUTCDate(th.getUTCDate()+4-(th.getUTCDay()||7));
   $('spDate').innerHTML=row(L('اليوم','Weekday'),new Intl.DateTimeFormat(loc,{weekday:'long'}).format(t))+
     row(L('ميلادي','Gregorian'),cal('gregory'))+row(L('هجري قمري (أم القرى)','Hijri (Umm al-Qura)'),cal('islamic-umalqura'))+
-    row(L('هجري شمسي','Solar Hijri'),cal('persian'))+row(L('اليوم اليولياني (UT)','Julian date (UT)'),ltr((t/DAY+2440587.5).toFixed(5)))+
+    row(L('اليوم اليولياني (UT)','Julian date (UT)'),ltr((t/DAY+2440587.5).toFixed(5)))+
     row(L('اليوم من السنة','Day of year'),ltr(doy))+row(L('الأسبوع','Week number'),ltr(Math.ceil(((th-Date.UTC(th.getUTCFullYear(),0,1))/DAY+1)/7)))
 }
 window.__sun={subsolar,eotMin,yearFacts,seasonsOf};
@@ -3714,6 +3744,144 @@ function consDraw(cam){
     ctx.fillStyle='#1b0d2ed0';ctx.fill();ctx.fillStyle='#ead2ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,q.x,q.y+.5)
   }
   ctx.restore()
+}
+
+let eclPlain=false;try{eclPlain=localStorage.getItem('miqati.eclPlain')==='1'}catch(e){}
+function eclUI(){
+  const b=$('eclClear');if(!b)return;
+  let n=0;
+  $('sunPanel').querySelectorAll('.spEcl li[data-end]').forEach(li=>{
+    const d=+li.dataset.end<Date.now();n+=d;li.classList.toggle('done',d&&!eclPlain)
+  });
+  b.hidden=!n;
+  b.textContent=eclPlain?(english?'Fade ended events':'تعتيم المنتهي وشطبه'):(english?'Show ended events clearly':'إلغاء التعتيم والشطب');
+  b.onclick=()=>{eclPlain=!eclPlain;try{localStorage.setItem('miqati.eclPlain',eclPlain?'1':'0')}catch(e){}eclUI()}
+}
+let crKey='';
+function crumbs(){
+  let el=$('crumbs');
+  if(!el){el=document.createElement('nav');el.id='crumbs';$('world').after(el)}
+  const key=[floor(state.at/6e4),state.mode,english,state.lat,state.lon].join();
+  if(key===crKey)return;crKey=key;
+  const t=new Date(state.at),L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),
+    alt=b=>{const q=A.Equator(b,t,obs,true,true);return A.Horizon(t,obs,q.ra,q.dec,'normal').altitude},
+    where=(v,icon,name)=>icon+' '+name+' '+(v>=0?L('فوق الأفق ','up '):L('تحت الأفق ','down '))+'<b dir="ltr">'+round(abs(v))+'°</b>',
+    ss=subsolar(t),m=state.mode,out=[];
+  const lon=A.SunPosition(t).elon,north=state.lat>=0,
+    sea=(english?['Spring','Summer','Autumn','Winter']:['الربيع','الصيف','الخريف','الشتاء'])[(floor(((lon+360)%360)/90)+(north?0:2))%4],
+    ph=A.MoonPhase(t),lit=round((1-cos(ph*D))*50),
+    pn=(english?['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent']:['محاق','هلال متزايد','تربيع أول','أحدب متزايد','بدر','أحدب متناقص','تربيع أخير','هلال متناقص'])[floor((ph+22.5)/45)%8],
+    km=round(A.GeoVector('Moon',t,true).Length()*A.KM_PER_AU).toLocaleString('en-US'),
+    con=A.Constellation(ss.j.ra,ss.j.dec).name,eot=eotMin(t);
+  if(m===0||m===5)out.push('🍃 '+sea,'📐 '+L('ميل الشمس ','Declination ')+'<b dir="ltr">'+ss.dec.toFixed(1)+'°</b>',
+    m===5?'⏱ '+L('معادلة الزمن ','Eq. of time ')+'<b dir="ltr">'+(eot<0?'−':'+')+abs(eot).toFixed(1)+'m</b>':'📏 <b dir="ltr">'+(A.HelioDistance('Earth',t)*A.KM_PER_AU/1e6).toFixed(2)+'</b> '+L('مليون كم','M km'));
+  else if(m===1||m===2)out.push('🌙 '+pn,'💡 '+L('المضاء ','Lit ')+'<b dir="ltr">'+lit+'%</b>','📏 <b dir="ltr">'+km+'</b> '+L('كم','km'),where(alt('Moon'),'🧭',L('القمر','Moon')));
+  else out.push(where(alt('Sun'),'☀️',L('الشمس','Sun')),'✦ '+L('الشمس أمام ','Sun in front of ')+(english?con:(CON_AR[con]||con)),where(alt('Moon'),'🌙',L('القمر','Moon')),'◐ '+pn);
+  el.innerHTML=out.map((x,i)=>'<span class="cr'+i+'">'+x+'</span>').join('<i>'+(english?'›':'‹')+'</i>')
+}
+
+let moonSel=0,moonKey='',moonFull=false;try{moonFull=localStorage.getItem('miqati.moonFull')==='1'}catch(e){}
+function moonTrio(i){
+  const n=MFIG[i],around=n===12?[1,2]:n===13?[10,11]:[(n+11)%12,(n+1)%12];
+  return [{n:around[0],role:0,color:'#ff8fc0'},{n,role:1,color:'#4f86ff'},{n:around[1],role:2,color:'#3fd07a'}]
+}
+function moonCard(){
+  let el=$('moonCard');
+  if(!el){el=document.createElement('section');el.id='moonCard';$('space').appendChild(el)}
+  const on=state.mode===1||state.mode===2;
+  el.hidden=!on;if(!on||!sky){moonKey='';return}
+  const cur=nearestMansion(unit(sky.m)),i=(cur+moonSel+28)%28,key=[cur,moonSel,english,moonFull,grounded()].join();
+  if(key===moonKey)return;moonKey=key;
+  const L=(a,b)=>english?b:a,k=english?1:0,trio=moonTrio(cur),x=MINFO[i],e=english?3:0,
+    zr=[L('قبله','Before'),L('برج القمر','Moon’s sign'),L('بعده','After')],mr=[L('قبلها','Before'),L('منزلة القمر','Moon’s mansion'),L('بعدها','After')];
+  const h=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n},
+    cell=(role,name,color,now)=>{const b=h('button','mc'+(now?' now':''));b.type='button';b.style.setProperty('--c',color);b.append(h('small','',role),h('b','',name));return b},
+    zrow=h('div','mcRow'),mrow=h('div','mcRow');
+  trio.forEach(t=>{const b=cell(zr[t.role],FIG[t.n].name[k],t.color,t.role===1);b.onclick=()=>{lookAt(FIG[t.n].c);requestPaint()};zrow.append(b)});
+  [-1,0,1].forEach(d=>{const b=cell(mr[d+1],manName((cur+d+28)%28),['#ff8fc0','#ffd166','#3fd07a'][d+1],d===moonSel);b.onclick=()=>{moonSel=d;moonCard();requestPaint()};mrow.append(b)});
+  const info=h('div','mcInfo');
+  info.append(h('h4','',L('منزلة ','Mansion: ')+manName(i)));
+  for(const [t,v] of [[L('اسمها','Name'),x[e]],[L('نجومها','Stars'),x[e+1]],[L('طقسها','Weather'),x[e+2]]])if(v){const q=h('p');q.append(h('span','',t),document.createTextNode(v));info.append(q)}
+  const qa=h('details','mcQA');qa.append(h('summary','',L('كل ما ورد عنها في ملفاتك','Everything in the source notes about it')));
+  qa.addEventListener('toggle',()=>{if(qa.open&&qa.children.length<2)qa.append(...(english?MQE:MQA)[i].map(r=>qaItem(r[0],r[1])))});
+  const act=h('div','mcAct'),go=h('button','',L('افتحها في سماء المنازل','Open it in the mansions sky'));
+  go.type='button';go.onclick=()=>{document.querySelector('#views [data-view="4"]').click();if(state.solo)state.solo=0;selZod=-1;selectMansion(i,state.view!==0);updateControls()};
+  act.append(go);
+  if(grounded()){
+    const f=h('button','',L('البرج كامل','Whole constellation'));f.type='button';f.setAttribute('aria-pressed',moonFull);
+    f.onclick=()=>{moonFull=!moonFull;try{localStorage.setItem('miqati.moonFull',moonFull?'1':'0')}catch(z){}moonCard();requestPaint()};
+    act.append(f)
+  }
+  el.replaceChildren(zrow,mrow,info,qa,act)
+}
+function moonSkyDraw(cam){
+  if(!(state.mode===1||state.mode===2))return;
+  const R=min(W/2.16,H/1.78)*state.zoom,ox=W/2+state.px,oy=H*.6+state.py,Z=frames().hor[2],up=v=>dot(v,Z)>=0,
+    at=v=>({x:ox+R*dot(v,cam[0]),y:oy-R*dot(v,cam[1])}),cur=nearestMansion(unit(sky.m)),trio=moonTrio(cur);
+  ctx.save();ctx.lineCap='round';
+  for(const t of trio)for(const ln of FIG[t.n].lines)for(let k=1;k<ln.length;k++){
+    const above=up(ln[k-1])&&up(ln[k]),now=t.role===1,a=at(ln[k-1]),b=at(ln[k]);
+    if(!above)continue;
+    ctx.globalAlpha=now?.95:(moonFull?.3:.75);line(ctx,a.x,a.y,b.x,b.y,t.color,now?(moonFull?3:2.2):1.5);
+    if((k-1)%5===0)disc(ctx,a.x,a.y,now?2.7:2,'#ffffff',t.color,1)
+  }
+  const i=(cur+moonSel+28)%28;
+  ctx.globalAlpha=1;
+  for(const s of MDIR[i])if(up(s.v)){const p=at(s.v);disc(ctx,p.x,p.y,4,'#ffd166','#5a4100',1)}
+  if(state.labels&&up(MCEN[i])){
+    const p=at(MCEN[i]),text=manName(i),fs=12*LS();
+    ctx.font='600 '+fs+'px Plex,Arial,sans-serif';ctx.direction=english?'ltr':'rtl';
+    const w=ctx.measureText(text).width+16,y=p.y-fs-10;
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(p.x-w/2,y-fs/2-5,w,fs+10,(fs+10)/2):ctx.rect(p.x-w/2,y-fs/2-5,w,fs+10);
+    ctx.fillStyle='#241a02d9';ctx.fill();ctx.fillStyle='#ffd166';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,p.x,y+.5)
+  }
+  ctx.restore();
+  if(state.labels)trioLegend(trio,up)
+}
+
+// ───────── Font choice. The app's own font files are used; ones that fail to load are not offered.
+const FONTS=[['plex','IBM Plex','IBM Plex',null],['misans','MiSans Arabic','MiSans Arabic','misans_arabic_ui_semibold.ttf'],
+  ['lama','Lama Sans','Lama Sans','lama_sans_medium.ttf'],['jazeera','الجزيرة','Al Jazeera','ext_aljazeera_bold.ttf'],
+  ['amiri','أميري (نسخ)','Amiri (Naskh)','Amiri-Bold.ttf'],['system','خط الموبايل','Device font',null]];
+let fontId='plex';try{fontId=localStorage.getItem('miqati.font')||'plex'}catch(e){}
+let fontFam='';
+const fontStack=id=>id==='plex'?'':id==='system'?'system-ui,sans-serif':'"mq-'+id+'",system-ui,sans-serif';
+{
+  const desc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+  Object.defineProperty(CanvasRenderingContext2D.prototype,'font',{configurable:true,get:desc.get,set(v){
+    desc.set.call(this,fontFam?String(v).replace(/(px\s+).*$/,'$1'+fontFam):v)
+  }})
+}
+// The Android host hands over the app's own font files after the page loads.
+window.miqatiFont=(id,b64)=>{
+  const f=FONTS.find(x=>x[0]===id);if(!f)return;
+  const raw=atob(b64),buf=new Uint8Array(raw.length);for(let k=0;k<raw.length;k++)buf[k]=raw.charCodeAt(k);
+  new FontFace('mq-'+id,buf.buffer).load().then(x=>{document.fonts.add(x);fontUI();window.__fontAdd(id)},()=>{})
+};
+function fontApply(){
+  fontFam=fontStack(fontId);
+  let st=$('fontStyle');
+  if(!st){st=document.createElement('style');st.id='fontStyle';document.head.appendChild(st)}
+  st.textContent=fontFam?'body,body *:not(svg):not(path){font-family:'+fontFam+' !important}':'';
+  requestPaint()
+}
+function fontUI(){
+  if($('fontRow'))return;
+  const row=document.createElement('label');row.id='fontRow';
+  const t=document.createElement('span'),sel=document.createElement('select');sel.id='fontSel';
+  const name=()=>{t.textContent=english?'Font':'نوع الخط';[...sel.options].forEach(o=>o.textContent=FONTS.find(f=>f[0]===o.value)[english?2:1])};
+  const add=f=>{
+    if([...sel.options].some(x=>x.value===f[0]))return;
+    const o=document.createElement('option');o.value=f[0];
+    const after=[...sel.options].find(x=>FONTS.findIndex(g=>g[0]===x.value)>FONTS.indexOf(f));
+    sel.insertBefore(o,after||null);name();sel.value=[...sel.options].some(x=>x.value===fontId)?fontId:'plex'
+  };
+  for(const f of FONTS)if(!f[3])add(f);
+  window.__fontAdd=id=>{add(FONTS.find(f=>f[0]===id));if(id===fontId)fontApply()};
+  sel.onchange=()=>{fontId=sel.value;try{localStorage.setItem('miqati.font',fontId)}catch(e){}fontApply()};
+  $('lang').addEventListener('click',()=>setTimeout(name));
+  row.append(t,sel);$('lsRange').closest('#mtBody > *, label, div').after(row);
+  if(fontId==='system')fontApply()
 }
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
