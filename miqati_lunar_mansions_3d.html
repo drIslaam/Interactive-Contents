@@ -736,6 +736,7 @@ body #world #mtBody[hidden]{display:none}
 #wTools button:not([aria-pressed=true]):not([data-on="1"]):not([aria-expanded=true]){border-color:#9fb0bb33!important}
 #wTools #starBtn[data-on="1"]{border-color:#cfe0ff!important}
 #wTools #lockBtn[data-on="1"]{border-color:#cfdde4!important}
+#crumbs .cr4{color:#e6d3a8;border-color:#e6d3a866;background:#e6d3a812}
 </style>
 </head>
 <body>
@@ -3124,28 +3125,6 @@ function plainSky(alt,ev){
   return out.join('\n')
 }
 // The figure's shadow, length h/tan(alt): it runs past the horizon and washes out when the Sun is low.
-function shadowEnds(day,F){
-  const out=[];
-  for(const [k,ar,en] of [['rise','أول ظل','First shadow'],['set','آخر ظل','Last shadow']]){
-    const e=day[k];if(!e)continue;
-    const d=unit(sum(mul(F.hor[0],-e.c[0]),mul(F.hor[1],-e.c[1])));
-    out.push({k,d,side:unit(cross(F.hor[2],d)),text:(english?en:ar)+' ∞ '+hhmm(e.at)})
-  }
-  return out
-}
-function shadowRays(ends,at,R,ox,oy,flat){
-  ctx.save();ctx.beginPath();ctx.ellipse(ox,oy,R,max(flat,1),0,0,TAU);ctx.clip();
-  for(const e of ends){
-    const o=at(v0,0),t=at(e.d,R),g=ctx.createLinearGradient(o.x,o.y,t.x,t.y);
-    g.addColorStop(0,'rgba(0,0,0,.17)');g.addColorStop(1,'rgba(0,0,0,.035)');
-    ctx.beginPath();
-    for(const [x,y] of [[-.022,0],[.022,0],[.05,1.05],[-.05,1.05]]){const q=at(sum(mul(e.side,x),mul(e.d,y)),R);ctx.lineTo(q.x,q.y)}
-    ctx.closePath();ctx.fillStyle=g;ctx.fill();
-    ctx.setLineDash([2,6]);ctx.globalAlpha=.3;line(ctx,o.x,o.y,t.x,t.y,'#000',1);ctx.globalAlpha=1;ctx.setLineDash([])
-  }
-  ctx.restore();
-  window.__ends=ends.map(e=>e.text)
-}
 function personShadow(at,R,ox,oy,flat,dir,side,alt){
   const h=.2,k=1/Math.tan(max(alt,.15)*D),L=h*k*1.04,
     q=(x,y)=>at(sum(mul(side,x*h),mul(dir,y*h*k)),R),
@@ -3252,7 +3231,6 @@ function groundSky(cam){
     }
     ctx.restore()
   }
-  const ends=shadowEnds(day,F);shadowRays(ends,at,R,ox,oy,flat);
   window.__shadow=null;
   if(alt>-.83){
     const flatSun=sum(sunV,mul(Z,-dot(sunV,Z))),n=Math.hypot(...flatSun);
@@ -3316,7 +3294,6 @@ function groundSky(cam){
     disc(ctx,p.x,p.y,5,'#ff9f43','#fff4c2',1.6);
     tag(p,tr(k==='rise'?'mtRise':k==='noon'?'mtNoon':'mtSet')+' '+hhmm(day[k].at),'#ffc27d',small?11:13)
   }
-  for(const e of ends)tag(at(e.d,R*(e.k==='rise'?.66:.58)),e.text,'#e6d3a8',small?10:12);
   if(state.mode!==4)hereLayer({at,F,R,ox,oy,up,tag,avoid,sunV,moonV,alt,cam,day});
   cardinals(at,F,avoid)
 }
@@ -3575,8 +3552,8 @@ function compassDial(){
   disc(ctx,x,y,r*.43,'#0b141c','#ffffff14',1);
   ctx.direction='ltr';ctx.font='600 '+r*.33+'px Plex,Arial,sans-serif';ctx.fillStyle='#eaf4f2';
   ctx.fillText((round(heading)%360+360)%360+'°',x,y+r*.02);
-  ctx.beginPath();ctx.moveTo(x,y-r+5);ctx.lineTo(x-4.5,y-r-6);ctx.lineTo(x+4.5,y-r-6);ctx.closePath();
-  ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='#9fe0d0';ctx.fillStyle='#9fe0d0';ctx.stroke();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x,y-r+1.5);ctx.lineTo(x-3.25,y-r-3.25*Math.sqrt(3)+1.5);ctx.lineTo(x+3.25,y-r-3.25*Math.sqrt(3)+1.5);ctx.closePath();
+  ctx.lineJoin='round';ctx.lineWidth=1;ctx.strokeStyle='#9fe0d0';ctx.fillStyle='#9fe0d0';ctx.stroke();ctx.fill();
   window.__dial={r,heading};
   ctx.restore()
 }
@@ -3988,7 +3965,7 @@ let crKey='';
 function crumbs(){
   let el=$('crumbs');
   if(!el){el=document.createElement('nav');el.id='crumbs';$('world').after(el)}
-  const key=[floor(state.at/6e4),state.mode,english,state.lat,state.lon].join();
+  const key=[floor(state.at/6e4),state.mode,english,state.lat,state.lon,grounded()].join();
   if(key===crKey)return;crKey=key;
   const t=new Date(state.at),L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),
     alt=b=>{const q=A.Equator(b,t,obs,true,true);return A.Horizon(t,obs,q.ra,q.dec,'normal').altitude},
@@ -4004,6 +3981,12 @@ function crumbs(){
     m===5?'⏱ '+L('معادلة الزمن ','Eq. of time ')+'<b dir="ltr">'+(eot<0?'−':'+')+abs(eot).toFixed(1)+'m</b>':'📏 <b dir="ltr">'+(A.HelioDistance('Earth',t)*A.KM_PER_AU/1e6).toFixed(2)+'</b> '+L('مليون كم','M km'));
   else if(m===1||m===2)out.push('🌙 '+pn,'💡 '+L('المضاء ','Lit ')+'<b dir="ltr">'+lit+'%</b>','📏 <b dir="ltr">'+km+'</b> '+L('كم','km'),where(alt('Moon'),'🧭',L('القمر','Moon')));
   else out.push(where(alt('Sun'),'☀️',L('الشمس','Sun')),'✦ '+L('الشمس أمام ','Sun in front of ')+(english?con:(CON_AR[con]||con)),where(alt('Moon'),'🌙',L('القمر','Moon')),'◐ '+pn);
+  if(m===4||grounded()){
+    const ev=dayEvents(),b=x=>'<b dir="ltr">'+hhmm(x.at)+'</b>';
+    if(ev.rise&&ev.set)out.push(state.at<ev.rise.at?'🌅 '+L('لا ظل الآن، أول ظل ','No shadow yet, first shadow ')+b(ev.rise)
+      :state.at>ev.set.at?'🌙 '+L('لا ظل الآن، آخر ظل كان ','No shadow now, the last one was ')+b(ev.set)
+      :'👤 '+L('أول ظل ','First shadow ')+b(ev.rise)+L('، آخر ظل ',', last shadow ')+b(ev.set))
+  }
   el.innerHTML=out.map((x,i)=>'<span class="cr'+i+'">'+x+'</span>').join('<i>'+(english?'›':'‹')+'</i>')
 }
 
