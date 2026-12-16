@@ -706,6 +706,21 @@ html #skyCard[dir=rtl] .scE,html #skyCard[dir=rtl] .scD{justify-self:end}
 #srchList u{text-decoration:none;color:#ff9f43;width:20px;text-align:center}
 #srchList b{font-size:13px;font-weight:600}
 #srchList small{margin-inline-start:auto;font-size:11px;color:#8fa1ad}
+#wTools{gap:13px!important;left:9px!important;top:10px!important}
+#wTools button{position:relative!important;inset:auto!important;margin:0!important;padding:0!important;transform:none!important;box-sizing:border-box!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;gap:0!important;text-indent:0!important}
+#wTools button[hidden]{display:none!important}
+#wTools button::before{font-size:10px!important;line-height:1!important;margin:0!important}
+#wTools button::after{content:''!important;position:absolute!important;inset:-6px!important;border-radius:99px;background:none!important;border:0!important}
+#starBtn{border:1px solid #cfe0ff88;background:#060b12d9}
+#starBtn::before{content:'⭐'}
+#starBtn[data-on="0"]{opacity:.45}
+#starBtn[data-on="0"]::before{filter:grayscale(1)}
+#mtMore{display:none!important}
+#optBtn{border:1px solid #a0cfc5aa;background:#060b12d9}
+#optBtn::before{content:'⚙️'}
+#optBtn[aria-expanded="true"]{background:#a0cfc533}
+body #world #mtBody{position:absolute;z-index:6;left:38px;top:8px;width:min(264px,calc(100% - 48px));max-height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid var(--line);border-radius:16px;background:#111c23f2;box-shadow:0 10px 28px #000a;touch-action:pan-y;font-size:12px}
+body #world #mtBody[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2061,7 +2076,7 @@ function paint(){
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  fontUI();hereUI();consUI();planUI();fullUI();learnUI();talesUI();toolsUI();crumbs();moonCard();
+  hereUI();consUI();planUI();fullUI();learnUI();talesUI();toolsUI();crumbs();moonCard();
   if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
   if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
   if(mode===4){mansionSky(cam,quick);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
@@ -2759,7 +2774,7 @@ function mansionSky(cam,quick){
         ctx.globalAlpha=(on?.95:.34)*(front?1:.32);ctx.stroke()
       }
     });
-    if(g&64)for(const s of BGDIR){
+    if(starsOn&&g&64)for(const s of BGDIR){
       if((dot(s.v,cam[2])>=0)!==front)continue;
       const p=at(s.v);ctx.globalAlpha=(front?.8:.25)*clamp(1.08-s.m*.17,.25,1);
       const r=clamp(1.9-s.m*.3,.6,2.3);ctx.fillStyle='#dfe8ff';ctx.fillRect(p.x-r/2,p.y-r/2,r,r)
@@ -2782,7 +2797,7 @@ function mansionSky(cam,quick){
       }
     }
     MDIR.forEach((grp,i)=>{
-      if(state.solo&&i!==f.i)return;
+      if((state.solo&&i!==f.i)||(!starsOn&&i!==f.i&&i!==f.fall&&i!==sel))return;
       if((dot(MCEN[i],cam[2])>=0)!==front)return;
       const color=i===f.i?'#ffd166':i===f.fall?'#8fc7ff':i===sel?'#a0cfc5':'#cdbdff',
         hot=i===f.i||i===f.fall||i===sel,pts=grp.map(s=>at(s.v)),dim=front?1:.33;
@@ -3114,7 +3129,7 @@ function groundSky(cam){
   for(const a of [0,90]){const p=at(onSphere(F.hor,a,0)),q=at(onSphere(F.hor,a+180,0));line(ctx,p.x,p.y,q.x,q.y,'#3b3120',1)}
   ctx.restore();
   ctx.save();
-  if(night>.05)for(const s of BGDIR){
+  if(starsOn&&night>.05)for(const s of BGDIR){
     if(!up(s.v))continue;
     const p=at(s.v),r=clamp(1.9-s.m*.3,.6,2.3);
     if(((p.x-ox)/R)**2+((p.y-oy)/flat)**2<1)continue;
@@ -3139,7 +3154,7 @@ function groundSky(cam){
   const hot=(state.solo?[f.i]:[f.i,f.fall,sel]).filter((v,k,a)=>a.indexOf(v)===k);
   if(state.mode===4)MDIR.forEach((grp,i)=>{
     const h=hot.includes(i);
-    if(!h&&(state.solo||night<.3))return;
+    if(!h&&(!starsOn||state.solo||night<.3))return;
     const color=i===f.i?'#ffd166':i===f.fall?'#8fc7ff':'#a0ffe4';
     grp.forEach(s=>{
       if(!up(s.v))return;
@@ -3963,49 +3978,24 @@ function moonSkyDraw(cam){
   if(state.labels)trioLegend(trio,up)
 }
 
-// ───────── Font choice. The app's own font files are used; ones that fail to load are not offered.
-const FONTS=[['plex','IBM Plex','IBM Plex',null],['misans','MiSans Arabic','MiSans Arabic','misans_arabic_ui_semibold.ttf'],
-  ['lama','Lama Sans','Lama Sans','lama_sans_medium.ttf'],['jazeera','الجزيرة','Al Jazeera','ext_aljazeera_bold.ttf'],
-  ['amiri','أميري (نسخ)','Amiri (Naskh)','Amiri-Bold.ttf'],['system','خط الموبايل','Device font',null]];
-let fontId='plex';try{fontId=localStorage.getItem('miqati.font')||'plex'}catch(e){}
+// ───────── Font: IBM Plex unless another one is picked in the app's settings; the host sends the file.
 let fontFam='';
-const fontStack=id=>id==='plex'?'':id==='system'?'system-ui,sans-serif':'"mq-'+id+'",system-ui,sans-serif';
 {
   const desc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
   Object.defineProperty(CanvasRenderingContext2D.prototype,'font',{configurable:true,get:desc.get,set(v){
     desc.set.call(this,fontFam?String(v).replace(/(px\s+).*$/,'$1'+fontFam):v)
   }})
 }
-// The Android host hands over the app's own font files after the page loads.
-window.miqatiFont=(id,b64)=>{
-  const f=FONTS.find(x=>x[0]===id);if(!f)return;
+window.miqatiFont=b64=>{
   const raw=atob(b64),buf=new Uint8Array(raw.length);for(let k=0;k<raw.length;k++)buf[k]=raw.charCodeAt(k);
-  new FontFace('mq-'+id,buf.buffer).load().then(x=>{document.fonts.add(x);fontUI();window.__fontAdd(id)},()=>{})
+  new FontFace('mq-app',buf.buffer).load().then(x=>{document.fonts.add(x);fontApply()},()=>{})
 };
 function fontApply(){
-  fontFam=fontStack(fontId);
+  fontFam='"mq-app",system-ui,sans-serif';
   let st=$('fontStyle');
   if(!st){st=document.createElement('style');st.id='fontStyle';document.head.appendChild(st)}
-  st.textContent=fontFam?'body,body *:not(svg):not(path){font-family:'+fontFam+' !important}':'';
+  st.textContent='body,body *:not(svg):not(path){font-family:'+fontFam+' !important}';
   requestPaint()
-}
-function fontUI(){
-  if($('fontRow'))return;
-  const row=document.createElement('label');row.id='fontRow';
-  const t=document.createElement('span'),sel=document.createElement('select');sel.id='fontSel';
-  const name=()=>{t.textContent=english?'Font':'نوع الخط';[...sel.options].forEach(o=>o.textContent=FONTS.find(f=>f[0]===o.value)[english?2:1])};
-  const add=f=>{
-    if([...sel.options].some(x=>x.value===f[0]))return;
-    const o=document.createElement('option');o.value=f[0];
-    const after=[...sel.options].find(x=>FONTS.findIndex(g=>g[0]===x.value)>FONTS.indexOf(f));
-    sel.insertBefore(o,after||null);name();sel.value=[...sel.options].some(x=>x.value===fontId)?fontId:'plex'
-  };
-  for(const f of FONTS)if(!f[3])add(f);
-  window.__fontAdd=id=>{add(FONTS.find(f=>f[0]===id));if(id===fontId)fontApply()};
-  sel.onchange=()=>{fontId=sel.value;try{localStorage.setItem('miqati.font',fontId)}catch(e){}fontApply()};
-  $('lang').addEventListener('click',()=>setTimeout(name));
-  row.append(t,sel);$('lsRange').closest('#mtBody > *, label, div').after(row);
-  if(fontId==='system')fontApply()
 }
 
 // ───────── Named stars (tap for a note) and the planets layer. Catalogue: d3-celestial (BSD).
@@ -4129,7 +4119,7 @@ function skyObjects(cam){
       targets.push({x:p.x,y:p.y,r:max(14,r+5),planet:k})
     }
   }
-  STARS.forEach((s,n)=>{
+  if(starsOn)STARS.forEach((s,n)=>{
     if(g&&dot(s.v,Z)<0)return;
     const p=at(s.v);
     if(p.x<0||p.x>W||p.y<0||p.y>H)return;
@@ -4447,7 +4437,8 @@ function srchRender(){
     b.append(i,t,e);b.onclick=()=>skyFind(it.c!==undefined?{c:it.c}:{s:it.s});return b
   }))
 }
-const TIPS={hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
+let starsOn=true;try{starsOn=localStorage.getItem('miqati.stars')!=='0'}catch(e){}
+const TIPS={optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
   conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
   plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
   fullBtn:['بوصلة 360°','الموديل يدور مع الموبايل، وميل الموبايل يرفع المنظور أو يخفضه.','360° compass','The model turns with the phone and tilts with it.'],
@@ -4465,8 +4456,13 @@ function toolsUI(){
   let box=$('wTools');
   if(!box){
     box=document.createElement('div');box.id='wTools';$('world').appendChild(box);
-    const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn');
-    box.append($('hereBtn'),$('conBtn'),sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
+    const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn'),stb=mk('starBtn');
+    stb.onclick=()=>{starsOn=!starsOn;try{localStorage.setItem('miqati.stars',starsOn?'1':'0')}catch(e){}requestPaint()};
+    const ob=mk('optBtn'),body=$('mtBody');$('world').appendChild(body);
+    ob.onclick=()=>$('mtMore').click();
+    for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick','keydown'])body.addEventListener(ev,e=>e.stopPropagation());
+    document.addEventListener('pointerdown',e=>{if(!body.hidden&&!e.target.closest('#mtBody,#wTools')&&e.target.closest('#world'))$('mtMore').click()},true);
+    box.append(ob,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
     sb.onclick=()=>{$('srch').hidden=false;$('srchIn').value='';srchRender()};
     lb.onclick=()=>{hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()};
     let timer=0,held=false;
@@ -4482,10 +4478,11 @@ function toolsUI(){
     m.addEventListener('keydown',e=>e.stopPropagation());
     $('srchIn').oninput=srchRender;$('srchX').onclick=()=>{m.hidden=true}
   }
+  $('optBtn').setAttribute('aria-expanded',!!state.more);$('mtBody').dir=english?'ltr':'rtl';
   $('srch').dir=english?'ltr':'rtl';$('srchIn').placeholder=english?'Star or constellation…':'اسم نجم أو كوكبة…';
   const show=consShown();
   if(!show){skySel=null}
-  $('srchBtn').hidden=!show;
+  $('srchBtn').hidden=!show;$('starBtn').hidden=!show;$('starBtn').dataset.on=starsOn?1:0;$('starBtn').setAttribute('aria-pressed',starsOn);
   $('lockBtn').setAttribute('aria-pressed',hLock);$('lockBtn').dataset.on=hLock?1:0;
   for(const id in TIPS){const b=$(id),n=TIPS[id][english?2:0];if(b.getAttribute('aria-label')!==n)b.setAttribute('aria-label',n)}
   const f=$('consSet');f.hidden=!(show&&state.cons);
