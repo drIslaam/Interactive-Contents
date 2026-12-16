@@ -812,6 +812,47 @@ body #world #mtBody[hidden]{display:none}
 .snNight b.third{color:#7fb4ff}
 .snNight h4{grid-template-columns:1fr !important}
 .snRow b{text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+#skyLabBtn{border:1px solid #7fb4ffaa;background:#060b12d9}
+#skyLabBtn::before{content:'🔭'}
+#skLab{position:fixed;z-index:61;inset:0;overflow-y:auto;background:linear-gradient(#0d151d,#080d13);color:#e6eef3;padding:8px 12px 40px;display:flex;flex-direction:column;gap:10px}
+#skLab>*{flex:none}
+#skLab header{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#skX{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff22;background:#ffffff0d;color:inherit}
+#skLab button{font:inherit}
+.skTabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:#ffffff08;border:1px solid #ffffff10}
+.skTabs button{flex:1;border:0;background:none;color:#9fb0bb;border-radius:99px;padding:8px 4px;font-size:12px}
+.skTabs button[aria-pressed=true]{background:#7fb4ff22;color:#bcd6ff;box-shadow:inset 0 0 0 1px #7fb4ff55}
+.skDate{display:flex;align-items:center;gap:6px}
+.skDate span{flex:1;text-align:center;font-size:12px}
+.skDate button{min-width:36px;height:34px;border-radius:99px;border:1px solid #ffffff18;background:#ffffff08;color:#cfe0ea;font-size:13px;padding:0 10px}
+.skDate button[data-d="0"]{font-size:11px}
+.skTime{display:flex;align-items:center;gap:10px}
+.skTime input{flex:1;accent-color:#7fb4ff}
+.skTime b{font-size:13px;font-variant-numeric:tabular-nums}
+.skCard{border-radius:20px;background:#ffffff06;border:1px solid #ffffff10;overflow:hidden}
+.skCard canvas{display:block;width:100%}
+.skChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.skChips button{border:1px solid #ffffff14;background:#ffffff05;color:#72838f;border-radius:99px;padding:7px 11px;font-size:11px}
+.skChips button[aria-pressed=true]{color:#e6eef3;border-color:#7fb4ff66;background:#7fb4ff16}
+#skLab>p{margin:0 4px;font-size:11px;line-height:1.8;color:#8fa1ad}
+#skSheet{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:22px;background:#111c28;border:1px solid #7fb4ff33}
+#skSheet[hidden]{display:none}
+#skSheet h3{margin:0 0 2px;display:flex;align-items:center;gap:10px;font-size:16px}
+#skSheet h3 i{width:16px;height:16px;border-radius:50%}
+#skSheet h3 button{margin-inline-start:auto;width:32px;height:32px;border-radius:50%;border:1px solid #ffffff1c;background:#ffffff0a;color:inherit;font-size:12px}
+.skSec{border-radius:15px;background:#ffffff06;border:1px solid #ffffff0d;border-inline-start:3px solid var(--c);padding:2px 12px}
+.skSec div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}
+.skSec div+div{border-top:1px solid #ffffff0b}
+.skSec span{font-size:11px;color:#9fb0bb}
+.skSec b{font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+html[lang=ar] body #manTime .mtRail{direction:rtl}
+html[lang=ar] .mtRail .mtStep svg,html[lang=ar] .mtRail input,html[lang=ar] #coT,html[lang=ar] .snSlide input,html[lang=ar] .skTime input{transform:scaleX(-1);direction:ltr}
+details.mcQA>summary{list-style:none!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:6px 8px 6px 14px!important;padding-inline:14px 8px!important;margin:4px 0 10px;border-radius:14px;border:1px solid #9fe0d02e;background:#9fe0d00c;cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.mcQA>summary::-webkit-details-marker{display:none}
+details.mcQA>summary::marker{content:''}
+details.mcQA>summary::before{content:none!important}
+details.mcQA>summary::after{content:''!important;flex:none;box-sizing:border-box;width:28px!important;height:28px!important;border-radius:50%;background:#9fe0d01c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fe0d0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/17px no-repeat;border:0!important;transform:none;transition:transform .22s ease}
+details.mcQA[open]>summary::after{transform:rotate(180deg)}
 #coordBtn{border:1px solid #c79bffaa;background:#060b12d9}
 #coordBtn::before{content:'📐'}
 #coLab{position:fixed;z-index:61;inset:0;overflow-y:auto;background:#0b1218;color:#e6eef3;padding:8px 10px 40px;display:flex;flex-direction:column;gap:8px}
@@ -2203,7 +2244,7 @@ function paint(){
   requestAnimationFrame(requestPaint)
 }
 function paintRolled(){
-  if(document.getElementById('qbLab')||document.getElementById('snLab'))return;
+  if(document.getElementById('qbLab')||document.getElementById('snLab')||document.getElementById('skLab'))return;
   if(!roll)return paintScene();
   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
   try{paintScene()}finally{ctx.restore()}
@@ -3494,7 +3535,7 @@ function fillQA(i){
   const key=i+(english?100:0);
   if(qaFor===key)return;
   qaFor=key;
-  const h=document.createElement('h4');h.textContent=english?'Everything in the source notes about it · tap a question':'كل ما ورد عنها في ملفاتك · اضغط على السؤال';
+  const h=document.createElement('h4');h.textContent=english?'More information · tap a question':'المزيد من المعلومات · اضغط على السؤال';
   $('miQA').dir=english?'ltr':'rtl';
   $('miQA').replaceChildren(h,...(english?MQE:MQA)[i].map(x=>qaItem(x[0],x[1])))
 }
@@ -4146,7 +4187,7 @@ function moonCard(){
   const info=h('div','mcInfo');
   info.append(h('h4','',L('منزلة ','Mansion: ')+manName(i)));
   for(const [t,v] of [[L('اسمها','Name'),x[e]],[L('نجومها','Stars'),x[e+1]],[L('طقسها','Weather'),x[e+2]]])if(v){const q=h('p');q.append(h('span','',t),document.createTextNode(v));info.append(q)}
-  const qa=h('details','mcQA');qa.append(h('summary','',L('كل ما ورد عنها في ملفاتك','Everything in the source notes about it')));
+  const qa=h('details','mcQA');qa.append(h('summary','',L('المزيد من المعلومات','More information')));
   qa.addEventListener('toggle',()=>{if(qa.open&&qa.children.length<2)qa.append(...(english?MQE:MQA)[i].map(r=>qaItem(r[0],r[1])))});
   const act=h('div','mcAct'),go=h('button','',L('افتحها في سماء المنازل','Open it in the mansions sky'));
   go.type='button';go.onclick=()=>{document.querySelector('#views [data-view="4"]').click();if(state.solo)state.solo=0;selZod=-1;selectMansion(i,state.view!==0);updateControls()};
@@ -4810,6 +4851,150 @@ function sunLab(){
   timer=setInterval(()=>{if(live){at=Date.now();if(scrub==null)show()}},1000);
   show()
 }
+// ───────── Sky maps: the same sky as a horizon strip, as a dome overhead, and as an atlas.
+const SK_BOUNDS="tH_UBgJ xHg`@oC??p@kA??f@oD??f@uE??g@kA??g@kA@ _Ms^{A?@z@qB?AeAoC@BpG yWiVzC??`@rD??f@ iM_TpEA?xDg@??t@tE? iAqL?ST??wBR??aAjA??OjA??o@|D? uwAhN@~F swAhV@z@oN@ agBfX?}A agBhUp@??mAjA??g@bB??u@tC??q@rBA h}A|r@ki@Kt@uC rt@zm@PuCtC@ zy@fi@vC@ r~@hi@Ep@lTD zsA`k@lI@ h~Abk@EbB b~Afn@YtC l^jD@sD?g@ n^o@yAA t[q@uC? ~Vq@g@A?M{@??RcBA?C_FA vIu@?f@AnAcI??z@ P|B?pJ PnNvF? hGnNpI@ zQpN@iI~C@?vBnF@?wB vp@lA?oA@g@uAA@sAz@? `p@_C@qB bp@qF}@A@aC fn@uJg@??l@yFA?F}A? fb@aI?nCo@?A`CeA? l^jD~C??|@ lc@hFrIB `n@lF@aDrA@ jdAtd@FaH rdAr[gLE jw@l[q@? xu@l[GdF pu@rb@tC@KpE r~@hi@p@?Bq@V?@[p@?Bs@n@@@S yRqEbB??mH uO_OkA??m@wC@?cAyA? sYoRcE@ w_@mR@hFX?@rD y^oE~JA mj@iRAkBy@@EiI ol@}_@}A?AeAiIB yy@_b@?f@uB@@nAyA@@lBgD@@rD keA_UxFC@tCbEA kw@oP?IrIC?]hAA?K rqAuCxM@@kC n`B_H?mG n`BmPgC??k@UABaJ t{A}\\@kCqB? dxAia@uFAAp@sCA?\\ xkA}^EdF rkAwW~A?AjChA@AjC xpA}N\\?CfJ ug@xWBrD qg@l]eA? wi@l]?q@cB@AeAq@? on@vYEyH un@|Op@A cm@zOf@?@v@`@?@jC~AA?z@ ol@}_@xKCAq@p@A?g@R? q]}b@I{E_B@UsD qa@ko@[?O{@kMDoAcBeZHo@] opAyt@jlDBkA`CbG?Gz@fD@ reBun@srE?A{@hF?Eg@`LC^hD {vAsl@|IARlG ikAgd@|GCAg@lGCDvB wvAaC|IA ykAcCn@AA{@b@?AeA iiAgG?aCW?A_Da@@AmB gkAuSsJ@ {vAsSBpO nnByS?{EW??_DaLAAxA}C? n`BmPjA@?eAnG??g@bB? gy@zEwJD _eA`FDvLjFC m}@tSjCAAqB cy@`PCeI wkAFfGC?]t@??oAB??yA uaAcE?q@uC@AS{A? ykAcC@jC lc@hFC|HcB? d`@fPiHA zVdP?q@_DA iiBlg@AuClA? }fBvb@rSCAg@rBA?]tA?Am@p@? qjA|^zQE uw@v^?`@q@?@p@cB@@z@cB@DvB e_Abg@{SDPzE osAdn@uTB eiBhn@C{E xHg`@?iA xHqb@?y@{A?@mA_C??{@gF?A{Eg]D q]}b@hEA?]~C??R~@?@dAbB?@nA agBfXBnI iiBlg@sD? }nBlg@?sDnvE?ArD nfBlg@mEA ``Bjg@{HADsD jvAta@lB@BcGaFAByF ~rAvQ~TB?dAbB??f@etE? bd@md@@g@}B?DmBkA?L_DxC?VcBcGAbBwB `_@au@FA_UCrAe@oL@{MBsSFyo@FjB\\ xHqb@fD??Xv@?Aj@r@? jQk`@?g@~K@ByBP@?Z`D? P|BuC??kC?g@sN@A}C y^oE?fE@`@ w^X|DABdM uX|MbHA?T qOpNbPA ydAvr@bcDD b~Afn@ihE@ osAdn@bLC kfA`n@p@tC ``Bjg@?Rs@?CbB zsA`k@Bq@s@?BmAkAA@q@q@A@S tnAvd@@cBtA@ lqAta@|C? un@|OmIB m}@tSBfElDA {w@zYjHC goBiG?kH goBuPv~E??cB n`B_HdE@?R}vE? nw@bVoKCChD zj@h[|IB jw@l[BiD rkAwWmDACbGp@??Rf@? zhAaO|FB rfBdM@{EsvE? }nBhF?lG }nBvN|xE??q@kA? wdBdC?bB wdBhF?~CW??lBmH? }nBhF?cB~A? }kBdCdF? }nBlg@lvE? tj@iP?q@]?@aCKA@kCdA@@oAX? pl@y\\B_DcBA@q@iB?@]gAA jQk`@CnDP??DH?AxC `R{Uj@?A~C~A@ jVyPtC??SvJB?\\zB@ fb@aI_@?@_B ha@aL_B??RqCA vYoK?xC vYuFr@?ArBL?AnA mc@~_@q@?@bAcB?@p@iA@HfD _j@~h@Bp@ {i@pj@uQF q|@xj@GwB y|@`g@lDAA{@rCAAeAtCACeAtCACcB qg@l]v@??f@hAA@j@ reBun@EjCcHAAnAiNCBoA}FAJcB}GCXcBuCAvBuBk\\K pl@y\\~FB pt@u\\?{@pJB?StJB dxAia@DuCjG??SvL@?q@{yE?CkCrRC vYuFU?@MaA?ApE w^XyA?Aa@uHB ik@CM??nA{B?@jC qo@vEp@??dAX?@|F ug@xWvBA@nAdC??f@zBA@z@`B?@f@hAA?z@hA?@xA }Sdc@tFA gLbc@AcBiA@?g@iA??aAuC?AcD uUrWeE@?GsC@AgAiA?CgFhIA uUrWdE? oOrWAaH g{@mF?mBX??oAbBA?Y iw@gMAgB keA_UqB??f@iA@ uaAcER??g@xDA xVxUAhD vVb[AxAeEAAjC lPfb@iKA bDdb@@sI dDpW?{@bB? hGtUnNB nfAiAv@?@oFp@@@wBc@A@oA pt@u\\N?E|Iy@AAnAuCA?H hn@aO?xA hn@gLAp@ bp@qFzB??m@jHB?\\tC@AnDnC@ mc@~_@`BABvAvAAFfE g]zh@nHAEsD wvAaCcB@ {yA_C@jC?zE}I@ rfBdMiLA hyAbM?p@iEA?bB uwAhNtA?AcBtCA?g@`A? inAzIAwBtA? ukAbFA{E {i@pj@JbB|HAf@tC i^hr@j]EAuC _@lm@uE??RgD?I}I g]zh@wKB ~Upm@_QC ~Clm@@uCdK@DqE vVb[fH@ ~_@d[EdF x_@jb@Az@eHAQjH tH_UN??ItF@?Sd@? wdBdC?wBAkC|IA {vAsS}D@@bBwD??bBiA@Ag@iA??eA egBuPaG? goBiG?z@fB??zE@vB {vAsSA{BcB??k@ azA{XmD??f@uD@?vB_A??bB gy@zErA? sv@zE`FC pqAH|B?A~C|B@AvG ~rAvQaFA |kAtQ@}DkA?BoF viAfD?_B viAfAxF@?_A lqAta@?SuAABwBcB?@wBeBA rhAlYDyFbB@ ikAgd@eC?FbG_F@@bB{B@ tj@iPAf@tB? ydAvr@t@p@~d@Me@q@ q|@xj@LbBgIB zVdPArD ~_@d[D}I sv@zEAkCyB@?oAAgES?Ag@ ukAbFtEA tnAvd@iIA rdAr[@eA|B? rt@zm@s]I ~Clm@_E? viAfAgBA?_A?oA `p@_CzB@?`@s@??\\r@?Az@|B@?nAg@?AvBxA@?^V??_@|B?AvBaC? zy@`ICvG vy@xQ~F@?kBpC@@kBa@?@S^?@kEhB@ ik@CAuHiB??ImB@?HoA??z@q@@?mBR?AaBu@@ x_@jb@vTF vYoK{@??oAq@?@yA iAqL?hDh@??p@p@??p@dI??lB sYoRAaAl@??w@L? mj@iRtIC bDdb@?\\kQ? oOrWbOApD? y|@`g@kA@ uw@v^E{C iM_T?bBmA?@z@ hGtU?eF qjA|^AyCoB?A{B enAfVCkK swAhVlHA hn@gLsBA?d@oDA?i@{B??L `n@lFAlAxD@ xs@|H`EB vy@xQeAAAjC zj@h[{IC vp@lAbB?AnF pqAH@_D";
+
+function skyLab(){
+  const L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),sin=Math.sin,cos=Math.cos,PI=Math.PI,R=PI/180;
+  let o=$('skLab');if(o)o.remove();
+  o=document.createElement('div');o.id='skLab';o.dir=english?'ltr':'rtl';
+  o.innerHTML='<header><b>🔭 '+L('خرائط السماء','Sky maps')+'</b><button type="button" id="skX">✕</button></header>'+
+   '<div class="skTabs"></div><div class="skDate"><button type="button" data-d="-1">‹</button><span></span><button type="button" data-d="1">›</button><button type="button" data-d="0">'+L('الآن','Now')+'</button></div>'+
+   '<label class="skTime"><input type="range" min="0" max="1439" step="5" dir="ltr"><b dir="ltr"></b></label>'+
+   '<div class="skCard"><canvas></canvas></div><div class="skChips"></div><div id="skSheet" hidden></div><p></p>';
+  document.body.appendChild(o);
+  for(const ev of ['keydown','wheel'])o.addEventListener(ev,e=>e.stopPropagation());
+  const q=s=>o.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),sheet=q('#skSheet');
+  let tab='pan',at=state.live?Date.now():state.at,live=state.live,az0=180,ra0=90,timer=0,hits=[],sel=null;
+  let show={lines:true,bounds:false,labels:true,planets:true,stars:true,ecl:true};
+  try{Object.assign(show,JSON.parse(localStorage.getItem('miqati.skyShow')||'{}'))}catch(e){}
+  const vec=(ra,dec)=>[cos(dec*R)*cos(ra*R),cos(dec*R)*sin(ra*R),sin(dec*R)],
+    dense=pl=>{const out=[];for(let k=0;k<pl.length;k++){if(!k){out.push(vec(pl[0][0],pl[0][1]));continue}
+      const a=pl[k-1],b=pl[k];let dx=b[0]-a[0];dx-=360*Math.round(dx/360);const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(b[1]-a[1]))/3));
+      for(let t=1;t<=n;t++)out.push(vec(a[0]+dx*t/n,a[1]+(b[1]-a[1])*t/n))}return out};
+  const cons=CONS.map(c=>{const lines=c.name[2].map(dense),all=lines.flat();let m=[0,0,0];for(const v of all)m=[m[0]+v[0],m[1]+v[1],m[2]+v[2]];const l=Math.hypot(...m);return{ar:c.name[0],en:c.name[1],lines,c:m.map(x=>x/l)}}),
+    bounds=SK_BOUNDS.split(' ').map(s=>{let i=0,x=0,y=0;const pts=[],dec=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);return r&1?~(r>>1):r>>1};
+      while(i<s.length){x+=dec();y+=dec();pts.push([x/10,y/10])}return dense(pts)}),
+    stars=STARS.map(s=>({v:vec(s.r[0],s.r[1]),m:s.r[2]})),
+    ecl=Array.from({length:181},(_,i)=>{const l=i*2*R,e=23.44*R;return[cos(l),sin(l)*cos(e),sin(l)*sin(e)]});
+  const B=[['Sun','الشمس','#ffc91f',9,null],['Moon','القمر','#dfe8f2',8,null],['Mercury','عطارد','#cbb9a5',4.5,0],['Venus','الزهرة','#fff2c2',6,0],['Mars','المريخ','#f08c4f',5.5,2],['Jupiter','المشتري','#efe0c2',6.5,115],['Saturn','زحل','#f2df95',5.5,293],['Uranus','أورانوس','#bfeef0',4,29],['Neptune','نبتون','#6f8cff',4,16],['Pluto','بلوتو','#b8926a',3.4,5]];
+  let M,bodies=[],zen=null,cacheAt=null;
+  function compute(){
+    if(cacheAt===at)return;cacheAt=at;
+    const t=new Date(at);M=A.Rotation_EQJ_HOR(t,obs).rot;
+    bodies=B.map(b=>{const v=A.GeoVector(b[0],t,true),l=Math.hypot(v.x,v.y,v.z),e=A.Equator(b[0],t,obs,true,true),h=A.Horizon(t,obs,e.ra,e.dec,'normal');return{id:b[0],name:english?b[0]:b[1],col:b[2],r:b[3],moons:b[4],v:[v.x/l,v.y/l,v.z/l],km:l*149597870.7,az:h.azimuth,alt:h.altitude,ra:e.ra,dec:e.dec}});
+    const inv=[M[0][2],M[1][2],M[2][2]];zen=inv
+  }
+  const hor=v=>{const x=M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],y=M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],z=M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2];return[(Math.atan2(-y,x)/R+360)%360,Math.asin(Math.max(-1,Math.min(1,z)))/R]},
+    eq=v=>[(Math.atan2(v[1],v[0])/R+360)%360,Math.asin(Math.max(-1,Math.min(1,v[2])))/R];
+  let W,H,P,sc,wrap;
+  function frame(){
+    const cw=q('.skCard').clientWidth-2;H=tab==='dome'?cw:tab==='pan'?340:430;W=cw;
+    cv.style.height=H+'px';cv.style.touchAction=tab==='dome'?'pan-y':'pan-y';
+    const dpr=Math.min(2.5,devicePixelRatio||1);
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.direction='ltr';
+    const wr=d=>((d+540)%360)-180;
+    if(tab==='pan'){sc=(H-44)/92;wrap=true;P=v=>{const [az,alt]=hor(v);return alt<0?null:{x:W/2+wr(az-az0)*sc,y:H-24-alt*sc}}}
+    else if(tab==='atlas'){sc=(H-20)/180;wrap=true;P=v=>{const [ra,dec]=eq(v);return{x:W/2-wr(ra-ra0)*sc,y:H/2-dec*sc}}}
+    else{const rr=W/2-24;sc=rr/90;wrap=false;P=v=>{const [az,alt]=hor(v);if(alt<0)return null;const d=(90-alt)*sc;return{x:W/2-d*sin(az*R),y:H/2-d*cos(az*R)}}}
+  }
+  function poly(pts,col,w,dash){
+    g.beginPath();let last=null;
+    for(const v of pts){const p=P(v);if(!p){last=null;continue}
+      if(!last||(wrap&&Math.abs(p.x-last.x)>90*sc))g.moveTo(p.x,p.y);else g.lineTo(p.x,p.y);last=p}
+    g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])
+  }
+  function txt(t,x,y,c,f){g.font=(f||'500 10px')+' Plex,Arial,sans-serif';g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)}
+  function draw(){
+    compute();frame();hits=[];
+    const sunAlt=bodies[0].alt;
+    g.save();g.beginPath();
+    if(tab==='dome')g.arc(W/2,H/2,90*sc,0,7);else g.roundRect(0,0,W,H,18);
+    const bg=tab==='dome'?g.createRadialGradient(W/2,H/2,0,W/2,H/2,90*sc):g.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#050a1c');bg.addColorStop(1,tab==='atlas'?'#050a1c':sunAlt>0?'#14305a':'#0d1838');
+    g.fillStyle=bg;g.fill();g.clip();
+    g.strokeStyle='#ffffff10';g.lineWidth=1;
+    if(tab==='pan'){for(let a=10;a<=90;a+=10){const y=H-24-a*sc;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();if(a%30===0)txt(a+'°',16,y,'#c9b25a','500 9px')}
+      const gr=g.createLinearGradient(0,H-24,0,H);gr.addColorStop(0,'#2a2418');gr.addColorStop(1,'#14110b');g.fillStyle=gr;g.fillRect(0,H-24,W,24);
+      for(let a=0;a<360;a+=45){const x=W/2+(((a-az0+540)%360)-180)*sc;if(x<-20||x>W+20)continue;
+        g.strokeStyle=a%90?'#ffffff0a':'#ffffff1c';g.beginPath();g.moveTo(x,0);g.lineTo(x,H-24);g.stroke();
+        txt((english?['N','NE','E','SE','S','SW','W','NW']:['ش','ش ق','ق','ج ق','ج','ج غ','غ','ش غ'])[a/45],x,H-12,a===0?'#ff9b9b':a%90?'#8fa1ad':'#8ff3e2',a%90?'500 9px':'700 12px')}
+    }else if(tab==='atlas'){for(let d=-60;d<=60;d+=30){const y=H/2-d*sc;g.strokeStyle=d?'#ffffff0c':'#ff8fa340';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();txt(d+'°',17,y-7,'#6f818d','500 9px')}
+      for(let h=0;h<24;h+=2){const x=W/2-(((h*15-ra0+540)%360)-180)*sc;if(x<0||x>W)continue;g.strokeStyle='#ffffff0a';g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();txt(h+'h',x,H-9,'#6f818d','500 9px')}
+    }else{for(const a of [30,60]){g.beginPath();g.arc(W/2,H/2,(90-a)*sc,0,7);g.stroke()}
+      g.beginPath();g.moveTo(W/2,H/2-90*sc);g.lineTo(W/2,H/2+90*sc);g.moveTo(W/2-90*sc,H/2);g.lineTo(W/2+90*sc,H/2);g.stroke()}
+    if(show.bounds)for(const b of bounds)poly(b,'#d7c65a40',.8);
+    if(show.lines)for(const c of cons)for(const ln of c.lines)poly(ln,'#7fb4ff66',1);
+    if(show.ecl)poly(ecl,'#ffd36b80',1.1,[4,4]);
+    if(show.stars)for(const s of stars){const p=P(s.v);if(!p||p.x<-4||p.x>W+4)continue;g.globalAlpha=Math.min(1,Math.max(.35,1.05-s.m*.14));g.beginPath();g.arc(p.x,p.y,Math.max(.7,2.7-s.m*.45),0,7);g.fillStyle='#fff';g.fill()}
+    g.globalAlpha=1;
+    const used=[],put=(t,x,y,c,f)=>{g.font=f+' Plex,Arial,sans-serif';const tw=g.measureText(t).width,b=[x-tw/2-3,y-7,x+tw/2+3,y+7];
+      if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return false;used.push(b);txt(t,x,y,c,f);return true};
+    if(show.planets){
+      for(const b of bodies){const p=P(b.v);if(!p||p.x<-10||p.x>W+10)continue;
+        const gl=g.createRadialGradient(p.x,p.y,0,p.x,p.y,b.r*2.8);gl.addColorStop(0,b.col+'99');gl.addColorStop(1,b.col+'00');
+        g.fillStyle=gl;g.beginPath();g.arc(p.x,p.y,b.r*2.8,0,7);g.fill();
+        g.beginPath();g.arc(p.x,p.y,b.r,0,7);g.fillStyle=b.col;g.fill();
+        if(sel===b.id){g.beginPath();g.arc(p.x,p.y,b.r+7,0,7);g.strokeStyle='#8ff3e2';g.lineWidth=1.5;g.stroke()}
+        hits.push({id:b.id,x:p.x,y:p.y})}
+      if(show.labels)for(const b of bodies){const h=hits.find(x=>x.id===b.id);if(!h)continue;
+        for(const dy of [-b.r-10,b.r+11,-b.r-23,b.r+24])if(put(b.name,h.x,h.y+dy,'#fff','600 10px'))break}
+    }
+    if(show.labels)for(const c of cons){const p=P(c.c);if(!p||p.x<8||p.x>W-8)continue;put(english?c.en:c.ar,p.x,p.y,'#9fb6d6aa','500 8.5px')}
+    if(tab==='atlas'){const p=P(zen);if(p){g.strokeStyle='#4fe0ff';g.lineWidth=1.4;g.beginPath();g.arc(p.x,p.y,13,0,7);g.moveTo(p.x-19,p.y);g.lineTo(p.x+19,p.y);g.moveTo(p.x,p.y-19);g.lineTo(p.x,p.y+19);g.stroke();txt(L('سمت رأسك','Zenith'),p.x,p.y-28,'#4fe0ff','600 9.5px')}}
+    g.restore();
+    if(tab==='dome'){g.beginPath();g.arc(W/2,H/2,90*sc,0,7);g.strokeStyle='#ffffff33';g.lineWidth=1.2;g.stroke();
+      const r=90*sc+13;[[L('ش','N'),W/2,H/2-r,'#ff9b9b'],[L('ج','S'),W/2,H/2+r,'#8ff3e2'],[L('ق','E'),W/2-r,H/2,'#ffe08a'],[L('غ','W'),W/2+r,H/2,'#ffe08a']].forEach(a=>txt(a[0],a[1],a[2],a[3],'700 12px'))}
+    window.__sk={tab,hits,show,at};
+  }
+  function info(){
+    const b=bodies.find(x=>x.id===sel);sheet.hidden=!b;if(!b)return;
+    const t=new Date(at),d0=new Date(at);d0.setHours(0,0,0,0);
+    const O=new A.Observer(state.lat,state.lon,0),f=r=>r?new Intl.DateTimeFormat(english?'en-GB':'ar-u-ca-gregory-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(r.date):L('لا يوجد','none'),
+      rise=A.SearchRiseSet(b.id,O,1,d0,2),set=A.SearchRiseSet(b.id,O,-1,d0,2);
+    let mag=null;try{mag=A.Illumination(b.id,t).mag}catch(e){}
+    const j=[b.v[0],b.v[1],b.v[2]],e=eq(j),con=A.Constellation(e[0]/15,e[1]).name,
+      km=v=>Math.round(v).toLocaleString('en')+' km',lt=b.km/299792.458,
+      light=lt<90?lt.toFixed(1)+L(' ثانية',' s'):lt<5400?(lt/60).toFixed(1)+L(' دقيقة',' min'):(lt/3600).toFixed(2)+L(' ساعة',' h'),
+      h=b.ra,hh=Math.floor(h),mm=Math.floor(h%1*60),ss=(h*3600%60).toFixed(1),p=n=>String(n).padStart(2,'0'),
+      sec=(c,rows)=>'<div class="skSec" style="--c:'+c+'">'+rows.filter(Boolean).map(r=>'<div><span>'+r[0]+'</span><b dir="'+(r[2]?'auto':'ltr')+'">'+r[1]+'</b></div>').join('')+'</div>';
+    sheet.innerHTML='<h3><i style="background:'+b.col+'"></i>'+b.name+'<button type="button">✕</button></h3>'+
+     sec('#4ee08a',[[L('الشروق','Rise'),f(rise),1],[L('الغروب','Set'),f(set),1]])+
+     sec('#ff8fc0',[[L('الكوكبة','Constellation'),english?con:conAr(con),1],mag==null?null:[L('القدر الظاهري','Apparent magnitude'),mag.toFixed(2)],b.moons==null?null:[L('الأقمار المعروفة (2026)','Known moons (2026)'),b.moons]])+
+     sec('#9f9cff',[b.id==='Sun'||b.id==='Moon'?null:[L('بُعده عن الشمس','Distance to Sun'),km(A.HelioDistance(b.id,t)*149597870.7)],[L('بُعده عن الأرض','Distance to Earth'),km(b.km)],[L('ضوؤه يصلك في','Its light reaches you in'),light,1]])+
+     sec('#ffcf6b',[[L('المطلع المستقيم','Right ascension'),p(hh)+':'+p(mm)+':'+(ss<10?'0':'')+ss],[L('الميل','Declination'),b.dec.toFixed(4)+'°']])+
+     sec('#4fe0ff',[[L('السمت','Azimuth'),b.az.toFixed(3)+'°'],[L('الارتفاع','Altitude'),b.alt.toFixed(3)+'°']]);
+    sheet.querySelector('button').onclick=()=>{sel=null;refresh()}
+  }
+  const HINT={pan:L('الأفق مفرود أمامك. اسحب يمينًا ويسارًا لتلف حول نفسك، واضغط على أي كوكب لبياناته.','The horizon unrolled. Drag sideways to turn around; tap a planet for its data.'),
+    dome:L('استلقِ على ظهرك ورأسك إلى الشمال: لذلك الشرق على اليسار. أنت تنظر إلى الخريطة من تحتها لا من فوقها.','Lie on your back, head to the north: that is why east is on the left. You look at this map from underneath.'),
+    atlas:L('السماء كلها مفرودة، بما فيها ما تحت قدميك الآن. الخط الأصفر طريق الشمس، ولن تجد كوكبًا بعيدًا عنه إلا بلوتو أحيانًا.','The whole sky, including what is under your feet. The yellow line is the Sun’s road; the planets never stray far from it, Pluto aside.')};
+  function refresh(){
+    const btn=(k,t,on,fn)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=t;b.setAttribute('aria-pressed',!!on);b.onclick=fn;return b};
+    q('.skTabs').replaceChildren(...[['pan',L('الأفق','Horizon')],['dome',L('القبة','Dome')],['atlas',L('الأطلس','Atlas')]].map(([k,t])=>btn(k,t,k===tab,()=>{tab=k;refresh()})));
+    q('.skChips').replaceChildren(...[['lines','✨ '+L('خطوط الكوكبات','Constellation lines')],['bounds','▦ '+L('حدود الكوكبات','Boundaries')],['labels','🏷 '+L('الأسماء','Labels')],['planets','🪐 '+L('الكواكب','Planets')],['stars','⭐ '+L('النجوم','Stars')],['ecl','〰 '+L('دائرة البروج','Ecliptic')]].map(([k,t])=>btn(k,t,show[k],()=>{show[k]=!show[k];if(k==='planets')sel=null;try{localStorage.setItem('miqati.skyShow',JSON.stringify(show))}catch(e){}refresh()})));
+    q('.skDate span').textContent=new Intl.DateTimeFormat(english?'en-GB':'ar-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(at);
+    const d=new Date(at);q('.skTime input').value=d.getHours()*60+d.getMinutes();
+    q('.skTime b').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    q('#skLab>p').textContent=HINT[tab];
+    draw();info()
+  }
+  o.querySelectorAll('.skDate button').forEach(b=>b.onclick=()=>{const k=+b.dataset.d;if(k){const d=new Date(at);d.setDate(d.getDate()+k);at=+d;live=false}else{at=Date.now();live=true}refresh()});
+  q('.skTime input').oninput=e=>{const d=new Date(at);d.setHours(0,+e.target.value,0,0);at=+d;live=false;refresh()};
+  let drag=null;
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,az:az0,ra:ra0,moved:false}};
+  cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)+Math.abs(e.clientY-drag.y)>7)drag.moved=true;if(!drag.moved||tab==='dome')return;
+    if(tab==='pan')az0=(drag.az-dx/sc+720)%360;else ra0=(drag.ra+dx/sc+720)%360;draw()};
+  cv.onpointercancel=()=>{drag=null};
+  cv.onpointerup=e=>{const d=drag;drag=null;if(!d||d.moved)return;
+    const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,dd=26;
+    for(const h of hits){const k=Math.hypot(h.x-x,h.y-y);if(k<dd){dd=k;best=h.id}}
+    sel=best;refresh();if(best)sheet.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  q('#skX').onclick=()=>{clearInterval(timer);o.remove();requestPaint()};
+  timer=setInterval(()=>{if(live&&!drag){at=Date.now();refresh()}},15000);
+  refresh()
+}
 // ───────── Coordinates lab: one sphere, six ways to say where a body is.
 let coordUI=null;
 const CO_STARS=[['الشِّعرى اليمانية','Sirius',6.7525,-16.716],['النسر الواقع','Vega',18.6156,38.784],['السِّماك الرامح','Arcturus',14.261,19.182],['العيّوق','Capella',5.2782,45.998],['الدبران','Aldebaran',4.5987,16.509],['قلب الأسد','Regulus',10.1395,11.967],['السِّماك الأعزل','Spica',13.4199,-11.161],['قلب العقرب','Antares',16.4901,-26.432],['منكب الجوزاء','Betelgeuse',5.9195,7.407],['سهيل','Canopus',6.3992,-52.696],['الجدي (القطبية)','Polaris',2.5303,89.264]],
@@ -5390,7 +5575,7 @@ function srchRender(){
   }))
 }
 let starsOn=false;try{starsOn=localStorage.getItem('miqati.stars.v2')==='1'}catch(e){}
-const TIPS={sunLabBtn:['الشمس والزمن','منحنى الشمس ومواقيت الصلاة، خريطة السنة، والشروق والغروب والشفق.','Sun and time','The Sun’s curve with prayer times, a map of the year, rise, set and twilight.'],qiblaBtn:['القبلة','خريطة العالم من موقعك وخط إلى الكعبة، ومع البوصلة يصير دليلك إلى القبلة.','Qibla','A world map around you with a line to the Kaaba; with the compass on it guides you.'],coordBtn:['الإحداثيات','مجسم يشرح المطلع المستقيم والميل والسمت والارتفاع والاستطالة والطول البروجي.','Coordinates','A model explaining right ascension, declination, azimuth, altitude, elongation and ecliptic longitude.'],optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
+const TIPS={skyLabBtn:['خرائط السماء','الأفق والقبة والأطلس، مع الكوكبات والكواكب. اضغط على كوكب لبياناته.','Sky maps','Horizon, dome and atlas with constellations and planets. Tap a planet for its data.'],sunLabBtn:['الشمس والزمن','منحنى الشمس ومواقيت الصلاة، خريطة السنة، والشروق والغروب والشفق.','Sun and time','The Sun’s curve with prayer times, a map of the year, rise, set and twilight.'],qiblaBtn:['القبلة','خريطة العالم من موقعك وخط إلى الكعبة، ومع البوصلة يصير دليلك إلى القبلة.','Qibla','A world map around you with a line to the Kaaba; with the compass on it guides you.'],coordBtn:['الإحداثيات','مجسم يشرح المطلع المستقيم والميل والسمت والارتفاع والاستطالة والطول البروجي.','Coordinates','A model explaining right ascension, declination, azimuth, altitude, elongation and ecliptic longitude.'],optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
   conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
   plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
   fullBtn:['بوصلة 360°','الموديل يدور مع الموبايل، وميل الموبايل يرفع المنظور أو يخفضه.','360° compass','The model turns with the phone and tilts with it.'],
@@ -5417,7 +5602,8 @@ function toolsUI(){
     const cb=mk('coordBtn');cb.onclick=coordLab;$('world').after($('options'));
     const qb=mk('qiblaBtn');qb.onclick=qiblaLab;
     const snb=mk('sunLabBtn');snb.onclick=sunLab;
-    box.append(ob,qb,snb,cb,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
+    const skb=mk('skyLabBtn');skb.onclick=skyLab;
+    box.append(ob,qb,snb,skb,cb,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
     sb.onclick=()=>{$('srch').hidden=false;$('srchIn').value='';srchRender()};
     lb.onclick=()=>{hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()};
     let timer=0,held=false;
