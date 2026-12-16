@@ -3120,17 +3120,25 @@ function plainSky(alt,ev){
   else out.push((english?'The stars of '+name+' are up, towards the '+dirName(v):'نجوم '+name+' الآن فوق الأرض ناحية '+dirName(v))+(alt>-6?(english?', hidden by daylight.':'، لكن ضوء الشمس يخفيها.'):'.'));
   return out.join('\n')
 }
-// The stick figure's own outline, laid on the ground away from the Sun; it stretches as the Sun drops.
+// The figure's shadow, length h/tan(alt): it runs past the horizon and washes out when the Sun is low.
 function personShadow(at,R,ox,oy,flat,dir,side,alt){
-  const h=.2,k=min(3.6,1/Math.tan(alt*D)),
+  const h=.2,k=1/Math.tan(max(alt,.15)*D),L=h*k*1.04,
     q=(x,y)=>at(sum(mul(side,x*h),mul(dir,y*h*k)),R),
-    path=new Path2D(),poly=pts=>{pts.forEach(([x,y],i)=>{const c=q(x,y);i?path.lineTo(c.x,c.y):path.moveTo(c.x,c.y)});path.closePath()},
-    limb=(a,b,c,d,w=.045)=>{const l=Math.hypot(c-a,d-b),nx=-(d-b)/l*w,ny=(c-a)/l*w;poly([[a+nx,b+ny],[a-nx,b-ny],[c-nx,d-ny],[c+nx,d+ny]])};
+    shape=()=>{const path=new Path2D();path.poly=pts=>{pts.forEach(([x,y],i)=>{const c=q(x,y);i?path.lineTo(c.x,c.y):path.moveTo(c.x,c.y)});path.closePath()};return path},
+    body=shape(),beam=shape(),
+    limb=(a,b,c,d,w=.045)=>{const l=Math.hypot(c-a,d-b),nx=-(d-b)/l*w,ny=(c-a)/l*w;body.poly([[a+nx,b+ny],[a-nx,b-ny],[c-nx,d-ny],[c+nx,d+ny]])};
   limb(-.17,0,0,.38);limb(.17,0,0,.38);limb(0,.36,0,.79);limb(-.25,.48,0,.7,.04);limb(.25,.48,0,.7,.04);
-  poly(Array.from({length:28},(_,i)=>[.14*cos(i/28*TAU),.9+.14*sin(i/28*TAU)]));
-  ctx.save();ctx.beginPath();ctx.ellipse(ox,oy,R,max(flat,1),0,0,TAU);ctx.clip();
-  ctx.globalAlpha=.3+.12*clamp(alt/25,0,1);ctx.fillStyle='#000';ctx.fill(path,'nonzero');ctx.restore();
-  window.__shadow={k,alt}
+  body.poly(Array.from({length:28},(_,i)=>[.14*cos(i/28*TAU),.9+.14*sin(i/28*TAU)]));
+  const far=min(1.04,2.4/(h*k));
+  beam.poly([[-.17,0],[.17,0],[.11,far],[-.11,far]]);
+  const dark=(.06+.36*Math.pow(clamp(alt/25,0,1),.7))*clamp((alt+.83)/1.3,0,1),f=clamp((alt-2.5)/6,0,1),
+    p0=q(0,0),p1=q(0,min(1.04,1.05/(h*k))),g=ctx.createLinearGradient(p0.x,p0.y,p1.x,p1.y),end=.65*clamp((1.6-L)/.9,0,1);
+  g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,'+end+')');
+  ctx.save();ctx.beginPath();ctx.ellipse(ox,oy,R,max(flat,1),0,0,TAU);ctx.clip();ctx.fillStyle=g;
+  if(f>0){ctx.globalAlpha=dark*f;ctx.fill(body,'nonzero')}
+  if(f<1){ctx.globalAlpha=dark*(1-f);ctx.fill(beam)}
+  ctx.restore();
+  window.__shadow={k,alt,dark,len:L}
 }
 function groundSky(cam){
   const F=frames(),Z=F.hor[2],R=min(W/2.16,H/1.78)*state.zoom,ox=W/2+state.px,oy=H*.6+state.py,
@@ -3219,7 +3227,8 @@ function groundSky(cam){
     }
     ctx.restore()
   }
-  if(alt>1.5){
+  window.__shadow=null;
+  if(alt>-.83){
     const flatSun=sum(sunV,mul(Z,-dot(sunV,Z))),n=Math.hypot(...flatSun);
     if(n>1e-4){
       personShadow(at,R,ox,oy,flat,mul(flatSun,-1/n),unit(cross(Z,flatSun)),alt)
