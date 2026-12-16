@@ -560,6 +560,13 @@ body .mtRail .mtStep.held{background:#9fe0d026;border-color:var(--mint)}
 #hereNote{position:absolute;z-index:2;left:8px;right:8px;bottom:6px;margin:0;padding:7px 10px;border-radius:11px;background:#060b12cc;color:#dce6eb;font-size:11.5px;line-height:1.65;text-align:center;pointer-events:none}
 body #mtBody #time{display:none!important}
 body:not(.mansions):not(.celestial):not(.sunmode) #mtBody #mtLabels{display:none!important}
+.mtRates{display:flex;gap:6px;justify-content:center}
+.mtRates button{flex:1;max-width:76px;min-width:0;min-height:0;height:29px;padding:0;border-radius:99px;border:1px solid var(--line);background:#ffffff06;color:#9fb0bb;font-size:11px}
+.mtRates button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#9fe0d018}
+body:is(.mansions,.celestial,.ground) .mtRates{display:none}
+#conBtn{position:absolute;z-index:3;left:9px;padding:7px 12px;min-height:0;border-radius:99px;border:1px solid #d7a6ff;background:#060b12d9;color:#d7a6ff;font:600 12px Plex,Arial,sans-serif;cursor:pointer}
+#conBtn[aria-pressed=true]{background:#d7a6ff;color:#1b0d2e}
+#conBtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -615,6 +622,9 @@ body:not(.mansions):not(.celestial):not(.sunmode) #mtBody #mtLabels{display:none
         <button data-sun="set"><span data-t="mtSet"></span><b dir="ltr"></b></button>
       </div>
       <p id="mtState"></p>
+      <div class="mtRates" dir="ltr" role="group">
+        <button data-speed="0">1h/s</button><button data-speed="1">1d/s</button><button data-speed="2">7d/s</button><button data-speed="3">30d/s</button>
+      </div>
       <button id="mtLabels"><span></span></button>
       <label class="mtSize"><small data-t="lsize"></small><input type="range" id="lsRange" min="70" max="130" step="2"><output id="lsVal" dir="ltr"></output></label>
   <section id="time">
@@ -1911,10 +1921,10 @@ function paint(){
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  hereUI();
-  if(grounded()&&mode!==4){groundSky(cam);compassDial();return}
-  if(mode===3){celestial(cam,quick);compassDial();return}
-  if(mode===4){mansionSky(cam,quick);compassDial();return}
+  hereUI();consUI();
+  if(grounded()&&mode!==4){groundSky(cam);consDraw(cam);compassDial();return}
+  if(mode===3){celestial(cam,quick);consDraw(cam);compassDial();return}
+  if(mode===4){mansionSky(cam,quick);consDraw(cam);compassDial();return}
   if(mode===5){sunGlobe(cam,quick);compassDial();return}
   const height=max(110,H),size=min(W,height);
   if(mode===2){
@@ -2113,7 +2123,7 @@ const pad=n=>String(n).padStart(2,'0'),hms=s=>[floor(s/3600)%24,floor(s/60)%60,s
  firstMs=+new Date(1900,0,1),lastMs=+new Date(2100,11,31,23,59,59,999),
  initial={lat:value('lat',24.7136,-90,90),lon:value('lon',46.6753,-180,180),at:value('at',Date.now(),firstMs,lastMs)},
  native=params.get('native')==='1',
- state={...initial,px:0,py:0,here:value('here',0,0,1)===1,compass:false,mode:0,yaw:0,pitch:0,zoom:1,labels:true,numbers:false,grid:23,measure:2,live:params.has('live')?params.get('live')==='1':!params.has('at'),speed:1};
+ state={...initial,px:0,py:0,here:value('here',0,0,1)===1,cons:value('cons',0,0,1)===1,compass:false,mode:0,yaw:0,pitch:0,zoom:1,labels:true,numbers:false,grid:23,measure:2,live:params.has('live')?params.get('live')==='1':!params.has('at'),speed:1};
 let english=params.get('lang')==='en',sky=null,playing=false,sliding=false,anchor=initial.at,lastFrame=0,frame=0,ticker=0,focusBefore;
 const tr=k=>words[k][english?1:0],put=(k,v)=>{const el=$(k);if(el.textContent!==String(v))el.textContent=v},
  touchPoints=new Map(),dateName=(date,year=false)=>date.getDate()+' '+(english?
@@ -2158,6 +2168,7 @@ function updateControls(){
   document.querySelectorAll('[data-measure]:not(#key)').forEach(b=>b.setAttribute('aria-pressed',state.measure===+b.dataset.measure));
   $('labels').setAttribute('aria-pressed',state.labels);
   $('now').setAttribute('aria-pressed',state.live);
+  document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed===state.speed));
   put('speed',(state.speed===0?'1 h':rates[state.speed]+' d')+' / s');
   const key=playing?'pause':'play';
   icon($('play').firstElementChild,key);aria($('play'),tr(key));
@@ -2204,7 +2215,7 @@ function save(){
   if(!native)return;
   const p=new URLSearchParams({native:1,lang:english?'en':'ar',lat:initial.lat,lon:initial.lon,at:initial.at,
     siteLat:state.lat,siteLon:state.lon,time:state.at,live:state.live?1:0,mode:state.mode,yaw:state.yaw,
-    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,here:state.here?1:0,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
+    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,here:state.here?1:0,cons:state.cons?1:0,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
   try{history.replaceState(null,'','#'+p)}catch(e){}
 }
 function reset(mode=state.mode){
@@ -2403,6 +2414,7 @@ $('timeForm').onsubmit=e=>{
 };
 $('restoreTime').onclick=()=>{hideDialog();goToTime(initial.at,false,true)};
 $('play').onclick=play;$('now').onclick=()=>{goToTime(Date.now(),true,true);tick()};
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{state.speed=+b.dataset.speed;updateControls();save()});
 $('speed').onclick=()=>{state.speed=(state.speed+1)%rates.length;updateControls();save()};
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const date=new Date(state.at);goToTime(date.setDate(date.getDate()+(+b.dataset.step)))});
 $('scrub').oninput=e=>{
@@ -3652,6 +3664,56 @@ function hereLayer(o){
     }
     if(!pts.some(up))tag({x:o.ox,y:o.oy+R*.28},english?'At this hour the Sun is down all year. Pick a daytime hour.':'الشمس في هذه الساعة تحت الأفق. اختر ساعة نهار.','#8dffb0',small?11:13)
   }
+}
+
+// ───────── The well-known constellations, where they stand over the chosen city (d3-celestial, BSD).
+const CONS=[["الجبار","Orion",[[[91.89,14.77],[88.6,20.28],[90.98,20.14],[92.98,14.21],[90.6,9.65],[88.79,7.41],[81.28,6.35],[73.72,10.15]],[[74.64,1.71],[73.56,2.44],[72.8,5.61],[72.46,6.96],[72.65,8.9],[73.72,10.15],[74.09,13.51],[76.14,15.4],[77.42,15.6]],[[78.63,-8.2],[81.12,-2.4],[83.0,-0.3],[81.28,6.35],[83.78,9.93],[88.79,7.41],[85.19,-1.94],[86.94,-9.67]],[[85.19,-1.94],[84.05,-1.2],[83.0,-0.3]]]],["ذات الكرسي","Cassiopeia",[[[28.6,63.67],[21.45,60.24],[14.18,60.72],[10.13,56.54],[2.29,59.15]]]],["الدب الأكبر","Ursa Major",[[[-176.14,57.03],[165.93,61.75],[165.46,56.38],[178.46,53.69],[-176.14,57.03],[-166.49,55.96],[-159.02,54.93],[-153.11,49.31]],[[178.46,53.69],[176.51,47.78],[169.62,33.09],[169.55,31.53]],[[176.51,47.78],[167.42,44.5],[155.58,41.5]],[[167.42,44.5],[154.27,42.91]],[[165.93,61.75],[142.88,63.06],[127.57,60.72],[147.75,59.04],[165.46,56.38]],[[165.46,56.38],[148.03,54.06],[143.21,51.68],[134.8,48.04]],[[135.91,47.16],[143.21,51.68]]]],["الدب الأصغر","Ursa Minor",[[[-123.99,77.79],[-115.62,75.76],[-129.82,71.83],[-137.32,74.16],[-123.99,77.79],[-108.51,82.04],[-96.95,86.59],[37.95,89.26]]]],["الكلب الأكبر","Canis Major",[[[95.67,-17.96],[101.29,-16.72],[105.76,-23.83],[107.1,-26.39],[105.43,-27.93],[104.66,-28.97],[95.08,-30.06]],[[111.02,-29.3],[107.1,-26.39]],[[101.29,-16.72],[104.03,-17.05],[105.94,-15.63],[103.55,-12.04],[104.03,-17.05]]]],["الكلب الأصغر","Canis Minor",[[[114.83,5.22],[111.79,8.29]]]],["برشاوس","Perseus",[[[56.08,32.29],[58.53,31.88],[59.74,35.79],[59.46,40.01],[56.3,42.58],[55.73,47.79],[54.12,48.19],[51.08,49.86],[46.2,53.51],[42.67,55.9],[43.56,52.76],[47.27,49.61],[47.37,44.86],[47.04,40.96],[47.82,39.61],[46.29,38.84],[44.69,39.66],[44.92,41.03],[47.04,40.96]],[[61.65,50.35],[63.72,48.41],[62.17,47.71],[55.73,47.79]],[[47.27,49.61],[41.05,49.23],[25.92,50.69]]]],["ممسك الأعنة","Auriga",[[[89.88,44.95],[79.17,46.0],[76.63,41.23],[74.25,33.17],[81.57,28.61],[89.93,37.21],[89.88,44.95],[89.88,54.28],[79.17,46.0],[75.49,43.82],[75.62,41.08]]]],["المرأة المسلسلة","Andromeda",[[[30.97,42.33],[17.43,35.62],[9.83,30.86],[2.1,29.09]],[[14.3,23.42],[11.83,24.27],[9.64,29.31],[9.83,30.86],[9.22,33.72],[-5.47,43.27],[-14.52,42.33]],[[-5.47,43.27],[-4.9,44.33],[-5.61,46.46]],[[17.43,35.62],[14.19,38.5],[12.45,41.08],[17.38,47.24],[24.5,48.63]],[[-4.9,44.33],[-3.49,46.42]]]],["الفرس الأعظم","Pegasus",[[[-27.5,33.18],[-19.25,30.22],[-14.06,28.08],[2.1,29.09],[3.31,15.18],[-13.81,15.21],[-18.33,12.17],[-19.63,10.83],[-27.45,6.2],[-33.95,9.88]],[[-13.81,15.21],[-14.06,28.08],[-17.5,24.6],[-18.37,23.57],[-28.25,25.35],[-33.84,25.64]]]],["الدجاجة","Cygnus",[[[-41.77,30.23],[-48.45,33.97],[-54.44,40.26],[-63.76,45.13],[-67.57,51.73],[-70.72,53.37]],[[-49.64,45.28],[-54.44,40.26],[-60.92,35.08],[-67.32,27.96]]]],["القيثارة","Lyra",[[[-78.81,37.61],[-78.91,39.61],[-80.77,38.78],[-78.81,37.61],[-76.37,36.9],[-75.26,32.69],[-77.48,33.36],[-78.81,37.61]]]],["العُقاب","Aquila",[[[-63.44,10.61],[-62.3,8.87],[-61.17,6.41],[-57.17,-0.82],[-61.88,1.01],[-68.63,3.11],[-73.65,13.86],[-62.3,8.87],[-68.63,3.11],[-73.44,-4.88]]]],["العوّاء","Boötes",[[[-153.18,17.46],[-151.33,18.4],[-146.08,19.18],[-142.04,30.37],[-141.98,38.31],[-134.51,40.39],[-131.12,33.31],[-138.75,27.07],[-146.08,19.18],[-139.71,13.73]],[[-141.98,38.31],[-145.9,46.09],[-146.63,51.79],[-143.7,51.85],[-145.9,46.09]]]],["قيفاوس","Cepheus",[[[-52.6,62.99],[-48.68,61.84],[-40.36,62.59],[-34.12,58.78],[-26.24,57.04],[-27.29,58.2],[-22.71,58.42],[-17.58,66.2],[-5.16,77.63],[-37.84,70.56],[-40.36,62.59]],[[-37.84,70.56],[-17.58,66.2]]]],["التنين","Draco",[[[-91.62,56.87],[-90.85,51.49],[-97.39,52.3],[-96.93,55.17],[-91.62,56.87],[-71.86,67.66],[-84.81,71.34],[-102.8,65.71],[-114.0,61.51],[-119.53,58.57],[-128.77,58.97],[-148.9,64.38],[-171.63,69.79],[172.85,69.33]],[[-84.81,71.34],[-84.74,72.73]],[[-71.86,67.66],[-62.96,70.27]]]],["الصليب الجنوبي","Crux",[[[-168.07,-59.69],[-176.21,-58.75]],[[-173.35,-63.1],[-172.21,-57.11]]]]].map(c=>{
+  const lines=c[2].map(ln=>{
+    const raw=ln.map(q=>starDir(q[0],q[1])),out=[raw[0]];
+    for(let k=1;k<raw.length;k++)for(let t=1;t<=5;t++)out.push(unit(sum(mul(raw[k-1],1-t/5),mul(raw[k],t/5))));
+    return out
+  }),all=lines.flat();
+  return {name:c,lines,c:unit(all.reduce((a,v)=>sum(a,v),[0,0,0]))}
+});
+function consShown(){return state.mode===3||state.mode===4||grounded()}
+function consUI(){
+  let b=$('conBtn');
+  if(!b){
+    b=document.createElement('button');b.id='conBtn';b.type='button';$('world').appendChild(b);
+    b.onclick=()=>{state.cons=!state.cons;requestPaint();save()}
+  }
+  b.hidden=!consShown();b.style.top=state.mode===4?'9px':'49px';
+  const t=english?'✦ Constellations':'✦ الكوكبات';
+  if(b.textContent!==t)b.textContent=t;
+  b.setAttribute('aria-pressed',state.cons)
+}
+function consDraw(cam){
+  if(!state.cons||!consShown())return;
+  const g=grounded(),mode=state.mode,Z=frames().hor[2],
+    R=(g?min(W/2.16,H/1.78):mode===3?min(W/2.3,H/2.28):min(W/2.22,H/2.2))*state.zoom,
+    ox=W/2+state.px,oy=H*(g?.6:.5)+state.py,
+    at=v=>({x:ox+R*dot(v,cam[0]),y:oy-R*dot(v,cam[1]),z:dot(v,cam[2])}),up=v=>dot(v,Z)>=0,boxes=[];
+  ctx.save();ctx.lineCap='round';
+  for(const c of CONS){
+    for(const ln of c.lines)for(let k=1;k<ln.length;k++){
+      const above=up(ln[k-1])&&up(ln[k]);
+      if(g&&!above)continue;
+      const a=at(ln[k-1]),b=at(ln[k]);
+      ctx.globalAlpha=!above?.2:g||a.z>=0?.92:.4;ctx.setLineDash(above?[]:[2,4]);
+      line(ctx,a.x,a.y,b.x,b.y,'#d7a6ff',above?1.6:1);
+      if(above&&(k-1)%5===0)disc(ctx,a.x,a.y,2.3,'#ffffff','#7b4fb0',.8)
+    }
+    if(!state.labels||!up(c.c))continue;
+    const p=at(c.c);if(!g&&p.z<0)continue;
+    const fs=11.5*LS(),text=c.name[english?1:0];
+    ctx.font='600 '+fs+'px Plex,Arial,sans-serif';ctx.direction=english?'ltr':'rtl';
+    const q={x:p.x,y:p.y,w:ctx.measureText(text).width+12,h:fs+8};
+    if(q.x<q.w/2||q.x>W-q.w/2||q.y<q.h/2||q.y>H-q.h/2||boxes.some(o=>boxHit(o,q)))continue;
+    boxes.push(q);ctx.globalAlpha=.95;ctx.setLineDash([]);
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(q.x-q.w/2,q.y-q.h/2,q.w,q.h,q.h/2):ctx.rect(q.x-q.w/2,q.y-q.h/2,q.w,q.h);
+    ctx.fillStyle='#1b0d2ed0';ctx.fill();ctx.fillStyle='#ead2ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,q.x,q.y+.5)
+  }
+  ctx.restore()
 }
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
