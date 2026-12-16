@@ -546,6 +546,10 @@ body.sunmode #world{height:min(96vw,430px)!important;min-height:0!important;flex
 .spEcl span{color:#c7d3db}
 .spEcl em{font-style:normal;font-size:11px}
 .spEcl .yes{color:#6fe39b}.spEcl .no{color:#8fa1ad}
+body #manTime .mtRail{grid-template-columns:40px 31px minmax(0,1fr) 31px;gap:5px}
+body .mtRail .mtStep{width:31px;height:27px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:#ffffff08;color:var(--mint);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+body .mtRail .mtStep svg{width:17px;height:17px}
+body .mtRail .mtStep.held{background:#9fe0d026;border-color:var(--mint)}
 </style>
 </head>
 <body>
@@ -577,8 +581,8 @@ body.sunmode #world{height:min(96vw,430px)!important;min-height:0!important;flex
         <button id="mtNow"><span data-t="now"></span></button>
         <button id="mtCompass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4.6 15 12H9z" fill="#ff6b6b"/><path d="M12 19.4 9 12h6z" fill="currentColor" opacity=".55"/></svg></button>
       </div>
-      <label class="mtRail"><small data-t="mtHour"></small><input type="range" id="mtTime" min="0" max="1439" step="1"></label>
-      <label class="mtRail"><small data-t="mtDate"></small><input type="range" id="mtDay" min="0" max="364" step="1"></label>
+      <div class="mtRail"><small data-t="mtHour"></small><button type="button" class="mtStep" data-step="hour" data-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="range" id="mtTime" min="0" max="1439" step="1"><button type="button" class="mtStep" data-step="hour" data-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="mtRail"><small data-t="mtDate"></small><button type="button" class="mtStep" data-step="day" data-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="range" id="mtDay" min="0" max="364" step="1"><button type="button" class="mtStep" data-step="day" data-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <button id="mtMore" aria-controls="mtBody"><span class="mtMoreText"></span><i class="mtChevron"></i></button>
     </div>
     <div id="mtBody" hidden>
@@ -3503,6 +3507,34 @@ function sunPanel(){
     row(L('اليوم من السنة','Day of year'),ltr(doy))+row(L('الأسبوع','Week number'),ltr(Math.ceil(((th-Date.UTC(th.getUTCFullYear(),0,1))/DAY+1)/7)))
 }
 window.__sun={subsolar,eotMin,yearFacts,seasonsOf};
+(()=>{
+  let delay=0,loop=0,held=null;
+  const step=b=>{
+    const t=new Date(state.at),d=+b.dataset.dir;
+    stop();
+    if(b.dataset.step==='hour')t.setHours((t.getHours()+d+24)%24);
+    else{t.setDate(t.getDate()+d);selMan=null}
+    seek(+t)
+  },end=()=>{
+    clearTimeout(delay);clearInterval(loop);
+    if(!held)return;
+    held.classList.remove('held');held=null;sliding=false;refresh();save()
+  };
+  document.querySelectorAll('.mtStep').forEach(b=>{
+    const h=b.dataset.step==='hour',f=b.dataset.dir>0;
+    b.setAttribute('aria-label',h?(f?'+1 hour':'−1 hour'):(f?'+1 day':'−1 day'));
+    b.onpointerdown=e=>{
+      if(e.button!==0||held)return;
+      try{b.setPointerCapture(e.pointerId)}catch(x){}
+      held=b;b.classList.add('held');sliding=true;step(b);
+      delay=setTimeout(()=>{loop=setInterval(()=>step(b),h?190:130)},420)
+    };
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=end;
+    b.oncontextmenu=e=>e.preventDefault();
+    b.onclick=e=>{if(e.detail===0){step(b);save()}};
+  });
+  addEventListener('blur',end);document.addEventListener('visibilitychange',end);
+})();
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
   $('close').hidden=!native;
