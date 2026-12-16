@@ -733,6 +733,9 @@ body #world #mtBody[hidden]{display:none}
 .sgStage{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .sgCam{position:absolute;right:7px;top:7px;display:grid;gap:7px}
 .sgCam button{width:30px;height:30px;min-height:0;min-width:0;padding:0;border-radius:99px;border:1px solid #9fe0d055;background:#060b12d9;color:#cfeee8;font-size:13px;display:grid;place-items:center;cursor:pointer}
+#wTools button:not([aria-pressed=true]):not([data-on="1"]):not([aria-expanded=true]){border-color:#9fb0bb33!important}
+#wTools #starBtn[data-on="1"]{border-color:#cfe0ff!important}
+#wTools #lockBtn[data-on="1"]{border-color:#cfdde4!important}
 </style>
 </head>
 <body>
@@ -762,10 +765,10 @@ body #world #mtBody[hidden]{display:none}
         <button id="mtPlay"><i data-i="play"></i></button>
         <button id="mtDate"><span id="mtDay_"></span><b id="mtClock" dir="ltr"></b></button>
         <button id="mtNow"><span data-t="now"></span></button>
-        <button id="mtCompass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4.6 15 12H9z" fill="#ff6b6b"/><path d="M12 19.4 9 12h6z" fill="currentColor" opacity=".55"/></svg></button>
+        <button id="mtCompass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/><path d="M12 5.4 14.3 12H9.7z" fill="#ff6b6b"/><path d="M12 18.6 9.7 12h4.6z" fill="currentColor" opacity=".45"/><circle cx="12" cy="12" r="1.3" fill="#0b141c" stroke="currentColor" stroke-width="1"/></svg></button>
       </div>
-      <div class="mtRail"><small data-t="mtHour"></small><button type="button" class="mtStep" data-step="hour" data-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="range" id="mtTime" min="0" max="1439" step="1"><button type="button" class="mtStep" data-step="hour" data-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="mtRail"><small data-t="mtDate"></small><button type="button" class="mtStep" data-step="day" data-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="range" id="mtDay" min="0" max="364" step="1"><button type="button" class="mtStep" data-step="day" data-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="mtRail"><small data-t="mtHour"></small><button type="button" class="mtStep" data-step="hour" data-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="range" id="mtTime" min="0" max="1439" step="1"><button type="button" class="mtStep" data-step="hour" data-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <button id="mtMore" aria-controls="mtBody"><span class="mtMoreText"></span><i class="mtChevron"></i></button>
     </div>
     <div id="mtBody" hidden>
@@ -3121,6 +3124,28 @@ function plainSky(alt,ev){
   return out.join('\n')
 }
 // The figure's shadow, length h/tan(alt): it runs past the horizon and washes out when the Sun is low.
+function shadowEnds(day,F){
+  const out=[];
+  for(const [k,ar,en] of [['rise','أول ظل','First shadow'],['set','آخر ظل','Last shadow']]){
+    const e=day[k];if(!e)continue;
+    const d=unit(sum(mul(F.hor[0],-e.c[0]),mul(F.hor[1],-e.c[1])));
+    out.push({k,d,side:unit(cross(F.hor[2],d)),text:(english?en:ar)+' ∞ '+hhmm(e.at)})
+  }
+  return out
+}
+function shadowRays(ends,at,R,ox,oy,flat){
+  ctx.save();ctx.beginPath();ctx.ellipse(ox,oy,R,max(flat,1),0,0,TAU);ctx.clip();
+  for(const e of ends){
+    const o=at(v0,0),t=at(e.d,R),g=ctx.createLinearGradient(o.x,o.y,t.x,t.y);
+    g.addColorStop(0,'rgba(0,0,0,.17)');g.addColorStop(1,'rgba(0,0,0,.035)');
+    ctx.beginPath();
+    for(const [x,y] of [[-.022,0],[.022,0],[.05,1.05],[-.05,1.05]]){const q=at(sum(mul(e.side,x),mul(e.d,y)),R);ctx.lineTo(q.x,q.y)}
+    ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.setLineDash([2,6]);ctx.globalAlpha=.3;line(ctx,o.x,o.y,t.x,t.y,'#000',1);ctx.globalAlpha=1;ctx.setLineDash([])
+  }
+  ctx.restore();
+  window.__ends=ends.map(e=>e.text)
+}
 function personShadow(at,R,ox,oy,flat,dir,side,alt){
   const h=.2,k=1/Math.tan(max(alt,.15)*D),L=h*k*1.04,
     q=(x,y)=>at(sum(mul(side,x*h),mul(dir,y*h*k)),R),
@@ -3227,6 +3252,7 @@ function groundSky(cam){
     }
     ctx.restore()
   }
+  const ends=shadowEnds(day,F);shadowRays(ends,at,R,ox,oy,flat);
   window.__shadow=null;
   if(alt>-.83){
     const flatSun=sum(sunV,mul(Z,-dot(sunV,Z))),n=Math.hypot(...flatSun);
@@ -3290,6 +3316,7 @@ function groundSky(cam){
     disc(ctx,p.x,p.y,5,'#ff9f43','#fff4c2',1.6);
     tag(p,tr(k==='rise'?'mtRise':k==='noon'?'mtNoon':'mtSet')+' '+hhmm(day[k].at),'#ffc27d',small?11:13)
   }
+  for(const e of ends)tag(at(e.d,R*(e.k==='rise'?.66:.58)),e.text,'#e6d3a8',small?10:12);
   if(state.mode!==4)hereLayer({at,F,R,ox,oy,up,tag,avoid,sunV,moonV,alt,cam,day});
   cardinals(at,F,avoid)
 }
@@ -3524,18 +3551,33 @@ $('mtCompass').onclick=()=>setCompass(!state.compass);
 $('mtCompass').setAttribute('aria-label','Compass');
 function compassDial(){
   if(!state.compass||heading===null||!sky)return;
-  const r=min(54,W*.14)*.6,x=r+12,y=H-r-12,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
-  ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);
-  disc(ctx,x,y,r,'#060b12d9','#9fe0d088',1.2);
+  const r=min(54,W*.14)*.62,x=r+14,y=H-r-16,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
+  ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.lineCap='round';
+  ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=14;ctx.shadowOffsetY=3;
+  const face=ctx.createRadialGradient(x,y-r*.5,0,x,y,r);face.addColorStop(0,'#17242eee');face.addColorStop(1,'#070c12f2');
+  disc(ctx,x,y,r,face);ctx.restore();
+  const rim=ctx.createLinearGradient(x-r,y-r,x+r,y+r);rim.addColorStop(0,'#9fe0d0aa');rim.addColorStop(.5,'#9fe0d022');rim.addColorStop(1,'#9fe0d077');
+  ctx.beginPath();ctx.arc(x,y,r-.5,0,TAU);ctx.strokeStyle=rim;ctx.lineWidth=1;ctx.stroke();
   const pt=(az,k)=>({x:x+r*k*sin((az-heading)*D),y:y-r*k*cos((az-heading)*D)});
-  for(let a=0;a<360;a+=30){const p=pt(a,.99),q=pt(a,a%90?.9:.84);line(ctx,p.x,p.y,q.x,q.y,'#9fb0bb',a%90?.8:1.4)}
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+r*.23+'px Plex,Arial,sans-serif';
-  (english?['N']:['ش']).forEach((t,i)=>{const p=pt(i*90,.67);ctx.fillStyle=i?'#dce6eb':'#ff7b7b';ctx.fillText(t,p.x,p.y)});
-  for(const [v,fill] of [[unit(mul(sky.e,-1)),'#ffd93b'],[unit(sky.m),'#cfe4ff']]){
-    const az=atan2(dot(v,E),dot(v,N))/D,up=dot(v,F.hor[2])>=0,p=pt(az,.38);
-    disc(ctx,p.x,p.y,r*.1,up?fill:'#060b12',fill,1.4)
+  for(let a=0;a<360;a+=6){
+    const big=a%30===0,p=pt(a,.93),q=pt(a,big?.81:.87);
+    line(ctx,p.x,p.y,q.x,q.y,a===0?'#ff6b6b':big?'#cfdde4':'#7d909c66',a===0?2:big?1.1:.7)
   }
-  ctx.beginPath();ctx.moveTo(x,y-r-8);ctx.lineTo(x-6,y-r+4);ctx.lineTo(x+6,y-r+4);ctx.closePath();ctx.fillStyle='#9fe0d0';ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  (english?['N','E','S','W']:['ش','ق','ج','غ']).forEach((t,i)=>{
+    const p=pt(i*90,.63);ctx.font='600 '+r*(i?.21:.25)+'px Plex,Arial,sans-serif';ctx.fillStyle=i?'#8fa3af':'#ff7b7b';ctx.fillText(t,p.x,p.y)
+  });
+  for(const [v,fill] of [[unit(mul(sky.e,-1)),'#ffd93b'],[unit(sky.m),'#cfe4ff']]){
+    const az=atan2(dot(v,E),dot(v,N))/D,up=dot(v,F.hor[2])>=0,p=pt(az,.93);
+    if(up)disc(ctx,p.x,p.y,r*.17,fill+'33');
+    disc(ctx,p.x,p.y,r*.095,up?fill:'#070c12',fill,1.2)
+  }
+  disc(ctx,x,y,r*.43,'#0b141c','#ffffff14',1);
+  ctx.direction='ltr';ctx.font='600 '+r*.33+'px Plex,Arial,sans-serif';ctx.fillStyle='#eaf4f2';
+  ctx.fillText((round(heading)%360+360)%360+'°',x,y+r*.02);
+  ctx.beginPath();ctx.moveTo(x,y-r+5);ctx.lineTo(x-4.5,y-r-6);ctx.lineTo(x+4.5,y-r-6);ctx.closePath();
+  ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='#9fe0d0';ctx.fillStyle='#9fe0d0';ctx.stroke();ctx.fill();
+  window.__dial={r,heading};
   ctx.restore()
 }
 
