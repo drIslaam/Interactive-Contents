@@ -3515,7 +3515,7 @@ $('mtCompass').onclick=()=>setCompass(!state.compass);
 $('mtCompass').setAttribute('aria-label','Compass');
 function compassDial(){
   if(!state.compass||heading===null||!sky)return;
-  const r=min(54,W*.14)*.3,x=r+12,y=H-r-12,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
+  const r=min(54,W*.14)*.6,x=r+12,y=H-r-12,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
   ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);
   disc(ctx,x,y,r,'#060b12d9','#9fe0d088',1.2);
   const pt=(az,k)=>({x:x+r*k*sin((az-heading)*D),y:y-r*k*cos((az-heading)*D)});
@@ -3831,16 +3831,17 @@ function hereLayer(o){
     }
     if(!up(moonV))tag({x:o.ox,y:o.oy+R*.28},english?'The Moon is below the horizon now':'القمر الآن تحت الأفق','#cfe4ff',small?11:13);
     if(m===2){
-      const r=min(W*.147,H*.133),x=W-r-16,y=r+50,f=mul(moonV,-1);
+      const r=min(W*.147,H*.133)*.3,x=W-r-16,y=r+50,f=mul(moonV,-1);
       let u=sum(Z,mul(moonV,-dot(Z,moonV)));u=unit(u);
       const c=[unit(cross(u,f)),u,f];
       ctx.save();
-      disc(ctx,x,y,r+7,'#050a14e6','#bfe3fb66',1.2);
+      disc(ctx,x,y,r+3,'#050a14e6','#bfe3fb66',1.2);
       ctx.globalAlpha=up(moonV)?1:.5;
       ctx.drawImage(sphere('moon',r*ratio,c,sky.moonBasis,sky.moonLight,playing||sliding),x-r,y-r,2*r,2*r);
       ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+12*LS()+'px Plex,Arial,sans-serif';ctx.direction=english?'ltr':'rtl';
       ctx.fillStyle='#cfe4ff';
-      ctx.fillText(sky.light.toFixed(0)+'%  ·  '+(english?'altitude ':'ارتفاعه ')+round(mh)+'°',x,y+r+21);
+      const cap=sky.light.toFixed(0)+'%  ·  '+(english?'altitude ':'ارتفاعه ')+round(mh)+'°';
+      ctx.fillText(cap,min(x,W-ctx.measureText(cap).width/2-8),y+r+16);
       ctx.restore()
     }else if(up(moonV))tag(at(moonV,R*.86),(english?'altitude ':'ارتفاعه ')+round(mh)+'°','#cfe4ff',small?11:13)
   }else if(m===3){
