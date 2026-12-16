@@ -617,6 +617,53 @@ html #skyCard[dir=rtl] .scE,html #skyCard[dir=rtl] .scD{justify-self:end}
 .plRow em{grid-column:2/-1;font-style:normal;font-size:11px;color:var(--c)}
 #fullBtn{position:absolute;z-index:3;left:9px;padding:7px 12px;min-height:0;border-radius:99px;border:1px solid #ff9d8f;background:#060b12d9;color:#ff9d8f;font:600 12px Plex,Arial,sans-serif;cursor:pointer}
 #fullBtn[aria-pressed=true]{background:#ff9d8f;color:#2b0905}
+#moonLearn{display:grid;gap:7px;margin:2px 10px 8px}
+#moonLearn[hidden],#sightBtn[hidden],#learn[hidden]{display:none}
+#moonLearn button{min-height:0;padding:11px 12px;border-radius:13px;border:1px solid #ffd16655;background:#ffd16612;color:#ffe2a0;font:600 12.5px Plex,Arial,sans-serif;text-align:start;cursor:pointer}
+#sightBtn{position:absolute;z-index:3;left:9px;padding:7px 12px;min-height:0;border-radius:99px;border:1px solid #ffe2a0;background:#060b12d9;color:#ffe2a0;font:600 12px Plex,Arial,sans-serif;cursor:pointer}
+#learn{position:fixed;z-index:60;inset:0;overflow-y:auto;background:#0b1218;color:#e6eef3;padding:10px 12px 40px}
+.lnX{position:sticky;top:0;z-index:2;min-height:0;padding:9px 15px;border-radius:99px;border:1px solid #9fe0d066;background:#0b1218;color:#9fe0d0;font:600 12.5px Plex,Arial,sans-serif;cursor:pointer}
+.lnBody{max-width:520px;margin:8px auto 0;display:grid;gap:11px}
+.lnBody h2{margin:0;font-size:18px;line-height:1.6;color:#ffe2a0}
+.lnBody p{margin:0;font-size:13px;line-height:1.9;color:#c7d3db}
+.lnBody p.lnSmall{font-size:11px;color:#8fa1ad}
+.lnBody svg{display:block;width:100%;height:auto;border-radius:14px;background:#060b12}
+.lnTag{font-size:12px;font-weight:600;color:#9fe0d0}
+.lnBody input[type=range]{width:100%;accent-color:#ffd166;height:34px;direction:ltr}
+.lnVerdict{padding:10px 12px;border-radius:13px;border:1px solid #9fe0d055;background:#ffffff08;font-size:13px;line-height:1.8}
+.lnVerdict.k0{color:#f4f7fb}.lnVerdict.k1{color:#eab09a;border-color:#eab09a66}.lnVerdict.k2{color:#ff8a75;border-color:#ff8a7566}
+.lnChips{display:flex;flex-wrap:wrap;gap:6px}
+.lnChips button{min-height:0;padding:8px 12px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff08;color:#e6eef3;font:600 11.5px Plex,Arial,sans-serif;cursor:pointer}
+.lnChips button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#2a1c05}
+.lnMn{padding:10px 12px;border-radius:13px;background:#c79bff14;border:1px solid #c79bff55;color:#e2ccff;font-size:12.5px;line-height:1.9}
+#sgBody{display:grid;gap:11px}
+#sgSvg g line{stroke:#9fe0d0;stroke-width:1.4;transition:stroke .2s,stroke-width .2s}
+#sgSvg text{direction:ltr}
+#sgSvg g text{fill:#cfeee8;font-size:10px}
+#sgSvg g.hot line{stroke:#ff4fa0;stroke-width:3.4;opacity:1}
+#sgSvg g.hot text{fill:#ff8fc4;font-weight:700}
+#sgSvg circle.hot,#sgSvg path.hot{stroke:#ff4fa0;stroke-width:3}
+.lnZones{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;direction:ltr}
+.lnZones span{padding:7px 0;border-radius:10px;text-align:center;font-weight:700;color:#0b1218;opacity:.28}
+.lnZones span.on{opacity:1;outline:2px solid #fff}
+.lnScale{display:flex;justify-content:space-between;font-size:10px;color:#8fa1ad;margin-top:-7px}
+.lnTerms{display:grid;gap:6px}
+.lnTerms details{border:1px solid #ffffff1c;border-radius:12px;background:#ffffff06}
+.lnTerms details[open]{border-color:#ff4fa077}
+.lnTerms summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-size:12.5px}
+.lnTerms summary i{font-style:normal;padding:3px 10px;border-radius:99px;background:#8fe6d217;border:1px solid #8fe6d244;color:#bfeee2;font-size:11.5px}
+.lnTerms p{padding:0 12px 11px;white-space:pre-line;font-size:12.5px}
+.lnC{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent)}
+.lnC b{font-size:12.5px}
+.lnC em{font-style:normal;font-size:11px;padding:3px 9px;border-radius:99px;background:var(--c);color:#0b1218;font-weight:600}
+.lnC small{grid-column:1/-1;font-size:11px;color:#9fb0bb;line-height:1.7}
+.lnFinal{display:grid;gap:7px;padding:14px;border-radius:16px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);text-align:center}
+.lnFinal small{font-size:11.5px;color:#c7d3db}
+.lnFinal b{font-size:22px;color:var(--c)}
+.lnFinal span{font-size:11.5px;color:#9fb0bb;line-height:1.8}
+.lnMeter{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.lnMeter i{height:9px;border-radius:99px;background:#ffffff14}
+.lnMeter i.on{background:var(--c)}
 </style>
 </head>
 <body>
@@ -1972,7 +2019,7 @@ function paint(){
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  fontUI();hereUI();consUI();planUI();fullUI();crumbs();moonCard();
+  fontUI();hereUI();consUI();planUI();fullUI();learnUI();crumbs();moonCard();
   if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);compassDial();return}
   if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
   if(mode===4){mansionSky(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
@@ -4075,6 +4122,185 @@ function fullUI(){
   const t=english?'🧭 360° compass':'🧭 بوصلة 360°';
   if(b.textContent!==t)b.textContent=t;
   b.setAttribute('aria-pressed',full360)
+}
+
+// ───────── Two explainers for the Moon views: why a full Moon is not an eclipse, and crescent sighting (Odeh 2004/2006).
+function learnOpen(build){
+  let o=$('learn');
+  if(!o){o=document.createElement('div');o.id='learn';document.body.appendChild(o);o.addEventListener('keydown',e=>e.stopPropagation())}
+  o.hidden=false;o.dir=english?'ltr':'rtl';
+  const b=document.createElement('div');b.className='lnBody';
+  const x=document.createElement('button');x.type='button';x.className='lnX';x.textContent=english?'✕ Close':'✕ إغلاق';x.onclick=()=>{o.hidden=true};
+  o.replaceChildren(x,b);build(b);o.scrollTop=0
+}
+const lnDate=d=>new Intl.DateTimeFormat(english?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d);
+function fullMoonLearn(){
+  const L=(a,b)=>english?b:a,t=A.SearchMoonPhase(180,new Date(state.at-2*DAY),40).date,
+    beta=A.EclipticGeoMoon(t).lat,nextT=(()=>{let e=A.SearchLunarEclipse(new Date(state.at));while(e.kind!=='total')e=A.NextLunarEclipse(e.peak);return e.peak.date})();
+  learnOpen(b=>{
+    b.innerHTML='<h2>'+L('الأرض في النص، فمين منوّر البدر؟','The Earth is in the middle, so who lights the full Moon?')+'</h2>'+
+    '<p>'+L('الجواب في كلمة واحدة: <b>الميل</b>. مدار القمر مائل نحو 5° على مدار الأرض، وظل الأرض ضيق، فالقمر في أغلب الشهور يمر <b>من فوق الظل أو من تحته</b>.','One word: <b>tilt</b>. The Moon’s orbit is tipped about 5°, and Earth’s shadow is narrow, so most months the Moon passes <b>above or below the shadow</b>.')+'</p>'+
+    '<div class="lnTag">'+L('① من فوق: يبدو أنها على خط واحد','① From above: they seem to line up')+'</div>'+
+    '<svg viewBox="0 0 340 92" dir="ltr"><circle cx="34" cy="46" r="26" fill="#ffd84a"/><path d="M170 32 L326 41 L326 51 L170 60Z" fill="#000" opacity=".75"/><circle cx="170" cy="46" r="15" fill="#3f8fd8"/><circle cx="282" cy="46" r="8" fill="#e8eef5"/><line x1="62" x2="152" y1="46" y2="46" stroke="#ffd84a" stroke-dasharray="4 4"/></svg>'+
+    '<div class="lnTag">'+L('② من الجانب: حرّك القمر بإصبعك','② From the side: move the Moon yourself')+'</div>'+
+    '<svg viewBox="0 0 340 190" dir="ltr"><circle cx="34" cy="95" r="26" fill="#ffd84a"/><path d="M170 80 L332 89 L332 101 L170 110Z" fill="#000" opacity=".75"/><circle cx="170" cy="95" r="15" fill="#3f8fd8"/><line x1="10" x2="332" y1="95" y2="95" stroke="#ffffff22"/><line id="fmRay" x1="56" y1="80" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="4 4"/><circle id="fmMoon" cx="282" r="10"/></svg>'+
+    '<input type="range" id="fmLat" min="-5.2" max="5.2" step=".05"><div class="lnVerdict" id="fmSay"></div>'+
+    '<div class="lnChips"><button type="button" data-b="'+beta.toFixed(2)+'">'+L('البدر القادم · ','Next full Moon · ')+lnDate(t)+'</button><button type="button" data-b="0">'+L('أقرب خسوف كلي · ','Next total eclipse · ')+lnDate(nextT)+'</button><button type="button" data-b="5">'+L('أقصى ميل','Maximum tilt')+'</button></div>'+
+    '<div class="lnMn">'+L('احفظها: <b>بدرٌ + مَيل = نور</b>، و<b>بدرٌ + عُقدة = خسوف</b>. «العقدة» هي نقطة تقاطع المدارين.','Remember: <b>full + tilt = light</b>, <b>full + node = eclipse</b>. A node is where the two orbits cross.')+'</div>'+
+    '<p class="lnSmall">'+L('الرسم ليس بمقياس حقيقي. ','Not to scale. ')+'<span dir="ltr">science.nasa.gov/moon/eclipses</span></p>';
+    const r=b.querySelector('#fmLat'),m=b.querySelector('#fmMoon'),ray=b.querySelector('#fmRay'),say=b.querySelector('#fmSay');
+    const draw=()=>{
+      const v=+r.value,a=abs(v),y=95-v*14.5,k=a<.45?2:a<1?1:0;
+      m.setAttribute('cy',y);m.setAttribute('fill',['#f4f7fb','#d99a80','#b3402b'][k]);
+      ray.setAttribute('x2',k===2?156:274);ray.setAttribute('y2',k===2?86:y);
+      say.className='lnVerdict k'+k;
+      say.textContent=[L('بعيد عن الظل: ضوء الشمس يصله ← بدر منوّر','Clear of the shadow: sunlight reaches it → a bright full Moon'),L('يلمس الظل: خسوف جزئي','Grazing the shadow: partial eclipse'),L('داخل الظل: خسوف كلي، ويحمرّ لأن هواء الأرض يكسر إليه الضوء الأحمر','Inside the shadow: total eclipse, red because Earth’s air bends red light onto it')][k]+'  ('+(v>0?'+':v<0?'−':'')+a.toFixed(1)+'°)'
+    };
+    r.value=beta;r.oninput=draw;draw();
+    b.querySelectorAll('[data-b]').forEach(c=>c.onclick=()=>{r.value=c.dataset.b;draw()})
+  })
+}
+function geoAt(t,obs){
+  const rot=A.Rotation_EQJ_EQD(t),one=b=>{const v=A.RotateVector(rot,A.GeoVector(b,t,true)),q=A.EquatorFromVector(v);return {v,alt:A.Horizon(t,obs,q.ra,q.dec).altitude}},m=one('Moon'),s=one('Sun');
+  return {alt:m.alt,arcv:m.alt-s.alt,el:A.AngleBetween(m.v,s.v)}
+}
+function allCriteria(x,conj,L){
+  const obs=getObs(state.lat,state.lon),tb=new Date(+x.sunset+max(0,x.lag)*4/9*6e4),gb=geoAt(tb,obs),gs=geoAt(x.sunset,obs),
+    W_=x.W,q=(gb.arcv-(11.8371-6.3226*W_+.7319*W_**2-.1018*W_**3))/10,z=abs(x.daz),
+    born=x.age>0&&x.lag>0,out=[],add=(kind,name,rule,val,res,txt)=>out.push({kind,name,rule,val,res,txt}),
+    yn=b=>b?2:0;
+  add(0,L('عودة','Odeh')+' · 2004','V ≥ 5.65 '+L('بالعين','eye'),'V = '+x.V.toFixed(2),!born||x.zone==='D'?0:x.zone==='A'?2:1,
+    !born||x.zone==='D'?L('لا يُرى','Not visible'):({A:L('بالعين','Naked eye'),B:L('منظار، وقد بالعين','Aid, maybe eye'),C:L('منظار فقط','Aid only')})[x.zone]);
+  const yi=q>.216?0:q>-.014?1:q>-.16?2:q>-.232?3:q>-.293?4:5;
+  add(0,L('يالوب','Yallop')+' · 1997','q > 0.216 '+L('بسهولة','easy'),'q = '+q.toFixed(3),!born?0:[2,2,1,1,0,0][yi],
+    !born?L('لا يُرى','Not visible'):english?['Easily visible','Visible in perfect air','May need aid to find it','Optical aid only','Not with a telescope','Below Danjon limit'][yi]:['يُرى بسهولة','يُرى في جو مثالي','قد تحتاج منظارًا لتجده','منظار فقط','ولا بالـ telescope','تحت حد دانجون'][yi]);
+  const ma=11-z/20-z*z/100;
+  add(0,L('موندر','Maunder')+' · 1911','ARCV ≥ '+ma.toFixed(1)+'°',x.arcv.toFixed(1)+'°',yn(born&&x.arcv>=ma),born&&x.arcv>=ma?L('يُرى','Visible'):L('لا يُرى','Not visible'));
+  const ind=10.3743-.0137*z-.0097*z*z;
+  add(0,L('المعيار الهندي','Indian'),'ARCV ≥ '+ind.toFixed(1)+'°',x.arcv.toFixed(1)+'°',yn(born&&x.arcv>=ind),born&&x.arcv>=ind?L('يُرى','Visible'):L('لا يُرى','Not visible'));
+  add(0,L('البابلي (تقريبي)','Babylonian (rule of thumb)'),L('المكث ≥ 48 دقيقة','Lag ≥ 48 min'),round(x.lag)+' min',yn(born&&x.lag>=48),born&&x.lag>=48?L('يُرى','Visible'):L('لا يُرى','Not visible'));
+  add(0,L('حد دانجون','Danjon limit'),'ARCL ≥ 6.4°',x.el.toFixed(1)+'°',born&&x.el>=6.4?1:0,born&&x.el>=6.4?L('شرط لازم متحقق','Necessary condition met'):L('مستحيل','Impossible'));
+  const mk=getObs(21.4225,39.8262),d0=new Date(+x.sunset-12*36e5),
+    ms=A.SearchRiseSet('Sun',mk,-1,d0,1),mm=ms&&A.SearchRiseSet('Moon',mk,-1,new Date(+ms.date-12*36e5),1.5),
+    uq=!!(ms&&mm&&conj<ms.date&&mm.date>ms.date);
+  add(1,L('أم القرى (السعودية)','Umm al-Qura (Saudi)'),L('في مكة: اقتران قبل الغروب + القمر يغرب بعد الشمس','At Makkah: conjunction before sunset + Moon sets after Sun'),mm&&ms?round((mm.date-ms.date)/6e4)+' min':'—',yn(uq),uq?L('الشرط متحقق','Condition met'):L('غير متحقق','Not met'));
+  const mb=born&&gs.alt>=3&&gs.el>=6.4;
+  add(1,'MABIMS · 2021',L('ارتفاع ≥ 3° واستطالة ≥ 6.4°','Altitude ≥ 3°, elongation ≥ 6.4°'),gs.alt.toFixed(1)+'° / '+gs.el.toFixed(1)+'°',yn(mb),mb?L('الشرط متحقق','Condition met'):L('غير متحقق','Not met'));
+  const ist=born&&gs.alt>=5&&gs.el>=8;
+  add(1,L('إسطنبول','Istanbul')+' · 2016',L('ارتفاع ≥ 5° واستطالة ≥ 8° (مطبق هنا على أفقك؛ أصله عالمي)','Altitude ≥ 5°, elongation ≥ 8° (applied to your horizon; the original is global)'),gs.alt.toFixed(1)+'° / '+gs.el.toFixed(1)+'°',yn(ist),ist?L('الشرط متحقق','Condition met'):L('غير متحقق','Not met'));
+  const eye=out.slice(0,5),votes=eye.filter(c=>c.res===2).length;
+  let lv=!born||x.zone==='D'?0:x.zone==='C'?1:x.zone==='B'?(votes>=3?3:2):(votes>=4?5:4);
+  return {out,votes,lv}
+}
+function critHtml(x,conj,L){
+  const {out,votes,lv}=allCriteria(x,conj,L),C=['#ff6b5e','#e8a53a','#4fd68a'],
+    row=c=>'<div class="lnC" style="--c:'+C[c.res]+'"><b>'+c.name+'</b><em>'+c.txt+'</em><small>'+c.rule+' · <span dir="ltr">'+c.val+'</span></small></div>',
+    lab=english?['Impossible','Very unlikely by eye','Unlikely by eye','Possible','Likely','Very likely']:['مستحيل','ضعيف جدًا بالعين','ضعيف بالعين','ممكن','مرجّح','مرجّح جدًا'],
+    col=['#ff6b5e','#ff8a4c','#ff9f43','#e8c83a','#9fd85a','#4fd68a'][lv];
+  return '<div class="lnTag">'+L('هل يمكن أن يُرى؟ (معايير رؤية)','Can it be seen? (visibility criteria)')+'</div>'+out.filter(c=>!c.kind).map(row).join('')+
+    '<div class="lnTag">'+L('هل يبدأ الشهر؟ (معايير تقاويم)','Does the month start? (calendar rules)')+'</div>'+out.filter(c=>c.kind).map(row).join('')+
+    '<p class="lnSmall">'+L('النوعان يجيبان عن سؤالين مختلفين: قد يتحقق شرط التقويم والهلال مستحيل الرؤية بالعين.','These answer different questions: a calendar rule can be met while the crescent is impossible to see.')+'</p>'+
+    '<div class="lnFinal" style="--c:'+col+'"><small>'+L('الخلاصة: احتمال أن نراه بالعين من مدينتك','Bottom line: the chance of seeing it by eye from your city')+'</small><b>'+lab[lv]+'</b><div class="lnMeter">'+lab.map((_,k)=>'<i'+(k<=lv?' class="on"':'')+'></i>').join('')+'</div><span>'+L(votes+' من 5 معايير تقول: يُرى. التقدير لسماء صافية؛ الغيم أو الغبار قد يصفّره.',votes+' of 5 criteria say visible. Assumes a clear sky; cloud or dust can take it to zero.')+'</span></div>'
+}
+function odehAt(y,mo,d,conj){
+  const obs=getObs(state.lat,state.lon),ss=A.SearchRiseSet('Sun',obs,-1,new Date(y,mo,d,12),1);
+  if(!ss)return null;
+  const ms=A.SearchRiseSet('Moon',obs,-1,new Date(y,mo,d,6),2);
+  let mset=ms;
+  if(mset&&abs(mset.date-ss.date)>12*36e5)mset=A.SearchRiseSet('Moon',obs,-1,new Date(+ss.date-12*36e5),1.5);
+  if(!mset)return null;
+  const lag=(mset.date-ss.date)/6e4,tb=new Date(+ss.date+max(0,lag)*4/9*6e4),
+    eq=b=>A.Equator(b,tb,obs,true,true),m=eq('Moon'),s=eq('Sun'),
+    hm=A.Horizon(tb,obs,m.ra,m.dec),hs=A.Horizon(tb,obs,s.ra,s.dec),
+    el=A.AngleBetween(m.vec,s.vec),sd=Math.asin(1737.4/(m.dist*KM))/D*60,
+    W_=sd*(1-cos(el*D)),arcv=hm.altitude-hs.altitude,
+    V=arcv-(7.1651-6.3226*W_+.7319*W_**2-.1018*W_**3),
+    age=(ss.date-conj)/36e5,
+    zone=age<0?'N':lag<=0?'S':el<6.4?'D':V>=5.65?'A':V>=2?'B':V>=-.96?'C':'D';
+  return {sunset:ss.date,moonset:mset.date,lag,age,el,W:W_,arcv,V,daz:hm.azimuth-hs.azimuth,alt:hm.altitude,zone}
+}
+function sightLearn(){
+  const L=(a,b)=>english?b:a,conj=A.SearchMoonPhase(0,new Date(state.at-3*DAY),40).date,
+    days=[0,1,2].map(k=>odehAt(conj.getFullYear(),conj.getMonth(),conj.getDate()+k,conj)),
+    hm=d=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(d),
+    Z={N:['#8fa1ad','الهلال لم يولد بعد','Not born yet','الشمس تغرب قبل لحظة الاقتران، فلا هلال أصلًا.','The Sun sets before conjunction, so there is no crescent at all.'],
+      S:['#8fa1ad','القمر يغرب قبل الشمس','Moon sets first','لا يوجد ما يُرى بعد الغروب.','There is nothing to see after sunset.'],
+      D:['#ff6b5e','لا يُرى','Not visible','ولا حتى بالـ telescope.','Not even with a telescope.'],
+      C:['#ff9f43','بالمنظار أو telescope فقط','Optical aid only','العين وحدها لا تكفي.','The naked eye is not enough.'],
+      B:['#e8c83a','بالمنظار، وقد يُرى بالعين','Optical aid, maybe naked eye','ابحث عنه بالمنظار أولًا، وفي جو صافٍ قد تلتقطه عينك.','Find it with binoculars first; in very clear air the eye may catch it.'],
+      A:['#4fd68a','يُرى بالعين المجردة','Naked eye','بشرط صفاء الأفق الغربي.','Provided the western horizon is clear.']};
+  learnOpen(b=>{
+    b.innerHTML='<h2>'+L('رؤية الهلال حسب معيار عودة','Crescent sighting by the Odeh criterion')+'</h2>'+
+    '<p>'+L('اختر الليلة، ثم اضغط أي مصطلح ليضيء مكانه في الرسم. الحساب لمدينتك، واقتران هذا الشهر: ','Pick an evening, then tap a term to light it up in the drawing. Computed for your city. This month’s conjunction: ')+'<b>'+lnDate(conj)+' '+hm(conj)+'</b></p>'+
+    '<div class="lnChips" id="sgDays"></div><div id="sgBody"></div>';
+    const chips=b.querySelector('#sgDays'),body=b.querySelector('#sgBody');
+    const show=k=>{
+      [...chips.children].forEach((c,n)=>c.setAttribute('aria-pressed',n===k));
+      const x=days[k];
+      if(!x){body.textContent=L('لا يوجد غروب عادي في هذا الموقع.','No ordinary sunset at this location.');return}
+      const z=Z[x.zone],S=9.5,H0=215,sx=170,sunAlt=-(x.arcv-x.alt),
+        clampY=v=>clamp(H0-v*S,26,282),sy=clampY(sunAlt),my=clampY(x.alt),mx=clamp(sx+x.daz*S,34,306),
+        f=(v,n=1)=>v.toFixed(n),ok=x.zone!=='N'&&x.zone!=='S',
+        ang=atan2(sy-my,sx-mx)/D;
+      const terms=[
+        ['conj','الاقتران','Conjunction','لحظة مرور القمر بين الأرض والشمس. هي «ولادة» الهلال فلكيًا، وعندها لا يُرى.','The Moon passes between Earth and Sun. The astronomical birth; it cannot be seen.',hm(conj)],
+        ['age','عمر الهلال','Moon age','كم ساعة مرت من الاقتران حتى غروب الشمس. مثل عمر المولود بالساعات.','Hours from conjunction to sunset. Like a newborn’s age in hours.',f(x.age)+' h'],
+        ['lag','المُكث','Lag time','كم دقيقة يبقى القمر فوق الأفق بعد غروب الشمس. هي نافذة الفرصة.','Minutes the Moon stays up after sunset. Your window of opportunity.',round(x.lag)+' min'],
+        ['arcv','قوس الرؤية · ARCV','Arc of vision · ARCV','فرق الارتفاع الرأسي بين القمر والشمس. كلما زاد كانت السماء حوله أغمق.','Height of the Moon above the Sun. More means a darker sky behind it.',f(x.arcv)+'°'],
+        ['arcl','الاستطالة · ARCL','Elongation · ARCL','البعد المباشر بين القمر والشمس. تحت 6.4° لا يتكون هلال يُرى (حد Danjon).','Straight-line angle from Sun to Moon. Under 6.4° no visible crescent forms (Danjon limit).',f(x.el)+'°'],
+        ['daz','فرق السمت · DAZ','Azimuth gap · DAZ','المسافة الأفقية بينهما يمينًا أو يسارًا على الأفق.','How far left or right of the Sun the Moon is, along the horizon.',f(abs(x.daz))+'°'],
+        ['w','سُمك الهلال · W','Crescent width · W','عرض الجزء المضيء في أسمك نقطة، بدقائق القوس. شعرة أم خيط؟','Width of the lit sliver at its thickest, in arcminutes. A hair or a thread?',f(x.W,2)+'′'],
+        ['v','قيمة عودة · V','Odeh value · V','تقارن قوس الرؤية الموجود بالقوس المطلوب لهذا السمك:\nV = ARCV − (7.1651 − 6.3226W + 0.7319W² − 0.1018W³)\nالقوس الأول «الرصيد»، وما بين القوسين «الثمن». هلال أسمك = ثمن أقل.','Compares the arc you have with the arc this width needs:\nV = ARCV − (7.1651 − 6.3226W + 0.7319W² − 0.1018W³)\nThe first is your balance, the bracket is the price. A thicker crescent costs less.',ok?f(x.V,2):'—']];
+      body.innerHTML='<div class="lnVerdict" style="color:'+z[0]+';border-color:'+z[0]+'"><b>'+z[english?2:1]+'</b><br>'+z[english?4:3]+'</div>'+
+      '<svg id="sgSvg" viewBox="0 0 340 300" dir="ltr"><defs><linearGradient id="sgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1233"/><stop offset=".7" stop-color="#5a3f78"/><stop offset="1" stop-color="#f0925a"/></linearGradient></defs>'+
+      '<rect width="340" height="'+H0+'" rx="14" fill="url(#sgG)"/><rect y="'+H0+'" width="340" height="'+(300-H0)+'" fill="#2b241b"/>'+
+      '<text x="10" y="'+(H0+16)+'" fill="#bba98a" font-size="10">'+L('الأفق الغربي','Western horizon')+'</text>'+
+      '<g data-k="arcv"><line x1="'+mx+'" x2="'+mx+'" y1="'+my+'" y2="'+sy+'"/><line x1="'+mx+'" x2="'+sx+'" y1="'+sy+'" y2="'+sy+'" opacity=".4"/><text x="'+(mx+6)+'" y="'+(my*.35+sy*.65)+'">ARCV '+f(x.arcv)+'°</text></g>'+
+      '<g data-k="arcl"><line x1="'+sx+'" y1="'+sy+'" x2="'+mx+'" y2="'+my+'" stroke-dasharray="5 4"/><text x="'+((sx+mx)/2-78)+'" y="'+(my*.7+sy*.3)+'">ARCL '+f(x.el)+'°</text></g>'+
+      '<g data-k="daz"><line x1="'+sx+'" x2="'+mx+'" y1="290" y2="290"/><text x="'+((sx+mx)/2)+'" y="281" text-anchor="middle">DAZ '+f(abs(x.daz))+'°</text></g>'+
+      '<circle data-k="conj age" cx="'+sx+'" cy="'+sy+'" r="17" fill="#ffd84a" opacity=".75"/><text x="'+sx+'" y="'+(sy+4)+'" text-anchor="middle" font-size="10" fill="#5a3c00">'+L('الشمس','Sun')+'</text>'+
+      '<g transform="translate('+mx+' '+my+') rotate('+ang+')"><circle r="13" fill="#1c2340" stroke="#ffffff33"/><path data-k="w" d="M0 -13 A13 13 0 0 1 0 13 A'+clamp(13-x.W*5,3,12.2)+' 13 0 0 0 0 -13Z" fill="#fff8d6"/></g>'+
+      '<g data-k="lag"><text x="'+mx+'" y="'+max(14,my-20)+'" text-anchor="middle">'+L('يغرب ','sets ')+hm(x.moonset)+'</text></g>'+
+      '<text x="330" y="'+(H0+16)+'" text-anchor="end" fill="#ffb072" font-size="10">'+L('غروب الشمس ','Sunset ')+hm(x.sunset)+'</text></svg>'+
+      (ok?'<div class="lnZones">'+['D','C','B','A'].map(q=>'<span style="background:'+Z[q][0]+'"'+(q===x.zone?' class="on"':'')+'>'+q+'</span>').join('')+'</div><div class="lnScale" dir="ltr"><span>V</span><span>−0.96</span><span>2</span><span>5.65</span><span></span></div>':'')+
+      '<div class="lnTerms"></div>'+
+      critHtml(x,conj,L)+
+      '<div class="lnMn">'+L('احفظها: <b>«وُلِد؟ مَكَث؟ عَلا؟ سَمُن؟»</b><br>هل حدث الاقتران؟ هل بقي بعد الشمس؟ هل ارتفع كفاية؟ هل سمك كفاية؟','Remember: <b>Born? Lingers? High? Fat?</b>')+'</div>'+
+      '<p class="lnSmall">'+L('هذا تقدير فلكي لإمكان الرؤية، وليس إعلان دخول الشهر؛ ذلك للجهة الشرعية في بلدك. المصدر: ','An astronomical estimate of visibility, not a declaration of the month. Source: ')+'Odeh, Experimental Astronomy 18 (2004), doi:10.1007/s10686-005-9002-5 · <span dir="ltr">astronomycenter.net</span></p>';
+      const box=body.querySelector('.lnTerms'),svg=body.querySelector('#sgSvg');
+      for(const t of terms){
+        const d=document.createElement('details');
+        const sm=document.createElement('summary'),n=document.createElement('b'),v=document.createElement('i'),q=document.createElement('p');
+        n.textContent=t[english?2:1];v.textContent=t[5];v.dir='ltr';q.textContent=t[english?4:3];
+        sm.append(n,v);d.append(sm,q);
+        d.addEventListener('toggle',()=>{
+          if(d.open)box.querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false});
+          svg.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));
+          if(d.open)svg.querySelectorAll('[data-k~="'+t[0]+'"]').forEach(e=>e.classList.add('hot'))
+        });
+        box.append(d)
+      }
+    };
+    days.forEach((x,k)=>{
+      const c=document.createElement('button');c.type='button';
+      c.textContent=(english?'Evening of ':'مساء ')+new Intl.DateTimeFormat(english?'en-GB':'ar-EG-u-nu-latn',{weekday:'short',day:'numeric',month:'short'}).format(new Date(conj.getFullYear(),conj.getMonth(),conj.getDate()+k));
+      c.onclick=()=>show(k);chips.append(c)
+    });
+    const first=days.findIndex(x=>x&&'AB'.includes(x.zone));show(first<0?1:first)
+  })
+}
+window.__learn={odehAt};
+function learnUI(){
+  let box=$('moonLearn'),b=$('sightBtn');
+  if(!box){
+    box=document.createElement('div');box.id='moonLearn';$('space').appendChild(box);
+    for(let k=0;k<2;k++){const e=document.createElement('button');e.type='button';e.onclick=k?sightLearn:fullMoonLearn;box.appendChild(e)}
+    b=document.createElement('button');b.id='sightBtn';b.type='button';b.onclick=sightLearn;$('world').appendChild(b)
+  }
+  const moon=state.mode===1||state.mode===2;
+  box.hidden=!moon;b.hidden=!(moon&&grounded());b.style.top='169px';
+  const t=english?['🌕 Why is there a full Moon if Earth is in the way?','🌙 How is the crescent sighted?','🌙 Crescent sighting']:['🌕 كيف يكتمل البدر والأرض حاجزة الشمس؟','🌙 كيف يُرى الهلال؟ معيار عودة','🌙 رؤية الهلال'];
+  [box.children[0],box.children[1],b].forEach((e,k)=>{if(e.textContent!==t[k])e.textContent=t[k]})
 }
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
