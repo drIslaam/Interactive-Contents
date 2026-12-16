@@ -739,7 +739,31 @@ body #world #mtBody[hidden]{display:none}
 #crumbs .cr4{color:#e6d3a8;border-color:#e6d3a866;background:#e6d3a812}
 </style>
 <script>if(/[#&]sight=1/.test(location.hash))document.documentElement.classList.add('sightOnly')</script>
-<style>html.sightOnly,html.sightOnly body{background:#0b1218!important}html.sightOnly body>:not(#learn){visibility:hidden!important}</style>
+<style>html.sightOnly,html.sightOnly body{background:#0b1218!important}html.sightOnly body>:not(#learn){visibility:hidden!important}#coordBtn{border:1px solid #c79bffaa;background:#060b12d9}
+#coordBtn::before{content:'📐'}
+#coLab{position:fixed;z-index:61;inset:0;overflow-y:auto;background:#0b1218;color:#e6eef3;padding:8px 10px 40px;display:flex;flex-direction:column;gap:8px}
+#coLab>*{flex:none}
+#coLab header{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#coX{min-height:0;width:36px;height:36px;border-radius:99px;border:1px solid #ffffff22;background:transparent;color:#e6eef3;cursor:pointer}
+.coRow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.coRow button{flex:none;min-height:0;padding:7px 11px;border-radius:99px;border:1px solid #9fb0bb33;background:#ffffff06;color:#cfdde4;font:600 11.5px Plex,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.coRow button[aria-pressed=true]{background:#9fe0d01f;border-color:#9fe0d0;color:#9fe0d0}
+#coPick{padding:9px 11px;border-radius:12px;border:1px solid #9fb0bb33;background:#0d151b;color:#e6eef3;font:inherit}
+#coPick[hidden]{display:none}
+.coStage{position:relative;height:min(46vh,420px);min-height:260px;border-radius:16px;background:#070d15;border:1px solid #ffffff14}
+.coStage canvas{display:block;width:100%;height:100%;touch-action:none}
+#coVal{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:#060b12d9;border:1px solid #ffffff22;font:600 12.5px Plex,Arial,sans-serif;white-space:nowrap;pointer-events:none}
+.coTime{display:flex;align-items:center;gap:8px;font-size:11px;color:#9fb0bb}
+.coTime input{flex:1;min-width:0;accent-color:#ffe35a}
+#coLab details{border:1px solid #ffffff14;border-radius:14px;padding:8px 10px;display:block}
+#coLab summary{font-size:12px;color:#9fe0d0;cursor:pointer}
+#coLab details small{display:block;margin:8px 2px 5px;font-size:10.5px;color:#8fa1ad}
+#coText{font-size:13px;line-height:1.9}
+#coText h3{margin:4px 0;font-size:15px}
+#coText h3 small{font-weight:400;font-size:11.5px;color:#8fa1ad}
+#coText p{margin:6px 0}
+.coMn{margin-top:10px;padding:10px 12px;border-radius:14px;background:#c79bff12;border:1px solid #c79bff44}
+</style>
 </head>
 <body>
 <div id="manBook" hidden role="dialog" aria-modal="true">
@@ -2090,7 +2114,22 @@ function celestial(cam,quick){
 var roll=0,twistAcc=0,twisting=false;
 function fillBg(){const k=roll?W+H:0;ctx.fillRect(-k,-k,W+2*k,H+2*k)}
 function unroll(x,y){const c=cos(roll),s=Math.sin(roll);return {x:x*c+y*s,y:y*c-x*s}}
+let shownAt=null,glide=null;
 function paint(){
+  const T=state.at,d=shownAt===null?0:T-shownAt;
+  if(!ready||!sky||playing||abs(d)>400*DAY||(!glide&&abs(d)<90e3)){glide=null;shownAt=T;return paintRolled()}
+  const now=performance.now();
+  if(!glide||glide.to!==T)glide={from:shownAt,to:T,t0:now};
+  const x=clamp((now-glide.t0)/480,0,1),k=1-Math.pow(1-x,3),span=T-glide.from,
+    rest=span-round(span/DAY)*DAY;
+  shownAt=glide.from+span*k;
+  if(x>=1){glide=null;shownAt=T;return paintRolled()}
+  const keep=sky,spin=T-rest*(1-k),turn=ephemeris(spin,state.lat,state.lon),path=ephemeris(shownAt,state.lat,state.lon);
+  sky={...path,date:turn.date,earthBasis:turn.earthBasis,site:turn.site,hz:turn.hz};state.at=spin;
+  try{paintRolled()}finally{sky=keep;state.at=T}
+  requestAnimationFrame(requestPaint)
+}
+function paintRolled(){
   if(!roll)return paintScene();
   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
   try{paintScene()}finally{ctx.restore()}
@@ -2342,6 +2381,7 @@ function updateControls(){
   $('numbers').setAttribute('aria-pressed',state.numbers);gridKey();
   document.body.classList.toggle('celestial',state.mode===3);$('gridPanel').hidden=state.mode!==3;
   document.body.classList.toggle('mansions',state.mode===4);document.body.classList.toggle('ground',grounded());document.body.classList.toggle('fullfig',!!state.full);
+  if(state.solo)state.full=state.trio=0;else if(state.full)state.trio=0;
   document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',!!state[b.dataset.opt]));$('manPanel').hidden=state.mode!==4;
   document.querySelectorAll('[data-mgrid]').forEach(b=>b.setAttribute('aria-pressed',!!(state.mgrid&+b.dataset.mgrid)));
   mansionCard();sunPanel();
@@ -2430,7 +2470,7 @@ function advance(time){
   if(!playing)return;
   if(!lastFrame)lastFrame=time;
   const dt=time-lastFrame;
-  if(dt>=33){
+  if(dt>=15){
     state.at=min(lastMs,state.at+min(125,dt)*rates[state.speed]*DAY/1000);
     lastFrame=time;refresh();
     if(state.at>=lastMs){goToTime(lastMs);return}
@@ -3038,7 +3078,7 @@ function dayAdvance(time){
   if(!grounded()&&(state.mode<3||state.mode===5)){goToTime(state.at);return}
   if(!lastFrame)lastFrame=time;
   const dt=time-lastFrame;
-  if(dt>=33){
+  if(dt>=15){
     const t=new Date(state.at),start=+new Date(t.getFullYear(),t.getMonth(),t.getDate()),
       end=+new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);
     let at=state.at+min(125,dt)*dayRate*3600;
@@ -3332,7 +3372,7 @@ const FIG=ZOD.concat([["الجبار","Orion",[[[91.89,14.77],[88.6,20.28],[90.9
 const MFIG=[0,0,1,1,12,2,2,3,4,4,4,4,5,5,5,6,7,7,7,8,8,9,10,10,10,13,13,11];
 function figureIndex(sel){return selZod>=0?selZod:MFIG[state.solo?calendarMansion(state.at).i:sel]}
 document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.opt;state[k]=state[k]?0:1;
+  const k=b.dataset.opt,on=!state[k];state.solo=state.full=state.trio=0;state[k]=on?1:0;
   if(k==='solo'&&state.solo){selMan=null;selZod=-1;zodStrip()}
   cardKey='';updateControls();requestPaint();save()
 });
@@ -3985,7 +4025,7 @@ function eclUI(){
 let crKey='';
 function crumbs(){
   let el=$('crumbs');
-  if(!el){el=document.createElement('nav');el.id='crumbs';$('world').after(el)}
+  if(!el){el=document.createElement('nav');el.id='crumbs';$('options').after(el)}
   const key=[floor(state.at/6e4),state.mode,english,state.lat,state.lon,grounded()].join();
   if(key===crKey)return;crKey=key;
   const t=new Date(state.at),L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),
@@ -4255,6 +4295,176 @@ function fullUI(){
 }
 
 // ───────── Two explainers for the Moon views: why a full Moon is not an eclipse, and crescent sighting (Odeh 2004/2006).
+// ───────── Coordinates lab: one sphere, six ways to say where a body is.
+let coordUI=null;
+const CO_STARS=[['الشِّعرى اليمانية','Sirius',6.7525,-16.716],['النسر الواقع','Vega',18.6156,38.784],['السِّماك الرامح','Arcturus',14.261,19.182],['العيّوق','Capella',5.2782,45.998],['الدبران','Aldebaran',4.5987,16.509],['قلب الأسد','Regulus',10.1395,11.967],['السِّماك الأعزل','Spica',13.4199,-11.161],['قلب العقرب','Antares',16.4901,-26.432],['منكب الجوزاء','Betelgeuse',5.9195,7.407],['سهيل','Canopus',6.3992,-52.696],['الجدي (القطبية)','Polaris',2.5303,89.264]],
+CO_PL=[['عطارد','Mercury'],['الزهرة','Venus'],['المريخ','Mars'],['المشتري','Jupiter'],['زحل','Saturn']],
+CO_T={
+ra:['المطلع المستقيم','Right ascension','#ffd166',
+ 'كم تسير شرقًا على خط استواء السماء، بدءًا من نقطة الاعتدال الربيعي ♈، حتى تصل تحت الجرم. يقاس بالساعات: كل ساعة = 15°.','How far east you walk along the sky’s equator, from the March equinox point ♈, to get under the body. Measured in hours: 1h = 15°.',
+ 'خط طول، لكنه للسماء.','Longitude, painted on the sky.',
+ 'ascension = «الصعود». وright أي قائم: هو ما يصعد مع الجرم فوق الأفق لراصد عند خط الاستواء، حيث تطلع النجوم رأسية.','Ascension is “rising”; right means upright: what rises with the body for an observer on the equator, where stars rise vertically.'],
+dec:['الميل','Declination','#4fe0c0',
+ 'كم يبعد الجرم شمال (+) أو جنوب (−) خط استواء السماء. من −90° إلى +90°.','How far the body is north (+) or south (−) of the celestial equator, −90° to +90°.',
+ 'خط عرض، لكنه للسماء.','Latitude, painted on the sky.',
+ 'من de-clinare: «يميل مبتعدًا»، أي انحرافه عن الاستواء.','From de-clinare, “to bend away”: how far it leans off the equator.'],
+az:['السمت','Azimuth','#ff9f6b',
+ 'إلى أي جهة تدير وجهك. تبدأ من الشمال 0° وتدور مع الشرق 90° والجنوب 180° والغرب 270°.','Which way you turn your face: north 0°, east 90°, south 180°, west 270°.',
+ 'رقبة تلتفت يمينًا ويسارًا.','Your neck turning left and right.',
+ 'من العربية «السُّمُوت»، جمع سَمْت: الطريق والوجهة. الكلمة الأوروبية نفسها عربية.','From Arabic as-sumut, “the ways”. The European word is Arabic.'],
+alt:['الارتفاع','Altitude','#7fb4ff',
+ 'كم ترفع عينك فوق الأفق. الأفق 0°، فوق رأسك 90°، وتحت الأرض سالب.','How far you lift your eyes: horizon 0°, overhead 90°, below ground negative.',
+ 'رقبة ترتفع وتنخفض. قبضة يدك وذراعك ممدودة ≈ 10°.','Your neck tilting up and down. A fist at arm’s length is about 10°.',
+ 'altus = العالي. وللطرافة: تعني العميق أيضًا، فهي المسافة الرأسية في أي اتجاه.','Altus means high, and also deep: vertical distance either way.'],
+elong:['الاستطالة','Elongation','#ff8fc0',
+ 'الزاوية بينك وبين جرمين: ذراع إلى الشمس وذراع إلى الجرم. للقمر: 0° محاق، 90° تربيع، 180° بدر.','The angle at your eye between the Sun and the body. For the Moon: 0° new, 90° quarter, 180° full.',
+ 'طفل وحبل يربطه بأمه (الشمس): كم ابتعد عنها؟','A child on a leash from its mother, the Sun: how far has it strayed?',
+ 'e-longare = «يطيل مبتعدًا». والعربية «استطالة» من الطول نفسه.','E-longare, “to lengthen away”.'],
+ecl:['الطول البروجي','Ecliptic longitude','#c79bff',
+ 'كم قطع الجرم على طريق الشمس السنوي، بدءًا من ♈. كل 30° برج، والشمس تقطع نحو 1° في اليوم.','How far along the Sun’s yearly road, from ♈. Every 30° is a sign; the Sun covers about 1° a day.',
+ 'عداد الكيلومترات على طريق دائري تسير عليه الشمس والقمر والكواكب.','The odometer on the ring road used by the Sun, Moon and planets.',
+ 'ecliptic من eclipse: الخط الذي لا يقع الكسوف والخسوف إلا والقمر عليه.','Ecliptic comes from eclipse: eclipses happen only when the Moon is on this line.']};
+function coordLab(){
+  const L=(a,b)=>english?b:a,EPS=23.44*D,t0=state.at,obs=getObs(state.lat,state.lon);
+  let o=$('coLab');if(o)o.remove();
+  o=document.createElement('div');o.id='coLab';o.dir=english?'ltr':'rtl';
+  o.innerHTML='<header><b>📐 '+L('إحداثيات السماء','Sky coordinates')+'</b><button type="button" id="coX">✕</button></header>'+
+   '<div class="coRow" id="coBody"></div><select id="coPick" hidden></select>'+
+   '<div class="coStage"><canvas></canvas><output id="coVal" dir="ltr"></output></div>'+
+   '<div class="coRow" id="coTerm"></div>'+
+   '<label class="coTime"><small>'+L('الوقت','Time')+'</small><input type="range" id="coT" min="-720" max="720" step="5" value="0"><output id="coTv" dir="ltr"></output></label>'+
+   '<details open><summary>'+L('إعدادات سريعة','Quick settings')+'</summary><small>'+L('الخطوط','Lines')+'</small><div class="coRow" id="coGrid"></div><small>'+L('زاوية الكاميرا','Camera')+'</small><div class="coRow" id="coCam"></div></details>'+
+   '<div id="coText"></div>';
+  document.body.appendChild(o);
+  for(const ev of ['keydown','wheel'])o.addEventListener(ev,e=>e.stopPropagation());
+  const q=s=>o.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),pick=q('#coPick');
+  let body='Moon',pl=1,star=0,term='alt',dt=0,up='zen',yaw=0,pitch=.5,zoom=1,
+    show={hor:true,eq:false,hg:false,eg:false,ecl:false,lab:true};
+  const need={ra:{eq:true},dec:{eq:true},az:{hor:true},alt:{hor:true},elong:{ecl:true},ecl:{ecl:true,eq:true}};
+  const eqv=(ra,dec)=>[cos(dec*D)*cos(ra*15*D),cos(dec*D)*Math.sin(ra*15*D),Math.sin(dec*D)];
+  let F;
+  function frame(){
+    const t=new Date(t0+dt*6e4),th=(A.SiderealTime(t)*15+state.lon)*D,ph=state.lat*D,
+      Z=[cos(ph)*cos(th),cos(ph)*Math.sin(th),Math.sin(ph)],N=[-Math.sin(ph)*cos(th),-Math.sin(ph)*Math.sin(th),cos(ph)],E=[-Math.sin(th),cos(th),0],
+      of=b=>{const e=A.Equator(b,t,obs,true,true);return eqv(e.ra,e.dec)};
+    let v;
+    if(body==='star'){const s=CO_STARS[star],u=eqv(s[2],s[3]),r=A.RotateVector(A.Rotation_EQJ_EQD(t),new A.Vector(u[0],u[1],u[2],A.MakeTime(t)));v=unit([r.x,r.y,r.z])}
+    else v=of(body==='planet'?CO_PL[pl][1]:body);
+    F={t,Z,N,E,v,sun:of('Sun'),eqP:[0,0,1],ecP:[0,-Math.sin(EPS),cos(EPS)],X:[1,0,0],Y:[0,1,0],Ye:[0,cos(EPS),Math.sin(EPS)]};
+  }
+  function basis(){
+    const U=up==='pole'?F.eqP:up==='ecl'?F.ecP:F.Z,a=unit(cross(U,abs(U[0])>.9?[0,1,0]:[1,0,0])),b=cross(U,a),
+      f=sum(mul(sum(mul(a,cos(yaw)),mul(b,Math.sin(yaw))),cos(pitch)),mul(U,Math.sin(pitch))),
+      r=unit(sum(mul(a,-Math.sin(yaw)),mul(b,cos(yaw))));
+    return [r,cross(f,r),f,a,b,U]
+  }
+  function face(U,target,p){ // put the camera over `target`, at elevation p above the plane of U
+    up=U;yaw=0;pitch=p;const B=basis(),a=B[3],b=B[4];yaw=atan2(dot(target,b),dot(target,a));
+  }
+  function auto(){
+    const v=F.v,flat=(w,U)=>sum(w,mul(U,-dot(w,U)));
+    if(term==='alt'){face('zen',cross(flat(v,F.Z),F.Z),.22);yaw+=.45}
+    else if(term==='az')face('zen',mul(F.N,-1),1.02);
+    else if(term==='ra'){face('pole',sum(F.X,v),.85)}
+    else if(term==='dec'){face('pole',cross(flat(v,F.eqP),F.eqP),.25);yaw+=.55}
+    else if(term==='ecl')face('ecl',sum(F.X,v),.95);
+    else{let n=cross(F.sun,v);if(Math.hypot(...n)<1e-3)n=F.ecP;n=unit(n);if(dot(n,F.Z)<0)n=mul(n,-1);up='zen';pitch=clamp(Math.asin(dot(n,F.Z)),.25,1.3);yaw=0;const B=basis();yaw=atan2(dot(n,B[4]),dot(n,B[3]))}
+  }
+  function draw(){
+    const w=cv.clientWidth,h=cv.clientHeight,k=devicePixelRatio||1;
+    if(cv.width!==round(w*k)){cv.width=round(w*k);cv.height=round(h*k)}
+    g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+    const B=basis(),R=min(w,h)*.38*zoom,P=(u,m=1)=>({x:w/2+R*m*dot(u,B[0]),y:h/2-R*m*dot(u,B[1]),z:dot(u,B[2])}),
+      path=(pts,c,lw,dash)=>{g.strokeStyle=c;g.lineWidth=lw;g.setLineDash(dash||[]);g.lineCap='round';
+        for(let i=1;i<pts.length;i++){const a=P(pts[i-1]),b=P(pts[i]);g.globalAlpha=a.z+b.z<0?.22:1;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+        g.globalAlpha=1;g.setLineDash([])},
+      ring=(x,y,c,lat=0,n=90)=>{const z=unit(cross(x,y)),out=[];for(let i=0;i<=n;i++){const a=i/n*TAU;out.push(sum(mul(sum(mul(x,cos(a)),mul(y,Math.sin(a))),cos(lat*D)),mul(z,Math.sin(lat*D))))}return out},
+      arc=(a,axis,ang)=>Array.from({length:49},(_,i)=>rotate(a,axis,ang*i/48)),
+      txt=(u,s,c,m=1.13)=>{if(!show.lab)return;const p=P(u,m);g.globalAlpha=p.z<-.05?.35:1;g.font='600 11px Plex,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='#060b12cc';g.strokeText(s,p.x,p.y);g.fillStyle=c;g.fillText(s,p.x,p.y);g.globalAlpha=1},
+      dot_=(u,r,c,m=1)=>{const p=P(u,m);g.beginPath();g.arc(p.x,p.y,r,0,TAU);g.fillStyle=c;g.fill()},
+      {Z,N,E,v,sun,X,Y,Ye}=F,c=CO_T[term][2];
+    g.beginPath();g.arc(w/2,h/2,R,0,TAU);g.fillStyle='#0d1826';g.fill();g.strokeStyle='#ffffff2e';g.lineWidth=1;g.stroke();
+    if(show.hor){const hz=ring(N,E,0);g.beginPath();for(const u of hz){const p=P(u);g.lineTo(p.x,p.y)}g.fillStyle='#c9a96a2b';g.fill();path(hz,'#c9a96a',1.4);
+      [['ش','N',N],['ق','E',E],['ج','S',mul(N,-1)],['غ','W',mul(E,-1)]].forEach(x=>txt(x[2],L(x[0],x[1]),'#e6d3a8'));txt(Z,L('فوق رأسك','Zenith'),'#9fb0bb')}
+    if(show.hg){for(const a of [-60,-30,30,60])path(ring(N,E,a),'#f0d98f38',.8);for(let a=0;a<180;a+=30)path(ring(sum(mul(N,cos(a*D)),mul(E,Math.sin(a*D))),Z),'#f0d98f38',.8)}
+    if(show.eg){for(const a of [-60,-30,30,60])path(ring(X,Y,a),'#7fd8e03d',.8);for(let a=0;a<180;a+=30)path(ring([cos(a*D),Math.sin(a*D),0],F.eqP),'#7fd8e03d',.8)}
+    if(show.eq){path(ring(X,Y),'#5fc9d4',1.3);path([mul(F.eqP,-1.12),F.eqP.map(x=>x*1.12)],'#5fc9d455',1,[3,4]);txt(F.eqP,L('القطب الشمالي','North pole'),'#8fe3ea',1.2)}
+    if(show.ecl){path(ring(X,Ye),'#e0a84f',1.3,[6,4])}
+    if(show.eq||show.ecl){dot_(X,3.5,'#fff');txt(X,'♈ 0','#fff')}
+    const O=P([0,0,0]),ray=(u,col)=>{const p=P(u);g.strokeStyle=col;g.lineWidth=1.3;g.setLineDash([4,4]);g.beginPath();g.moveTo(O.x,O.y);g.lineTo(p.x,p.y);g.stroke();g.setLineDash([])};
+    ray(v,c);
+    let val='',parts=[];
+    const deg=x=>x.toFixed(1)+'°',ang=(a,b)=>acos(clamp(dot(a,b),-1,1)),
+      lonOf=(x,y)=>(atan2(dot(v,y),dot(v,x))/D+360)%360,foot=U=>unit(sum(v,mul(U,-dot(v,U))));
+    if(term==='ra'||term==='dec'){
+      const ra=lonOf(X,Y),ft=foot(F.eqP),dec=Math.asin(clamp(v[2],-1,1))/D,ax=unit(cross(ft,F.eqP));
+      path(ring(ft,F.eqP),'#ffffff33',.9);
+      path(arc(X,F.eqP,ra*D),CO_T.ra[2],term==='ra'?3.4:1.4);
+      path(arc(ft,ax,dec*D),CO_T.dec[2],term==='dec'?3.4:1.4);
+      dot_(ft,3,'#fff');
+      if(term==='ra'){const hh=ra/15,m=floor((hh%1)*60);val=floor(hh)+'h '+m+'m  =  '+deg(ra);txt(rotate(X,F.eqP,ra*D/2),floor(hh)+'h '+m+'m',c,1.2)}
+      else{val=(dec>=0?'+':'−')+deg(abs(dec));txt(rotate(ft,ax,dec*D/2),val,c,1.22)}
+    }else if(term==='az'||term==='alt'){
+      const ft=foot(Z),az=(atan2(dot(v,E),dot(v,N))/D+360)%360,al=Math.asin(clamp(dot(v,Z),-1,1))/D,ax=unit(cross(ft,Z));
+      path(ring(ft,Z),'#ffffff33',.9);
+      path(arc(N,unit(cross(N,E)),az*D),CO_T.az[2],term==='az'?3.4:1.4);
+      path(arc(ft,ax,al*D),CO_T.alt[2],term==='alt'?3.4:1.4);
+      dot_(ft,3,'#fff');
+      if(term==='az'){val=deg(az);txt(rotate(N,unit(cross(N,E)),az*D/2),val,c,1.22)}
+      else{val=(al>=0?'+':'−')+deg(abs(al))+(al<0?'  '+L('تحت الأفق','below horizon'):'');txt(rotate(ft,ax,al*D/2),(al>=0?'+':'−')+deg(abs(al)),c,1.22)}
+    }else if(term==='ecl'){
+      const lo=lonOf(X,Ye),ft=foot(F.ecP);
+      path(ring(ft,F.ecP),'#ffffff33',.9);path(arc(X,F.ecP,lo*D),c,3.4);
+      path(arc(ft,unit(cross(ft,v)),ang(ft,v)),c,1.2,[3,3]);dot_(ft,3,'#fff');
+      const sg=(english?['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']:['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'])[floor(lo/30)];
+      val=deg(lo)+'  ·  '+sg;txt(rotate(X,F.ecP,lo*D/2),deg(lo),c,1.2);
+    }else{
+      const e=ang(sun,v);
+      if(body==='Sun')val=L('اختر جرمًا غير الشمس','Pick a body other than the Sun');
+      else{ray(sun,'#ffd93b');let n=cross(sun,v);if(Math.hypot(...n)<1e-6)n=F.ecP;n=unit(n);
+        path(arc(sun,n,e),c,3.4);
+        g.beginPath();g.moveTo(O.x,O.y);for(const u of arc(sun,n,e)){const p=P(u,.42);g.lineTo(p.x,p.y)}g.closePath();g.fillStyle=c+'33';g.fill();
+        val=deg(e/D);txt(rotate(sun,n,e/2),val,c,1.2)}
+    }
+    const nm=body==='star'?CO_STARS[star][english?1:0]:body==='planet'?CO_PL[pl][english?1:0]:body==='Sun'?L('الشمس','Sun'):L('القمر','Moon'),
+      bc={Moon:'#dce6f5',Sun:'#ffd93b',planet:'#f1c48b',star:'#cfe0ff'}[body];
+    if(body!=='Sun'&&term==='elong'){dot_(sun,9,'#ffd93b');txt(sun,L('الشمس','Sun'),'#ffe35a',1.3)}
+    dot_(v,15,bc+'2e');dot_(v,body==='star'?5.5:8,bc);txt(v,nm,bc,0.84);
+    dot_([0,0,0],4.5,'#9fe0d0');if(show.lab){g.font='600 10px Plex,Arial,sans-serif';g.fillStyle='#9fe0d0';g.textAlign='center';g.fillText(L('أنت','You'),O.x,O.y+15)}
+    q('#coVal').textContent=val;
+    window.__co={term,body,val,up};
+  }
+  function chips(el,items,on,fn){
+    el.replaceChildren(...items.map(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.k=id;b.textContent=label;b.setAttribute('aria-pressed',on(id));b.onclick=()=>fn(id);return b}))
+  }
+  function ui(){
+    chips(q('#coBody'),[['Moon','🌙 '+L('القمر','Moon')],['Sun','☀️ '+L('الشمس','Sun')],['planet','🪐 '+L('كوكب','Planet')],['star','⭐ '+L('نجم','Star')]],id=>id===body,id=>{body=id;refresh(true)});
+    pick.hidden=body!=='planet'&&body!=='star';
+    if(!pick.hidden){const list=body==='star'?CO_STARS:CO_PL;pick.replaceChildren(...list.map((x,i)=>new Option(x[english?1:0],i,false,i===(body==='star'?star:pl))))}
+    chips(q('#coTerm'),Object.keys(CO_T).map(id=>[id,CO_T[id][english?1:0]]),id=>id===term,id=>{term=id;Object.assign(show,need[id]);refresh(true)});
+    chips(q('#coGrid'),[['hor',L('الأفق','Horizon')],['hg',L('شبكة أفقية','Alt-az grid')],['eq',L('استواء السماء','Equator')],['eg',L('شبكة استوائية','Equatorial grid')],['ecl',L('دائرة البروج','Ecliptic')],['lab',L('الأسماء','Labels')]],id=>show[id],id=>{show[id]=!show[id];refresh()});
+    chips(q('#coCam'),[['auto',L('الأنسب','Best')],['top',L('من فوق رأسك','From zenith')],['side',L('من الجانب','From the side')],['pole',L('من القطب','From the pole')],['ecl',L('من قطب البروج','From ecliptic pole')]],()=>false,id=>{
+      if(id==='auto')auto();else if(id==='top')face('zen',mul(F.N,-1),1.55);else if(id==='side')face('zen',mul(F.N,-1),.08);else if(id==='pole'){up='pole';yaw=0;pitch=1.55}else{up='ecl';yaw=0;pitch=1.55}
+      zoom=1;draw()});
+    const x=CO_T[term],e=english?1:0,fixed={ra:1,dec:1,ecl:1,elong:1}[term];
+    q('#coText').innerHTML='<h3 style="color:'+x[2]+'">'+x[e]+' <small>'+x[1-e]+'</small></h3><p>'+x[3+e]+'</p><p>💡 '+x[5+e]+'</p><p>📜 '+x[7+e]+'</p><p>⏱ '+(fixed?L('حرّك الوقت: السماء تدور كلها وهذا الرقم يكاد لا يتغير، لأنه مقيس من علامات مرسومة على السماء نفسها.','Scrub the time: the whole sky turns yet this number barely moves, because it is measured from marks on the sky itself.'):L('حرّك الوقت: هذا الرقم يتغير كل دقيقة، لأنه مقيس من أرضك أنت.','Scrub the time: this number changes by the minute, because it is measured from your own ground.'))+'</p>'+
+      '<div class="coMn">'+L('احفظها: <b>سمت وارتفاع</b> عنوانه منك أنت. <b>مطلع وميل</b> عنوانه في السماء. <b>طول بروجي</b> عنوانه على طريق الشمس. <b>استطالة</b> بُعده عن الشمس.','Remember: <b>Az-Alt</b> is its address from you, <b>RA-Dec</b> its address in the sky, <b>ecliptic longitude</b> its address on the Sun’s road, <b>elongation</b> its distance from the Sun.')+'</div>';
+    q('#coTv').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(F.t);
+  }
+  function refresh(cam){frame();if(cam){auto();zoom=1}ui();draw()}
+  pick.onchange=()=>{if(body==='star')star=+pick.value;else pl=+pick.value;refresh(true)};
+  q('#coT').oninput=e=>{dt=+e.target.value;frame();q('#coTv').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(F.t);draw()};
+  q('#coX').onclick=()=>{ro.disconnect();o.remove()};
+  const pts=new Map();
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+  cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===2){const other=[...pts].find(x=>x[0]!==e.pointerId)[1],d0=Math.hypot(p[0]-other[0],p[1]-other[1]),d1=Math.hypot(e.clientX-other[0],e.clientY-other[1]);if(d0>1)zoom=clamp(zoom*d1/d0,.6,2.6)}
+    else{yaw-=(e.clientX-p[0])*.009;pitch=clamp(pitch+(e.clientY-p[1])*.009,-1.55,1.55)}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);draw()};
+  cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+  const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+  Object.assign(show,need[term]);refresh(true)
+}
 function learnOpen(build){
   let o=$('learn');
   if(!o){o=document.createElement('div');o.id='learn';document.body.appendChild(o);o.addEventListener('keydown',e=>e.stopPropagation())}
@@ -4665,7 +4875,7 @@ function srchRender(){
   }))
 }
 let starsOn=false;try{starsOn=localStorage.getItem('miqati.stars.v2')==='1'}catch(e){}
-const TIPS={optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
+const TIPS={coordBtn:['الإحداثيات','مجسم يشرح المطلع المستقيم والميل والسمت والارتفاع والاستطالة والطول البروجي.','Coordinates','A model explaining right ascension, declination, azimuth, altitude, elongation and ecliptic longitude.'],optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
   conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
   plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
   fullBtn:['بوصلة 360°','الموديل يدور مع الموبايل، وميل الموبايل يرفع المنظور أو يخفضه.','360° compass','The model turns with the phone and tilts with it.'],
@@ -4689,7 +4899,8 @@ function toolsUI(){
     ob.onclick=()=>$('mtMore').click();
     for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick','keydown'])body.addEventListener(ev,e=>e.stopPropagation());
     document.addEventListener('pointerdown',e=>{if(!body.hidden&&!e.target.closest('#mtBody,#wTools')&&e.target.closest('#world'))$('mtMore').click()},true);
-    box.append(ob,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
+    const cb=mk('coordBtn');cb.onclick=coordLab;$('world').after($('options'));
+    box.append(ob,cb,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
     sb.onclick=()=>{$('srch').hidden=false;$('srchIn').value='';srchRender()};
     lb.onclick=()=>{hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()};
     let timer=0,held=false;
