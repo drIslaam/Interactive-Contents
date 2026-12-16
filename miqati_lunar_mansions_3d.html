@@ -729,6 +729,10 @@ body #world #mtBody[hidden]{display:none}
 .sgCtl button{min-height:0;width:38px;height:38px;border-radius:99px;border:0;background:#9fe0d0;color:#06231f;cursor:pointer}
 .sgCtl input{flex:1;min-width:0;accent-color:#9fe0d0}
 .sgSay{min-height:3em;font-size:12.5px;color:#cfeee8}
+.sgWrap{position:relative}
+.sgStage{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.sgCam{position:absolute;right:7px;top:7px;display:grid;gap:7px}
+.sgCam button{width:30px;height:30px;min-height:0;min-width:0;padding:0;border-radius:99px;border:1px solid #9fe0d055;background:#060b12d9;color:#cfeee8;font-size:13px;display:grid;place-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4296,47 +4300,110 @@ function sightHere(svg,x,L,hm,box){
   tabs.className='lnChips sgTabs';v.id='sgHere';
   svg.before(tabs);svg.after(v);
   const obs=getObs(state.lat,state.lon),
-    pos=(b,t)=>{const e=A.Equator(b,t,obs,true,true);return A.Horizon(t,obs,e.ra,e.dec,'normal')},
+    eq=(b,t)=>A.Equator(b,t,obs,true,true),hz=(e,t)=>A.Horizon(t,obs,e.ra,e.dec),
+    pos=(b,t)=>hz(eq(b,t),t),
     az0=pos('Sun',x.sunset).azimuth,t0=+x.sunset-15*6e4,t1=max(+x.moonset,+x.sunset+20*6e4),
-    cx=170,cy=222,R=152,P=.55,
-    at=(alt,az,r=R)=>{const a=alt*D,z=(az-az0)*D;return [cx+r*cos(a)*sin(z),cy-r*(sin(a)*cos(P)+cos(a)*cos(z)*sin(P))]},
-    f=n=>n.toFixed(1);
-  const trail=(b,color)=>{let up='',dn='';for(let k=0;k<=40;k++){const h=pos(b,new Date(t0+(t1-t0)*k/40));if(abs(((h.azimuth-az0+540)%360)-180)>95)continue;const q=at(h.altitude,h.azimuth);if(h.altitude>=0)up+=f(q[0])+','+f(q[1])+' ';else if(h.altitude>-9)dn+=f(q[0])+','+f(q[1])+' '}
-    return '<polyline points="'+up+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/><polyline points="'+dn+'" fill="none" stroke="'+color+'" stroke-width="1" stroke-dasharray="2 5" opacity=".3"/>'};
-  const paths=trail('Sun','#ffd84a')+trail('Moon','#cfe4ff'),ry=R*sin(P);
-  v.innerHTML='<div class="sgStage"></div><div class="sgCtl" dir="ltr"><button type="button">▶</button><input type="range" min="0" max="1000"></div><p class="sgSay"></p>';
-  const stage=v.querySelector('.sgStage'),say=v.querySelector('.sgSay'),rng=v.querySelector('input'),btn=v.querySelector('button');
+    best=+x.sunset+max(0,x.lag)*4/9*6e4,
+    f=n=>n.toFixed(1),wrap180=d=>((d+540)%360)-180;
+  const track=b=>Array.from({length:41},(_,k)=>pos(b,new Date(t0+(t1-t0)*k/40))),tracks=[[track('Sun'),'#ffd84a'],[track('Moon'),'#cfe4ff']];
+  const home=()=>({yaw:0,P:.3,zoom:2.05,px:0,py:-6}),whole={yaw:0,P:.55,zoom:1,px:0,py:0};
+  let C=home();
+  v.innerHTML='<div class="sgWrap"><div class="sgStage"></div><div class="sgCam" dir="ltr"><button type="button" data-sg="in">＋</button><button type="button" data-sg="out">−</button><button type="button" data-sg="all">⛶</button><button type="button" data-sg="home">↺</button><button type="button" data-sg="lock"></button></div></div>'+
+    '<div class="sgCtl" dir="ltr"><button type="button">▶</button><input type="range" min="0" max="1000" step="any"></div><p class="sgSay"></p>';
+  const stage=v.querySelector('.sgStage'),say=v.querySelector('.sgSay'),rng=v.querySelector('input'),btn=v.querySelector('.sgCtl button'),lockB=v.querySelector('[data-sg=lock]');
   const draw=()=>{
-    const t=new Date(t0+(t1-t0)*rng.value/1000),s=pos('Sun',t),m=pos('Moon',t),
+    const t=new Date(t0+(t1-t0)*rng.value/1000),se=eq('Sun',t),me=eq('Moon',t),s=hz(se,t),m=hz(me,t),
+      cx=170,cy=222,R=152*C.zoom,cp=cos(C.P),sp_=sin(C.P),ox=cx+C.px,
+      // Zoomed in, the camera aims at the western horizon; zoomed out, at the person.
+      k=clamp(C.zoom-1,0,1),oy=cy+C.py+k*R*sp_*cos(C.yaw*D),
+      vec=(alt,az)=>{const a=alt*D,z=(az-az0-C.yaw)*D;return [cos(a)*sin(z),cos(a)*cos(z),sin(a)]},
+      pr=q=>[ox+R*q[0],oy-R*(q[2]*cp+q[1]*sp_)],at=(alt,az)=>pr(vec(alt,az)),
+      path=pts=>pts.map((q,i)=>(i?'L':'M')+f(q[0])+' '+f(q[1])).join(''),
       sky=s.altitude>0?['#3f6fb0','#f4a468']:s.altitude>-6?['#2b2f6b','#c9707a']:s.altitude>-12?['#141a45','#5b3f70']:['#050a20','#131d44'],
-      sp=at(s.altitude,s.azimuth),mp=at(m.altitude,m.azimuth),ang=atan2(sp[1]-mp[1],sp[0]-mp[0])/D,w=at(0,az0);
-    stage.innerHTML='<svg viewBox="0 0 340 318" dir="ltr"><defs><linearGradient id="sgHG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient></defs>'+
-      '<rect width="340" height="318" rx="14" fill="#0b1016"/>'+
-      '<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 1 '+(cx+R)+' '+cy+' A'+R+' '+f(ry)+' 0 0 1 '+(cx-R)+' '+cy+'Z" fill="url(#sgHG)" stroke="#ffffff38"/>'+
-      '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+R+'" ry="'+f(ry)+'" fill="#3a3326" stroke="#ffffff55"/>'+paths+
-      '<line x1="'+cx+'" y1="'+cy+'" x2="'+f(w[0])+'" y2="'+f(w[1])+'" stroke="#ffb072" stroke-dasharray="3 5" opacity=".6"/>'+
-      (s.altitude>-.9?'<circle cx="'+f(sp[0])+'" cy="'+f(sp[1])+'" r="12" fill="#ffd93b" stroke="#fff6b0"/>':'<circle cx="'+f(sp[0])+'" cy="'+f(min(sp[1],292))+'" r="10" fill="#ffd93b" opacity=".28"/>')+
-      '<g opacity="'+(m.altitude>0?1:.25)+'" transform="translate('+f(mp[0])+' '+f(mp[1])+') rotate('+f(ang)+')"><circle r="19" fill="none" stroke="#fff8d6" opacity=".35" stroke-dasharray="3 4"/><circle r="10" fill="#1c2340" stroke="#ffffff33"/><path d="M0 -10 A10 10 0 0 1 0 10 A7.5 10 0 0 0 0 -10Z" fill="#fff8d6"/></g>'+
-      '<g stroke="#f1e8d5" stroke-width="2.6" stroke-linecap="round"><path fill="none" d="M'+(cx-7)+' '+cy+' L'+cx+' '+(cy-16)+' L'+(cx+7)+' '+cy+' M'+cx+' '+(cy-16)+' V'+(cy-31)+' M'+(cx-10)+' '+(cy-20)+' L'+cx+' '+(cy-29)+' L'+(cx+10)+' '+(cy-20)+'"/></g><circle cx="'+cx+'" cy="'+(cy-37)+'" r="6" fill="#f1e8d5"/>'+
-      '<text x="'+f(w[0])+'" y="'+f(w[1]+16)+'" text-anchor="middle" font-size="10" fill="#ffb072">'+L('مغرب الشمس','Sunset point')+'</text>'+
-      '<text x="12" y="20" font-size="12" font-weight="600" fill="#e6eef3">'+hm(t)+'</text></svg>';
-    const d=((m.azimuth-s.azimuth+540)%360)-180,side=d<0?L('يسار','left of'):L('يمين','right of');
+      S=at(s.altitude,s.azimuth),M=at(m.altitude,m.azimuth),ang=atan2(S[1]-M[1],S[0]-M[0])/D,w=at(0,az0),ry=R*sp_,
+      daz=wrap180(m.azimuth-s.azimuth),arcv=m.altitude-s.altitude,arcl=A.AngleBetween(me.vec,se.vec);
+    let trails='';
+    for(const [tr_,color] of tracks){let up='',dn='';
+      for(let i=1;i<tr_.length;i++){const a=tr_[i-1],b=tr_[i];if(min(a.altitude,b.altitude)<-25)continue;
+        const d=path([at(a.altitude,a.azimuth),at(b.altitude,b.azimuth)]);if(a.altitude>=0)up+=d;else dn+=d}
+      trails+='<path d="'+up+'" fill="none" stroke="'+color+'" stroke-width="1.3" stroke-dasharray="4 4" opacity=".6"/><path d="'+dn+'" fill="none" stroke="'+color+'" stroke-width="1" stroke-dasharray="2 5" opacity=".25"/>'}
+    const N=24,seq=fn=>Array.from({length:N+1},(_,i)=>fn(i/N)),
+      pV=seq(u=>at(s.altitude+arcv*u,m.azimuth)),
+      pD=seq(u=>at(0,s.azimuth+daz*u)),
+      va=vec(s.altitude,s.azimuth),vb=vec(m.altitude,m.azimuth),om=acos(clamp(dot(va,vb),-1,1)),
+      pL=seq(u=>om<1e-6?pr(va):pr(sum(mul(va,sin((1-u)*om)/sin(om)),mul(vb,sin(u*om)/sin(om))))),
+      side=M[0]<=S[0]?-1:1,
+      ln=(pts,color,key,dash)=>'<path data-k="'+key+'" d="'+path(pts)+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>'+[pts[0],pts[N]].map(q=>'<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="2.6" fill="'+color+'"/>').join('');
+    const Vm=pV[N>>1],Lm=pL[N>>1],Dm=pD[N>>1],
+      ly=clamp((Vm[1]+Lm[1])/2,42,268),
+      tags=[['ARCV '+f(arcv)+'°','#5ee6cf',Vm,Vm[0]+side*62,ly],['ARCL '+f(arcl)+'°','#ff8fc4',Lm,Lm[0]-side*62,ly],['DAZ '+f(abs(daz))+'°','#ffc04d',Dm,Dm[0],max(Dm[1],S[1])+40]]
+        .map(([text,color,from,tx,ty],i,all)=>{if(from[0]<0||from[0]>340)return '';
+          const X=clamp(tx,50,290);let Y=clamp(ty,42,302);
+          if(i===1&&abs(X-clamp(all[0][3],50,290))<94)Y+=Y>270?-25:25;
+          return '<line x1="'+f(from[0])+'" y1="'+f(from[1])+'" x2="'+f(X)+'" y2="'+f(Y)+'" stroke="'+color+'" stroke-width=".8" opacity=".7"/><rect x="'+f(X-45)+'" y="'+f(Y-10)+'" width="90" height="20" rx="10" fill="#060b12e6" stroke="'+color+'"/><text x="'+f(X)+'" y="'+f(Y+3.8)+'" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+color+'">'+text+'</text>'}).join('');
+    const O=pr([0,0,0]),u=34*C.zoom**.6,c0=O[0],g0=O[1],q=(a,b)=>f(c0+a*u)+' '+f(g0-b*u*max(cp,.35));
+    stage.innerHTML='<svg viewBox="0 0 340 318" dir="ltr"><defs><linearGradient id="sgHG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient><clipPath id="sgClip"><rect width="340" height="318" rx="14"/></clipPath></defs>'+
+      '<g clip-path="url(#sgClip)"><rect width="340" height="318" fill="#0b1016"/>'+
+      '<path d="M'+f(ox-R)+' '+f(oy)+' A'+f(R)+' '+f(R)+' 0 0 1 '+f(ox+R)+' '+f(oy)+' A'+f(R)+' '+f(ry)+' 0 0 1 '+f(ox-R)+' '+f(oy)+'Z" fill="url(#sgHG)" stroke="#ffffff38"/>'+
+      '<ellipse cx="'+f(ox)+'" cy="'+f(oy)+'" rx="'+f(R)+'" ry="'+f(ry)+'" fill="#3a3326" fill-opacity=".88" stroke="#ffffff55"/>'+
+      [['ش','N',0],['ق','E',90],['ج','S',180],['غ','W',270]].map(d=>{const z=at(0,d[2]);return '<text x="'+f(z[0])+'" y="'+f(z[1]+13)+'" text-anchor="middle" font-size="10" fill="#7fe0a0">'+L(d[0],d[1])+'</text>'}).join('')+
+      trails+
+      '<line x1="'+f(O[0])+'" y1="'+f(O[1])+'" x2="'+f(w[0])+'" y2="'+f(w[1])+'" stroke="#ffb072" stroke-dasharray="3 5" opacity=".5"/>'+
+      '<path d="'+path([S,at(0,s.azimuth)])+'" stroke="#ffc04d" stroke-dasharray="2 4" opacity=".6"/>'+
+      ln(pD,'#ffc04d','daz')+ln(pV,'#5ee6cf','arcv')+ln(pL,'#ff8fc4','arcl',1)+
+      '<circle cx="'+f(S[0])+'" cy="'+f(S[1])+'" r="11" fill="#ffd93b" opacity="'+(s.altitude>-.9?1:.38)+'"/>'+
+      '<g opacity="'+(m.altitude>0?1:.35)+'" transform="translate('+f(M[0])+' '+f(M[1])+') rotate('+f(ang)+')"><circle r="10" fill="#1c2340" stroke="#ffffff55"/><path d="M0 -10 A10 10 0 0 1 0 10 A7.5 10 0 0 0 0 -10Z" fill="#fff8d6"/></g>'+
+      '<path fill="none" stroke="#f1e8d5" stroke-width="2.6" stroke-linecap="round" d="M'+q(-.17,0)+' L'+q(0,.38)+' L'+q(.17,0)+' M'+q(0,.38)+' L'+q(0,.76)+' M'+q(-.25,.48)+' L'+q(0,.7)+' L'+q(.25,.48)+'"/><circle cx="'+f(c0)+'" cy="'+f(g0-.9*u*max(cp,.35))+'" r="'+f(.14*u)+'" fill="#f1e8d5"/>'+
+      tags+
+      '<text x="12" y="20" font-size="12" font-weight="600" fill="#e6eef3">'+hm(t)+(abs(t-best)<9e4?L('  ★ أفضل وقت','  ★ best time'):'')+'</text></g></svg>';
+    window.__sg={...C,arcv,arcl,daz};
+    const side_=daz<0?L('يسار','left of'):L('يمين','right of');
     say.textContent=m.altitude<0?L('القمر الآن تحت الأفق.','The Moon is below the horizon now.')
-      :L('قف ووجهك إلى مغرب الشمس. الهلال فوق الأفق '+round(m.altitude)+'° (نحو '+f(m.altitude/10)+' قبضة يد وذراعك ممدودة)، و'+round(abs(d))+'° '+side+' الشمس.',
-         'Face the sunset point. The crescent is '+round(m.altitude)+'° up (about '+f(m.altitude/10)+' fists at arm’s length) and '+round(abs(d))+'° '+side+' the Sun.')
+      :L('قف ووجهك إلى مغرب الشمس. الهلال فوق الأفق '+round(m.altitude)+'° (نحو '+f(m.altitude/10)+' قبضة يد وذراعك ممدودة)، و'+round(abs(daz))+'° '+side_+' الشمس.',
+         'Face the sunset point. The crescent is '+round(m.altitude)+'° up (about '+f(m.altitude/10)+' fists at arm’s length) and '+round(abs(daz))+'° '+side_+' the Sun.')
   };
-  rng.value=round((+x.sunset+max(0,x.lag)*4/9*6e4-t0)/(t1-t0)*1000);
-  rng.oninput=()=>{clearInterval(sgTimer);btn.textContent='▶';draw()};
+  let raf=0;const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+  const lockUI=()=>{lockB.textContent=hLock?'🔒':'🔓'};
+  v.querySelector('.sgCam').onclick=e=>{
+    const k=e.target.dataset.sg;if(!k)return;
+    if(k==='in')C.zoom=min(5,C.zoom*1.3);
+    if(k==='out')C.zoom=max(.7,C.zoom/1.3);
+    if(k==='all')C={...whole};
+    if(k==='home')C=home();
+    if(k==='lock'){hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()}
+    lockUI();paint()
+  };
+  // One finger turns, two fingers pinch and pan, as in the main models.
+  const pts=new Map();
+  stage.addEventListener('pointerdown',e=>{try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY])});
+  stage.addEventListener('pointermove',e=>{
+    const o=pts.get(e.pointerId);if(!o)return;
+    const n=[e.clientX,e.clientY];
+    if(pts.size===1){
+      C.yaw-=(n[0]-o[0])*.35;
+      if(!hLock)C.P=clamp(C.P+(n[1]-o[1])*.006,.08,1.45)
+    }else if(pts.size===2){
+      const other=[...pts].find(z=>z[0]!==e.pointerId)[1],d0=Math.hypot(o[0]-other[0],o[1]-other[1]),d1=Math.hypot(n[0]-other[0],n[1]-other[1]),
+        sc=340/(stage.clientWidth||340);
+      if(d0>8)C.zoom=clamp(C.zoom*d1/d0,.7,5);
+      C.px=clamp(C.px+(n[0]-o[0])/2*sc,-600,600);C.py=clamp(C.py+(n[1]-o[1])/2*sc,-600,600)
+    }
+    pts.set(e.pointerId,n);paint()
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>pts.delete(e.pointerId));
+  stage.addEventListener('wheel',e=>{e.preventDefault();C.zoom=clamp(C.zoom*Math.exp(-e.deltaY*.001),.7,5);paint()},{passive:false});
+  rng.value=(best-t0)/(t1-t0)*1000;
+  rng.oninput=()=>{clearInterval(sgTimer);btn.textContent='▶';paint()};
   btn.onclick=()=>{
     if(btn.textContent==='❚❚'){clearInterval(sgTimer);btn.textContent='▶';return}
-    if(+rng.value>=1000)rng.value=0;
+    if(+rng.value>=999)rng.value=0;
     btn.textContent='❚❚';
-    sgTimer=setInterval(()=>{if(!v.isConnected){clearInterval(sgTimer);return}rng.value=+rng.value+6;draw();if(+rng.value>=1000){clearInterval(sgTimer);btn.textContent='▶'}},60)
+    sgTimer=setInterval(()=>{if(!v.isConnected){clearInterval(sgTimer);return}rng.value=+rng.value+6;draw();if(+rng.value>=999){clearInterval(sgTimer);btn.textContent='▶'}},60)
   };
   const set=h=>{
     sgHere=h;svg.style.display=h?'none':'';v.hidden=!h;
     [...tabs.children].forEach((c,k)=>c.setAttribute('aria-pressed',(k===1)===h));
-    if(h)draw();else{clearInterval(sgTimer);btn.textContent='▶'}
+    if(h){lockUI();draw()}else{clearInterval(sgTimer);btn.textContent='▶'}
   };
   [L('📐 الرسم والزوايا','📐 Angles'),L('🧍 من مكاني','🧍 From where I stand')].forEach((t,k)=>{
     const c=document.createElement('button');c.type='button';c.textContent=t;c.onclick=()=>set(k===1);tabs.append(c)
@@ -4380,7 +4447,7 @@ function sightLearn(){
       '<rect width="340" height="'+H0+'" rx="14" fill="url(#sgG)"/><rect y="'+H0+'" width="340" height="'+(350-H0)+'" fill="#2b241b"/>'+
       '<text x="10" y="'+(H0+16)+'" fill="#bba98a" font-size="10">'+L('الأفق الغربي','Western horizon')+'</text>'+
       '<g data-k="arcv"><line x1="'+mx+'" x2="'+mx+'" y1="'+my+'" y2="'+sy+'"/><line x1="'+mx+'" x2="'+sx+'" y1="'+sy+'" y2="'+sy+'" opacity=".4"/><text x="'+(mx-7*sd_)+'" y="'+((my+min(sy,H0))/2)+'" text-anchor="'+(sd_>0?'end':'start')+'">ARCV '+f(x.arcv)+'°</text></g>'+
-      '<g data-k="arcl"><line x1="'+sx+'" y1="'+sy+'" x2="'+mx+'" y2="'+my+'" stroke-dasharray="5 4"/><text x="'+((sx+mx)/2+10*sd_)+'" y="'+(my*.6+sy*.4)+'" text-anchor="'+(sd_>0?'start':'end')+'">ARCL '+f(x.el)+'°</text></g>'+
+      '<g data-k="arcl"><line x1="'+sx+'" y1="'+sy+'" x2="'+mx+'" y2="'+my+'" stroke-dasharray="5 4"/><text x="'+(mx+(sx-mx)*clamp(((my+min(sy,H0))/2-my)/((sy-my)||1),0,1)+10*sd_)+'" y="'+((my+min(sy,H0))/2)+'" text-anchor="'+(sd_>0?'start':'end')+'">ARCL '+f(x.el)+'°</text></g>'+
       '<circle data-k="conj age" cx="'+sx+'" cy="'+sy+'" r="17" fill="#ffd84a" opacity=".75"/><text x="'+sx+'" y="'+(sy+4)+'" text-anchor="middle" font-size="10" fill="#5a3c00">'+L('الشمس','Sun')+'</text>'+
       (()=>{const y=318,a=min(sx,mx),b=max(sx,mx),h=min(6,(b-a)/3),c=clamp((a+b)/2,48,292);return '<g data-k="daz">'+
         '<line x1="'+mx+'" x2="'+mx+'" y1="'+(max(sy,my+13)+3)+'" y2="'+(y+6)+'" stroke-dasharray="2 4" opacity=".55"/><line x1="'+sx+'" x2="'+sx+'" y1="'+(sy+19)+'" y2="'+(y+6)+'" stroke-dasharray="2 4" opacity=".55"/>'+
