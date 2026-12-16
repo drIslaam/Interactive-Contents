@@ -672,6 +672,40 @@ html #skyCard[dir=rtl] .scE,html #skyCard[dir=rtl] .scD{justify-self:end}
 .tale summary u{text-decoration:none;font-size:22px;width:38px;height:38px;display:grid;place-items:center;border-radius:99px;background:#ffffff0c;flex:none}
 .tale summary b{font-size:13.5px}
 .lnBody .tale p{padding:0 14px 14px;font-size:14px;line-height:2.05;color:#dbe4ea}
+#wTools{position:absolute;z-index:4;left:8px;top:8px;display:flex;flex-direction:column;gap:7px}
+#wTools button{position:static!important;width:38px;height:38px;min-width:38px;min-height:0;padding:0!important;border-radius:99px;font-size:0!important;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wTools button[hidden]{display:none}
+#wTools button::before{font-size:17px;line-height:1}
+#hereBtn::before{content:'🧍'}
+#hereBtn[aria-pressed=true]::before{content:'↩'}
+#conBtn::before{content:'✦'}
+#plBtn::before{content:'🪐'}
+#fullBtn::before{content:'🧭'}
+#sightBtn::before{content:'🌙'}
+#srchBtn::before{content:'🔍'}
+#lockBtn::before{content:'🔓'}
+#lockBtn[data-on="1"]::before{content:'🔒'}
+#srchBtn{border:1px solid #ff9f43;background:#060b12d9}
+#lockBtn{border:1px solid #9fb0bb88;background:#060b12d9}
+#lockBtn[data-on="1"]{background:#9fb0bb30}
+#wTip{position:absolute;z-index:7;left:54px;right:auto;max-width:min(250px,72%);display:grid;gap:3px;padding:9px 11px;border-radius:12px;background:#0b131af5;border:1px solid #ffffff2b;color:#e6eef3;box-shadow:0 6px 18px #0009;pointer-events:none}
+#wTip[hidden],#consSet[hidden],#srch[hidden]{display:none}
+#wTip b{font-size:12.5px;color:#9fe0d0}
+#wTip span{font-size:11.5px;line-height:1.7}
+#hereNote{pointer-events:none}
+#skyCard{bottom:50px}
+#consSet{position:absolute;z-index:4;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:99px;background:#060b12d9;border:1px solid #d7a6ff66}
+#consSet button{min-height:0;padding:6px 11px;border-radius:99px;border:0;background:transparent;color:#d7a6ff;font:600 11px Plex,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+#consSet button[aria-pressed=true]{background:#d7a6ff;color:#1b0d2e}
+#srch{position:fixed;z-index:60;inset:0;display:flex;flex-direction:column;background:#0b1218f7;padding:10px}
+.srchTop{display:flex;gap:8px}
+#srchIn{flex:1;min-width:0;padding:11px 13px;border-radius:99px;border:1px solid #ff9f4377;background:#0d151b;color:#e6eef3;font:500 14px Plex,Arial,sans-serif}
+#srchX{min-height:0;width:42px;border-radius:99px;border:1px solid #ffffff22;background:transparent;color:#e6eef3;cursor:pointer}
+#srchList{flex:1;overflow-y:auto;display:grid;gap:6px;align-content:start;padding-top:10px}
+#srchList button{display:flex;align-items:center;gap:10px;min-height:0;padding:11px 12px;border-radius:13px;border:1px solid #ffffff17;background:#ffffff06;color:#e6eef3;font:inherit;text-align:start;cursor:pointer}
+#srchList u{text-decoration:none;color:#ff9f43;width:20px;text-align:center}
+#srchList b{font-size:13px;font-weight:600}
+#srchList small{margin-inline-start:auto;font-size:11px;color:#8fa1ad}
 </style>
 </head>
 <body>
@@ -1947,7 +1981,7 @@ function celestial(cam,quick){
     ctx.restore()
   }
   const moonDir=unit(sky.m),sunDir=unit(mul(sky.e,-1)),
-    moon={...at(moonDir),r:clamp(R*.065,5,34)},sun={...at(sunDir),r:clamp(R*.072,6,38)};
+    moon={...at(moonDir),r:clamp(R*.0455,3.5,24)},sun={...at(sunDir),r:clamp(R*.072,6,38)};
   function bodies(front){
     for(const b of [moon,sun].sort((a,b)=>a.z-b.z)){
       if((b.z>=0)!==front)continue;
@@ -2027,10 +2061,10 @@ function paint(){
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  fontUI();hereUI();consUI();planUI();fullUI();learnUI();talesUI();crumbs();moonCard();
-  if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);compassDial();return}
-  if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
-  if(mode===4){mansionSky(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
+  fontUI();hereUI();consUI();planUI();fullUI();learnUI();talesUI();toolsUI();crumbs();moonCard();
+  if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
+  if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
+  if(mode===4){mansionSky(cam,quick);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
   if(mode===5){sunGlobe(cam,quick);compassDial();return}
   const height=max(110,H),size=min(W,height);
   if(mode===2){
@@ -2385,7 +2419,7 @@ function tick(){
 function zoomBy(n){state.zoom=clamp(state.zoom*n,.53,3.8);requestPaint()}
 function move(dx,dy){
   if(!state.compass||!(state.mode===3||state.mode===4||grounded()))state.yaw+=dx*(state.mode===2&&!grounded()?-1:1)*4.3/W;
-  state.pitch=clamp(state.pitch+dy*3.2/H,-Math.PI*.5,Math.PI*.5);
+  if(!hLock)state.pitch=clamp(state.pitch+dy*3.2/H,-Math.PI*.5,Math.PI*.5);
   requestPaint()
 }
 let tap=null,tapTarget=null;
@@ -2403,7 +2437,7 @@ canvas.onpointermove=e=>{
   if(!touchPoints.has(e.pointerId))return;
   const prev=touchPoints.get(e.pointerId),x=e.clientX,y=e.clientY,d=gap(),m0=mid();
   touchPoints.set(e.pointerId,{x,y});
-  if(tap&&Math.hypot(tap.x-x,tap.y-y)>5)tap=null;
+  if(tap&&Math.hypot(tap.x-x,tap.y-y)>(e.pointerType==='touch'?16:5))tap=null;
   if(touchPoints.size===2){const m1=mid();if(d>1)zoomBy(gap()/d);panBy(m1.x-m0.x,m1.y-m0.y)}
   else if(touchPoints.size===1&&!tap)move(x-prev.x,y-prev.y)
 };
@@ -2411,12 +2445,17 @@ function release(e){
   if(!touchPoints.has(e.pointerId))return;
   touchPoints.delete(e.pointerId);
   if(e.type==='pointerup'&&tap){
-    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const r=canvas.getBoundingClientRect(),x=tap.x-r.left,y=tap.y-r.top;
     // Prefer visible text/markers to the expanded touch radius of nearby bodies.
     const hit=targets.find(b=>b.w&&abs(x-b.x)<b.w*.5&&abs(y-b.y)<b.h*.55)
       ||targets.find(b=>!b.w&&Math.hypot(x-b.x,y-b.y)<=b.r)
       ||targets.find(b=>!b.w&&Math.hypot(x-b.x,y-b.y)<=max(19,b.r+5));
-    tapTarget=hit;
+    let best=hit;
+    if(!hit||hit.star!==undefined||hit.planet!==undefined){
+      let d0=e.pointerType==='touch'?26:16;
+      for(const b of targets)if(b.star!==undefined||b.planet!==undefined){const d=Math.hypot(x-b.x,y-b.y)-(b.planet!==undefined?6:0);if(d<d0){d0=d;best=b}}
+    }
+    tapTarget=best;skyTapped(y);
   }
   tap=null;requestPaint();save()
 }
@@ -2767,7 +2806,7 @@ function mansionSky(cam,quick){
     curves.push({color:'#79d69a',width:1.3,alpha:.75,dash:[],pts:Array.from({length:121},(_,i)=>onSphere(F.hor,i*3,0))});
   }
   const sunDir=unit(mul(sky.e,-1)),moonDir=unit(sky.m),
-    moon={...at(moonDir),r:clamp(R*.048,5,24)},sun={...at(sunDir),r:clamp(R*.056,6,28)};
+    moon={...at(moonDir),r:clamp(R*.0336,3.5,17)},sun={...at(sunDir),r:clamp(R*.056,6,28)};
   function bodies(front){
     for(const b of [moon,sun].sort((a,b)=>a.z-b.z)){
       if((b.z>=0)!==front)continue;
@@ -3179,7 +3218,7 @@ function groundSky(cam){
     ctx.restore();return null
   };
   if(up(moonV)){
-    const p=at(moonV),r=clamp(R*.055,7,26);
+    const p=at(moonV),r=clamp(R*.0385,5,18);
     disc(ctx,p.x,p.y,r,paper,'#a4b5c4',1);
     ctx.drawImage(sphere('moon',r*ratio,cam,sky.moonBasis,sky.moonLight,playing||sliding),p.x-r,p.y-r,2*r,2*r);
     avoid.push({x:p.x,y:p.y,w:2*r,h:2*r});tag(p,tr('moon'),'#cfe4ff',small?12:14)
@@ -3425,19 +3464,18 @@ $('mtCompass').onclick=()=>setCompass(!state.compass);
 $('mtCompass').setAttribute('aria-label','Compass');
 function compassDial(){
   if(!state.compass||heading===null||!sky)return;
-  const r=min(54,W*.14),x=r+12,y=H-r-12,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
+  const r=min(54,W*.14)*.3,x=r+12,y=H-r-12,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
   ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);
   disc(ctx,x,y,r,'#060b12d9','#9fe0d088',1.2);
   const pt=(az,k)=>({x:x+r*k*sin((az-heading)*D),y:y-r*k*cos((az-heading)*D)});
   for(let a=0;a<360;a+=30){const p=pt(a,.99),q=pt(a,a%90?.9:.84);line(ctx,p.x,p.y,q.x,q.y,'#9fb0bb',a%90?.8:1.4)}
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+r*.23+'px Plex,Arial,sans-serif';
-  (english?['N','E','S','W']:['ش','ق','ج','غ']).forEach((t,i)=>{const p=pt(i*90,.67);ctx.fillStyle=i?'#dce6eb':'#ff7b7b';ctx.fillText(t,p.x,p.y)});
+  (english?['N']:['ش']).forEach((t,i)=>{const p=pt(i*90,.67);ctx.fillStyle=i?'#dce6eb':'#ff7b7b';ctx.fillText(t,p.x,p.y)});
   for(const [v,fill] of [[unit(mul(sky.e,-1)),'#ffd93b'],[unit(sky.m),'#cfe4ff']]){
     const az=atan2(dot(v,E),dot(v,N))/D,up=dot(v,F.hor[2])>=0,p=pt(az,.38);
     disc(ctx,p.x,p.y,r*.1,up?fill:'#060b12',fill,1.4)
   }
   ctx.beginPath();ctx.moveTo(x,y-r-8);ctx.lineTo(x-6,y-r+4);ctx.lineTo(x+6,y-r+4);ctx.closePath();ctx.fillStyle='#9fe0d0';ctx.fill();
-  ctx.fillStyle='#8fa1ad';ctx.font='600 '+r*.17+'px Arial';ctx.fillText(round(heading)+'°',x,y);
   ctx.restore()
 }
 
@@ -3742,7 +3780,7 @@ function hereLayer(o){
     }
     if(!up(moonV))tag({x:o.ox,y:o.oy+R*.28},english?'The Moon is below the horizon now':'القمر الآن تحت الأفق','#cfe4ff',small?11:13);
     if(m===2){
-      const r=min(W*.21,H*.19),x=W-r-16,y=r+50,f=mul(moonV,-1);
+      const r=min(W*.147,H*.133),x=W-r-16,y=r+50,f=mul(moonV,-1);
       let u=sum(Z,mul(moonV,-dot(Z,moonV)));u=unit(u);
       const c=[unit(cross(u,f)),u,f];
       ctx.save();
@@ -3781,7 +3819,7 @@ function hereLayer(o){
 }
 
 // ───────── The well-known constellations, where they stand over the chosen city (d3-celestial, BSD).
-const CONS=[["الجبار","Orion",[[[91.89,14.77],[88.6,20.28],[90.98,20.14],[92.98,14.21],[90.6,9.65],[88.79,7.41],[81.28,6.35],[73.72,10.15]],[[74.64,1.71],[73.56,2.44],[72.8,5.61],[72.46,6.96],[72.65,8.9],[73.72,10.15],[74.09,13.51],[76.14,15.4],[77.42,15.6]],[[78.63,-8.2],[81.12,-2.4],[83.0,-0.3],[81.28,6.35],[83.78,9.93],[88.79,7.41],[85.19,-1.94],[86.94,-9.67]],[[85.19,-1.94],[84.05,-1.2],[83.0,-0.3]]]],["ذات الكرسي","Cassiopeia",[[[28.6,63.67],[21.45,60.24],[14.18,60.72],[10.13,56.54],[2.29,59.15]]]],["الدب الأكبر","Ursa Major",[[[-176.14,57.03],[165.93,61.75],[165.46,56.38],[178.46,53.69],[-176.14,57.03],[-166.49,55.96],[-159.02,54.93],[-153.11,49.31]],[[178.46,53.69],[176.51,47.78],[169.62,33.09],[169.55,31.53]],[[176.51,47.78],[167.42,44.5],[155.58,41.5]],[[167.42,44.5],[154.27,42.91]],[[165.93,61.75],[142.88,63.06],[127.57,60.72],[147.75,59.04],[165.46,56.38]],[[165.46,56.38],[148.03,54.06],[143.21,51.68],[134.8,48.04]],[[135.91,47.16],[143.21,51.68]]]],["الدب الأصغر","Ursa Minor",[[[-123.99,77.79],[-115.62,75.76],[-129.82,71.83],[-137.32,74.16],[-123.99,77.79],[-108.51,82.04],[-96.95,86.59],[37.95,89.26]]]],["الكلب الأكبر","Canis Major",[[[95.67,-17.96],[101.29,-16.72],[105.76,-23.83],[107.1,-26.39],[105.43,-27.93],[104.66,-28.97],[95.08,-30.06]],[[111.02,-29.3],[107.1,-26.39]],[[101.29,-16.72],[104.03,-17.05],[105.94,-15.63],[103.55,-12.04],[104.03,-17.05]]]],["الكلب الأصغر","Canis Minor",[[[114.83,5.22],[111.79,8.29]]]],["برشاوس","Perseus",[[[56.08,32.29],[58.53,31.88],[59.74,35.79],[59.46,40.01],[56.3,42.58],[55.73,47.79],[54.12,48.19],[51.08,49.86],[46.2,53.51],[42.67,55.9],[43.56,52.76],[47.27,49.61],[47.37,44.86],[47.04,40.96],[47.82,39.61],[46.29,38.84],[44.69,39.66],[44.92,41.03],[47.04,40.96]],[[61.65,50.35],[63.72,48.41],[62.17,47.71],[55.73,47.79]],[[47.27,49.61],[41.05,49.23],[25.92,50.69]]]],["ممسك الأعنة","Auriga",[[[89.88,44.95],[79.17,46.0],[76.63,41.23],[74.25,33.17],[81.57,28.61],[89.93,37.21],[89.88,44.95],[89.88,54.28],[79.17,46.0],[75.49,43.82],[75.62,41.08]]]],["المرأة المسلسلة","Andromeda",[[[30.97,42.33],[17.43,35.62],[9.83,30.86],[2.1,29.09]],[[14.3,23.42],[11.83,24.27],[9.64,29.31],[9.83,30.86],[9.22,33.72],[-5.47,43.27],[-14.52,42.33]],[[-5.47,43.27],[-4.9,44.33],[-5.61,46.46]],[[17.43,35.62],[14.19,38.5],[12.45,41.08],[17.38,47.24],[24.5,48.63]],[[-4.9,44.33],[-3.49,46.42]]]],["الفرس الأعظم","Pegasus",[[[-27.5,33.18],[-19.25,30.22],[-14.06,28.08],[2.1,29.09],[3.31,15.18],[-13.81,15.21],[-18.33,12.17],[-19.63,10.83],[-27.45,6.2],[-33.95,9.88]],[[-13.81,15.21],[-14.06,28.08],[-17.5,24.6],[-18.37,23.57],[-28.25,25.35],[-33.84,25.64]]]],["الدجاجة","Cygnus",[[[-41.77,30.23],[-48.45,33.97],[-54.44,40.26],[-63.76,45.13],[-67.57,51.73],[-70.72,53.37]],[[-49.64,45.28],[-54.44,40.26],[-60.92,35.08],[-67.32,27.96]]]],["القيثارة","Lyra",[[[-78.81,37.61],[-78.91,39.61],[-80.77,38.78],[-78.81,37.61],[-76.37,36.9],[-75.26,32.69],[-77.48,33.36],[-78.81,37.61]]]],["العُقاب","Aquila",[[[-63.44,10.61],[-62.3,8.87],[-61.17,6.41],[-57.17,-0.82],[-61.88,1.01],[-68.63,3.11],[-73.65,13.86],[-62.3,8.87],[-68.63,3.11],[-73.44,-4.88]]]],["العوّاء","Boötes",[[[-153.18,17.46],[-151.33,18.4],[-146.08,19.18],[-142.04,30.37],[-141.98,38.31],[-134.51,40.39],[-131.12,33.31],[-138.75,27.07],[-146.08,19.18],[-139.71,13.73]],[[-141.98,38.31],[-145.9,46.09],[-146.63,51.79],[-143.7,51.85],[-145.9,46.09]]]],["قيفاوس","Cepheus",[[[-52.6,62.99],[-48.68,61.84],[-40.36,62.59],[-34.12,58.78],[-26.24,57.04],[-27.29,58.2],[-22.71,58.42],[-17.58,66.2],[-5.16,77.63],[-37.84,70.56],[-40.36,62.59]],[[-37.84,70.56],[-17.58,66.2]]]],["التنين","Draco",[[[-91.62,56.87],[-90.85,51.49],[-97.39,52.3],[-96.93,55.17],[-91.62,56.87],[-71.86,67.66],[-84.81,71.34],[-102.8,65.71],[-114.0,61.51],[-119.53,58.57],[-128.77,58.97],[-148.9,64.38],[-171.63,69.79],[172.85,69.33]],[[-84.81,71.34],[-84.74,72.73]],[[-71.86,67.66],[-62.96,70.27]]]],["الصليب الجنوبي","Crux",[[[-168.07,-59.69],[-176.21,-58.75]],[[-173.35,-63.1],[-172.21,-57.11]]]]].map(c=>{
+const CONS=[["المرأة المسلسلة","Andromeda",[[[31.0,42.3],[17.4,35.6],[9.8,30.9],[2.1,29.1]],[[14.3,23.4],[11.8,24.3],[9.6,29.3],[9.8,30.9],[9.2,33.7],[-5.5,43.3],[-14.5,42.3]],[[-5.5,43.3],[-4.9,44.3],[-5.6,46.5]],[[17.4,35.6],[14.2,38.5],[12.5,41.1],[17.4,47.2],[24.5,48.6]],[[-4.9,44.3],[-3.5,46.4]]],1],["مفرغة الهواء","Antlia",[[[142.3,-36.0],[156.8,-31.1],[164.2,-37.1]]],0],["طائر الفردوس","Apus",[[[-138.0,-79.0],[-114.9,-78.7],[-109.2,-77.5],[-111.6,-78.9]]],0],["الدلو","Aquarius",[[[-48.1,-9.5],[-46.8,-9.0],[-37.1,-5.6],[-28.6,-0.3],[-24.6,-1.4],[-22.8,-0.0],[-21.2,-0.1],[-16.8,-7.6],[-10.5,-9.2],[-12.6,-21.2]],[[-37.1,-5.6],[-28.4,-13.9]],[[-28.6,-0.3],[-25.8,-7.8]],[[-22.8,-0.0],[-23.7,1.4]],[[-9.3,-20.1],[-10.5,-9.2],[-4.6,-17.8]]],2],["العقاب","Aquila",[[[-63.4,10.6],[-62.3,8.9],[-61.2,6.4],[-57.2,-0.8],[-61.9,1.0],[-68.6,3.1],[-73.6,13.9],[-62.3,8.9],[-68.6,3.1],[-73.4,-4.9]]],1],["المجمرة","Ara",[[[-98.7,-56.4],[-97.2,-60.7],[-107.6,-59.0],[-105.3,-56.0],[-105.1,-53.2],[-97.0,-49.9],[-98.7,-55.5]]],0],["الحمل","Aries",[[[42.5,27.3],[31.8,23.5],[28.7,20.8],[28.4,19.3]]],2],["ممسك الأعنة","Auriga",[[[89.9,44.9],[79.2,46.0],[76.6,41.2],[74.2,33.2],[81.6,28.6],[89.9,37.2],[89.9,44.9],[89.9,54.3],[79.2,46.0],[75.5,43.8],[75.6,41.1]]],1],["العواء","Boötes",[[[-153.2,17.5],[-151.3,18.4],[-146.1,19.2],[-142.0,30.4],[-142.0,38.3],[-134.5,40.4],[-131.1,33.3],[-138.8,27.1],[-146.1,19.2],[-139.7,13.7]],[[-142.0,38.3],[-145.9,46.1],[-146.6,51.8],[-143.7,51.9],[-145.9,46.1]]],1],["آلة النقاش","Caelum",[[[67.7,-45.0],[70.1,-41.9],[70.5,-37.1],[76.1,-35.5]]],0],["الزرافة","Camelopardalis",[[[74.3,53.8],[75.9,60.4],[73.5,66.3],[57.6,71.3],[57.4,65.5],[52.3,59.9]],[[73.5,66.3],[94.7,69.3],[105.0,77.0]]],0],["السرطان","Cancer",[[[134.6,11.9],[131.2,18.2],[130.8,21.5],[131.7,28.8]],[[131.2,18.2],[124.1,9.2]]],2],["السلوقيان","Canes Venatici",[[[-166.0,38.3],[-171.6,41.4]]],0],["الكلب الأكبر","Canis Major",[[[95.7,-18.0],[101.3,-16.7],[105.8,-23.8],[107.1,-26.4],[105.4,-27.9],[104.7,-29.0],[95.1,-30.1]],[[111.0,-29.3],[107.1,-26.4]],[[101.3,-16.7],[104.0,-17.1],[105.9,-15.6],[103.5,-12.0],[104.0,-17.1]]],1],["الكلب الأصغر","Canis Minor",[[[114.8,5.2],[111.8,8.3]]],1],["الجدي","Capricornus",[[[-55.6,-12.5],[-54.7,-14.8],[-52.8,-17.8],[-48.5,-25.3],[-47.0,-26.9],[-38.3,-22.4],[-33.2,-16.1],[-35.0,-16.7],[-39.4,-16.8],[-43.5,-17.2],[-55.6,-12.5]]],2],["القاعدة","Carina",[[[99.4,-43.2],[96.0,-52.7],[138.3,-69.7],[153.4,-70.0],[160.7,-64.4],[158.0,-61.7],[154.3,-61.3],[139.3,-59.3],[125.6,-59.5],[119.2,-53.0],[122.4,-47.3],[131.2,-54.7],[139.3,-59.3]],[[160.7,-64.4],[166.6,-62.4],[167.1,-61.9],[168.2,-60.3],[167.1,-59.0],[163.4,-58.9],[158.0,-61.7]]],0],["الكرسي","Cassiopeia",[[[28.6,63.7],[21.5,60.2],[14.2,60.7],[10.1,56.5],[2.3,59.1]]],1],["قنطور","Centaurus",[[[170.3,-54.5],[-177.9,-50.7],[-173.0,-50.2],[-169.6,-49.0],[-155.0,-53.5],[-151.1,-47.3],[-152.6,-42.5],[-152.6,-41.7],[-148.3,-36.4],[-141.1,-42.2],[-135.2,-42.1]],[[-152.6,-41.7],[-159.9,-36.7]],[[-140.1,-60.8],[-155.0,-53.5],[-149.0,-60.4]],[[-173.0,-50.2],[-177.1,-52.4],[172.9,-59.4]]],0],["الملتهب","Cepheus",[[[-52.6,63.0],[-48.7,61.8],[-40.4,62.6],[-34.1,58.8],[-26.2,57.0],[-27.3,58.2],[-22.7,58.4],[-17.6,66.2],[-5.2,77.6],[-37.8,70.6],[-40.4,62.6]],[[-37.8,70.6],[-17.6,66.2]]],1],["قيطس","Cetus",[[[40.8,3.2],[39.0,5.6],[37.0,8.5],[41.2,10.1],[44.9,8.9],[45.6,4.1],[40.8,3.2],[39.9,0.3],[34.8,-3.0],[27.9,-10.3],[26.0,-15.9],[10.9,-18.0],[4.9,-8.8],[17.1,-10.2],[21.0,-8.2],[27.9,-10.3]]],0],["الحرباء","Chamaeleon",[[[124.6,-76.9],[158.9,-78.6],[161.3,-80.5],[-175.4,-79.3],[179.9,-78.2],[158.9,-78.6]]],0],["البيكار","Circinus",[[[-130.6,-58.8],[-139.4,-65.0],[-129.2,-59.3]]],0],["الحمامة","Columba",[[[95.5,-33.4],[87.7,-35.8],[84.9,-34.1],[82.8,-35.5]],[[87.7,-35.8],[89.8,-42.8]]],0],["الهلبة","Coma Berenices",[[[-162.5,17.5],[-162.0,27.9],[-173.3,28.3]]],0],["الإكليل الجنوبي","Corona Austrina",[[[-75.3,-37.1],[-73.4,-37.1],[-72.6,-37.9],[-72.5,-39.3],[-72.9,-40.5],[-74.2,-42.1],[-77.6,-43.4],[-81.6,-42.3]]],0],["الإكليل الشمالي","Corona Borealis",[[[-126.8,31.4],[-128.0,29.1],[-126.3,26.7],[-124.3,26.3],[-122.6,26.1],[-120.6,26.9],[-119.6,29.9]]],0],["الغراب","Corvus",[[[-177.9,-24.7],[-177.5,-22.6],[-176.0,-17.5],[-172.5,-16.5],[-171.4,-23.4],[-177.5,-22.6]]],0],["الباطية","Crater",[[[174.2,-9.8],[171.2,-10.9],[169.8,-14.8],[164.9,-18.3],[167.9,-22.8],[170.8,-18.8],[171.2,-17.7],[176.2,-18.4],[179.0,-17.2]],[[169.8,-14.8],[171.2,-17.7]]],0],["صليب الجنوب","Crux",[[[-168.1,-59.7],[-176.2,-58.7]],[[-173.4,-63.1],[-172.2,-57.1]]],1],["الدجاجة","Cygnus",[[[-41.8,30.2],[-48.4,34.0],[-54.4,40.3],[-63.8,45.1],[-67.6,51.7],[-70.7,53.4]],[[-49.6,45.3],[-54.4,40.3],[-60.9,35.1],[-67.3,28.0]]],1],["الدلفين","Delphinus",[[[-51.7,11.3],[-50.6,14.6],[-50.1,15.9],[-48.3,16.1],[-49.1,15.1],[-50.6,14.6]]],0],["أبو سيف","Dorado",[[[64.0,-51.5],[68.5,-55.0],[83.4,-62.5],[86.2,-65.7],[88.5,-63.1],[83.4,-62.5],[76.4,-57.5],[68.5,-55.0]]],0],["التنين","Draco",[[[-91.6,56.9],[-90.8,51.5],[-97.4,52.3],[-96.9,55.2],[-91.6,56.9],[-71.9,67.7],[-84.8,71.3],[-102.8,65.7],[-114.0,61.5],[-119.5,58.6],[-128.8,59.0],[-148.9,64.4],[-171.6,69.8],[172.9,69.3]],[[-84.8,71.3],[-84.7,72.7]],[[-71.9,67.7],[-63.0,70.3]]],1],["قطعة الفرس","Equuleus",[[[-41.0,5.2],[-41.4,10.0],[-42.4,10.1]]],0],["النهر","Eridanus",[[[77.0,-5.1],[71.4,-3.3],[69.1,-3.4],[63.0,-6.8],[59.5,-13.5],[56.5,-12.1],[55.8,-9.8],[53.2,-9.5],[44.1,-8.9],[41.0,-13.9],[41.3,-18.6],[45.6,-23.6],[49.9,-21.8],[53.4,-21.6],[56.7,-23.2],[68.9,-30.6],[66.0,-34.0],[64.5,-33.8],[57.4,-36.2],[54.3,-40.3],[50.0,-43.1],[44.6,-40.3],[40.2,-39.9],[36.7,-47.7],[34.1,-51.5],[29.0,-51.6],[24.4,-57.2]]],0],["الكور","Fornax",[[[48.0,-29.0],[42.3,-32.4],[31.1,-29.3]]],0],["التوأمان","Gemini",[[[93.7,22.5],[95.7,22.5],[101.0,25.1],[107.8,30.2],[113.6,31.9],[116.3,28.0],[114.0,26.9],[110.0,22.0],[106.0,20.6],[99.4,16.4],[101.3,12.9]],[[110.0,22.0],[109.5,16.5]]],2],["الكركي","Grus",[[[-14.8,-52.8],[-17.9,-51.3],[-19.3,-46.9],[-22.6,-43.7],[-27.9,-47.0],[-19.3,-46.9]],[[-22.7,-43.5],[-26.1,-41.3],[-28.5,-39.5],[-31.5,-37.4]]],0],["الجاثي","Hercules",[[[-114.5,19.2],[-112.4,21.5],[-109.7,31.6],[-109.3,38.9],[-111.5,42.4],[-115.1,46.3],[-117.8,44.9],[-121.8,42.5]],[[-109.7,31.6],[-104.9,30.9]],[[-109.3,38.9],[-101.2,36.8]],[[-90.9,37.3],[-99.1,37.1],[-101.2,36.8],[-104.9,30.9],[-101.2,24.8],[-93.4,27.7],[-90.6,29.2],[-88.1,28.8]],[[-101.3,14.4],[-112.4,21.5]]],0],["الساعة","Horologium",[[[63.5,-42.3],[40.6,-50.8],[39.4,-52.5],[40.2,-54.5],[45.9,-59.7],[44.7,-64.1]]],0],["الحية","Hydra",[[[131.7,6.4],[132.1,5.8],[130.8,3.4],[129.7,3.3],[129.4,5.7],[131.7,6.4],[133.8,5.9],[138.6,2.3],[145.0,-1.1],[141.9,-8.7],[147.9,-14.8],[152.6,-12.4],[156.5,-16.8],[162.4,-16.2],[173.3,-31.9],[178.2,-33.9],[-160.3,-23.2],[-148.4,-26.7],[-137.4,-28.0]]],0],["ثعبان البحر","Hydrus",[[[6.4,-77.3],[56.8,-74.2],[39.9,-68.3],[35.4,-68.7],[28.7,-67.6],[29.7,-61.6]]],0],["الهندي","Indus",[[[-50.6,-47.3],[-49.0,-51.9],[-46.3,-58.5],[-30.5,-55.0],[-40.0,-53.4],[-50.6,-47.3]]],0],["العظاءة","Lacerta",[[[-24.1,52.2],[-22.2,50.3],[-22.6,47.7],[-24.7,46.5],[-22.4,43.1],[-19.9,44.3],[-22.6,47.7],[-23.9,49.5],[-24.1,52.2]],[[-22.4,43.1],[-26.5,39.7],[-26.0,37.7]]],0],["الأسد","Leo",[[[152.1,12.0],[151.8,16.8],[155.0,19.8],[168.5,20.5],[177.3,14.6],[168.6,15.4],[152.1,12.0]],[[155.0,19.8],[154.2,23.4],[148.2,26.0],[146.5,23.8]]],2],["الأسد الأصغر","Leo Minor",[[[151.9,35.2],[156.5,33.8],[163.3,34.2],[157.0,36.7],[151.9,35.2],[143.6,36.4]]],0],["الأرنب","Lepus",[[[91.5,-14.9],[89.1,-14.2],[86.7,-14.8],[83.2,-17.8],[78.2,-16.2],[76.4,-22.4],[82.1,-20.8],[86.1,-22.4],[87.8,-20.9]],[[78.3,-12.9],[78.2,-16.2],[79.9,-13.2]]],0],["الميزان","Libra",[[[-134.0,-25.3],[-137.3,-16.0],[-130.7,-9.4],[-126.1,-14.8],[-125.7,-28.1],[-125.3,-29.8]],[[-137.3,-16.0],[-126.1,-14.8]]],2],["السبع","Lupus",[[[-122.3,-33.6],[-125.1,-34.4],[-129.5,-36.3],[-129.7,-40.6],[-135.4,-43.1],[-139.5,-47.4],[-131.9,-52.1],[-130.4,-47.9],[-129.3,-44.7],[-126.2,-41.2],[-120.0,-38.4],[-118.4,-36.8]],[[-129.7,-40.6],[-126.2,-41.2]]],0],["الوشق","Lynx",[[[94.9,59.0],[104.3,58.4],[111.7,49.2],[125.7,43.2],[135.2,41.8],[139.7,36.8],[140.3,34.4]]],0],["القيثارة","Lyra",[[[-78.8,37.6],[-78.9,39.6],[-80.8,38.8],[-78.8,37.6],[-76.4,36.9],[-75.3,32.7],[-77.5,33.4],[-78.8,37.6]]],1],["الجبل","Mensa",[[[92.6,-74.8],[83.0,-76.3],[73.8,-74.9],[75.7,-71.3]]],0],["المجهر","Microscopium",[[[-47.5,-33.8],[-47.9,-44.0],[-39.8,-40.8],[-40.5,-32.2],[-44.7,-32.3],[-47.5,-33.8]]],0],["وحيد القرن","Monoceros",[[[115.3,-9.6],[122.1,-3.0],[108.0,-0.5],[97.2,-7.0],[93.7,-6.3]],[[108.0,-0.5],[102.0,2.4],[95.9,4.6],[98.2,7.3],[100.2,9.9]]],0],["الذبابة","Musca",[[[176.4,-66.7],[-175.6,-68.0],[-170.7,-69.1],[-168.4,-68.1],[-164.4,-71.5],[-171.9,-72.1],[-170.7,-69.1]]],0],["مربع النجار","Norma",[[[-118.4,-45.2],[-113.2,-47.6],[-115.0,-50.2],[-119.2,-49.2],[-118.4,-45.2]]],0],["الثمن","Octans",[[[-143.3,-83.7],[-18.5,-81.4],[-34.6,-77.4],[-143.3,-83.7]]],0],["الحواء","Ophiuchus",[[[-90.2,-9.8],[-93.0,2.7],[-94.1,4.6],[-96.3,12.6],[-105.6,9.4],[-112.3,2.0],[-116.4,-3.7],[-115.4,-4.7],[-110.7,-10.6],[-102.4,-15.7]],[[-105.6,9.4],[-110.7,-10.6],[-112.2,-16.6],[-113.2,-18.5],[-114.0,-20.0],[-113.6,-23.4]],[[-94.1,4.6],[-102.4,-15.7],[-99.5,-25.0],[-98.2,-29.9]]],0],["الجبار","Orion",[[[91.9,14.8],[88.6,20.3],[91.0,20.1],[93.0,14.2],[90.6,9.6],[88.8,7.4],[81.3,6.3],[73.7,10.2]],[[74.6,1.7],[73.6,2.4],[72.8,5.6],[72.5,7.0],[72.7,8.9],[73.7,10.2],[74.1,13.5],[76.1,15.4],[77.4,15.6]],[[78.6,-8.2],[81.1,-2.4],[83.0,-0.3],[81.3,6.3],[83.8,9.9],[88.8,7.4],[85.2,-1.9],[86.9,-9.7]],[[85.2,-1.9],[84.1,-1.2],[83.0,-0.3]]],1],["الطاووس","Pavo",[[[-53.6,-56.7],[-48.8,-66.2],[-57.8,-66.2],[-76.9,-62.2],[-84.2,-61.5],[-87.9,-63.7],[-93.6,-64.7],[-79.2,-71.4],[-59.9,-72.9],[-48.8,-66.2],[-38.4,-65.4]]],0],["الفرس الأعظم","Pegasus",[[[-27.5,33.2],[-19.2,30.2],[-14.1,28.1],[2.1,29.1],[3.3,15.2],[-13.8,15.2],[-18.3,12.2],[-19.6,10.8],[-27.5,6.2],[-34.0,9.9]],[[-13.8,15.2],[-14.1,28.1],[-17.5,24.6],[-18.4,23.6],[-28.2,25.3],[-33.8,25.6]]],1],["حامل رأس الغول","Perseus",[[[56.1,32.3],[58.5,31.9],[59.7,35.8],[59.5,40.0],[56.3,42.6],[55.7,47.8],[54.1,48.2],[51.1,49.9],[46.2,53.5],[42.7,55.9],[43.6,52.8],[47.3,49.6],[47.4,44.9],[47.0,41.0],[47.8,39.6],[46.3,38.8],[44.7,39.7],[44.9,41.0],[47.0,41.0]],[[61.6,50.4],[63.7,48.4],[62.2,47.7],[55.7,47.8]],[[47.3,49.6],[41.0,49.2],[25.9,50.7]]],1],["العنقاء","Phoenix",[[[6.6,-42.3],[16.5,-46.7],[22.1,-43.3],[22.8,-49.1],[17.1,-55.2],[16.5,-46.7],[2.4,-45.7],[6.6,-42.3]]],0],["آلة الرسام","Pictor",[[[102.0,-61.9],[87.5,-56.2],[86.8,-51.1]]],0],["الحوت","Pisces",[[[18.4,24.6],[17.9,30.1],[19.9,27.3],[18.4,24.6],[17.9,21.0],[22.9,15.3],[26.3,9.2],[30.5,2.8],[28.4,3.2],[25.4,5.5],[22.5,6.1],[18.4,7.6],[15.7,7.9],[12.2,7.6],[-0.2,6.9],[-5.0,5.6],[-8.0,6.4],[-9.9,5.4],[-10.7,3.3],[-8.3,1.3],[-4.5,1.8],[-3.4,3.5],[-5.0,5.6]],[[-10.7,3.3],[-14.0,3.8]]],2],["الحوت الجنوبي","Piscis Austrinus",[[[-19.8,-27.0],[-15.6,-29.6],[-16.0,-32.5],[-16.9,-32.9],[-22.1,-32.3],[-27.9,-33.0],[-33.8,-33.0],[-33.1,-30.9],[-27.9,-33.0],[-19.8,-27.0]]],0],["الكوثل","Puppis",[[[99.4,-43.2],[109.3,-37.1],[113.8,-28.4],[114.7,-26.8],[117.3,-24.9],[119.2,-22.9],[121.9,-24.3],[120.9,-40.0],[122.4,-47.3]],[[117.3,-24.9],[117.0,-25.9],[116.0,-29.0],[113.8,-28.4]]],0],["بيت الإبرة","Pyxis",[[[120.9,-40.0],[130.0,-35.3],[130.9,-33.2],[132.6,-27.7]]],0],["الشبكة","Reticulum",[[[63.6,-62.5],[64.1,-59.3],[59.7,-61.4],[56.0,-64.8],[63.6,-62.5]]],0],["السهم","Sagitta",[[[-65.0,18.0],[-63.2,18.5],[-60.3,19.5]],[[-64.7,17.5],[-63.2,18.5]]],0],["الرامي","Sagittarius",[[[-85.6,-36.8],[-84.0,-34.4],[-84.8,-29.8],[-83.0,-25.4],[-86.6,-21.1]],[[-69.3,-44.5],[-69.0,-40.6],[-74.3,-29.9],[-78.6,-27.0],[-83.0,-25.4]],[[-61.2,-41.9],[-60.1,-35.3],[-61.0,-26.3],[-65.8,-24.9],[-68.7,-24.5],[-71.1,-25.3],[-76.2,-26.3],[-78.6,-27.0],[-84.8,-29.8],[-88.5,-30.4],[-84.0,-34.4],[-74.3,-29.9],[-73.3,-27.7],[-76.2,-26.3],[-73.8,-21.7],[-72.6,-21.0],[-70.6,-19.0],[-69.6,-17.8],[-69.6,-16.0]],[[-73.8,-21.7],[-75.6,-21.1],[-76.5,-22.7],[-76.2,-26.3]]],2],["العقرب","Scorpius",[[[-120.3,-26.1],[-119.9,-22.6],[-118.6,-19.8]],[[-119.9,-22.6],[-114.7,-25.6],[-112.6,-26.4],[-111.0,-28.2],[-107.5,-34.3],[-107.0,-38.0],[-106.4,-42.4],[-102.0,-43.2],[-95.7,-43.0],[-93.1,-40.1],[-94.4,-39.0],[-96.6,-37.1]]],2],["معمل النحات","Sculptor",[[[14.7,-29.4],[-2.8,-28.1],[-10.3,-32.5],[-6.8,-37.8]]],0],["الترس","Scutum",[[[-81.2,-8.2],[-78.2,-4.7],[-79.4,-9.1],[-82.7,-14.6],[-81.2,-8.2]]],0],["الحية","Serpens Cauda",[[[-123.5,15.4],[-124.6,19.7],[-122.8,18.1],[-120.9,15.7],[-123.5,15.4],[-126.3,10.5],[-123.9,6.4],[-122.3,4.5],[-116.4,-3.7]],[[-102.4,-15.7],[-95.6,-15.4],[-90.2,-9.8],[-89.2,-8.2],[-84.7,-2.9],[-75.9,4.2]]],0],["السدس","Sextans",[[[152.0,-0.4],[148.1,-8.1],[157.4,-2.7],[157.6,-0.6]]],0],["الثور","Taurus",[[[84.4,21.1],[69.0,16.5],[67.2,15.9],[64.9,15.6],[65.7,17.5],[67.2,19.2],[81.6,28.6]],[[64.9,15.6],[60.2,12.5],[51.8,9.7],[60.8,6.0]],[[51.8,9.7],[51.2,9.0],[54.2,0.4]]],2],["المرقب","Telescopium",[[[-87.2,-46.0],[-83.3,-46.0],[-82.8,-49.1]]],0],["المثلث","Triangulum",[[[28.3,29.6],[32.4,35.0],[34.3,33.8],[28.3,29.6]]],0],["المثلث الجنوبي","Triangulum Australe",[[[-107.8,-69.0],[-121.2,-63.4],[-130.3,-68.7],[-107.8,-69.0]]],0],["الطوقان","Tucana",[[[-25.4,-60.3],[-10.6,-58.2],[7.9,-63.0],[5.0,-64.9],[-0.0,-65.6],[-23.2,-65.0],[-25.4,-60.3]]],0],["الدب الأكبر","Ursa Major",[[[-176.1,57.0],[165.9,61.8],[165.5,56.4],[178.5,53.7],[-176.1,57.0],[-166.5,56.0],[-159.0,54.9],[-153.1,49.3]],[[178.5,53.7],[176.5,47.8],[169.6,33.1],[169.5,31.5]],[[176.5,47.8],[167.4,44.5],[155.6,41.5]],[[167.4,44.5],[154.3,42.9]],[[165.9,61.8],[142.9,63.1],[127.6,60.7],[147.7,59.0],[165.5,56.4]],[[165.5,56.4],[148.0,54.1],[143.2,51.7],[134.8,48.0]],[[135.9,47.2],[143.2,51.7]]],1],["الدب الأصغر","Ursa Minor",[[[-124.0,77.8],[-115.6,75.8],[-129.8,71.8],[-137.3,74.2],[-124.0,77.8],[-108.5,82.0],[-96.9,86.6],[38.0,89.3]]],1],["الشجاع","Vela",[[[131.2,-54.7],[140.5,-55.0],[149.2,-54.6],[161.7,-49.4],[153.7,-42.1],[142.7,-40.5],[137.0,-43.4],[122.4,-47.3]]],0],["العذراء","Virgo",[[[176.5,6.5],[177.7,1.8],[-175.0,-0.7],[-169.6,-1.4],[-162.5,-5.5],[-158.7,-11.2],[-146.0,-6.0],[-139.2,-5.7]],[[-164.5,11.0],[-166.1,3.4],[-169.6,-1.4]],[[-162.5,-5.5],[-156.3,-0.6],[-149.6,1.5],[-138.4,1.9]]],2],["السمكة الطائرة","Volans",[[[135.6,-66.4],[126.4,-66.1],[122.0,-68.6],[109.2,-68.0],[107.2,-70.5],[122.0,-68.6],[135.6,-66.4]]],0],["الثعلب","Vulpecula",[[[-70.9,21.4],[-67.8,24.7],[-61.6,24.1],[-59.7,27.8],[-56.1,27.8]]],0]].map(c=>{
   const lines=c[2].map(ln=>{
     const raw=ln.map(q=>starDir(q[0],q[1])),out=[raw[0]];
     for(let k=1;k<raw.length;k++)for(let t=1;t<=5;t++)out.push(unit(sum(mul(raw[k-1],1-t/5),mul(raw[k],t/5))));
@@ -3809,6 +3847,8 @@ function consDraw(cam){
     at=v=>({x:ox+R*dot(v,cam[0]),y:oy-R*dot(v,cam[1]),z:dot(v,cam[2])}),up=v=>dot(v,Z)>=0,boxes=[];
   ctx.save();ctx.lineCap='round';
   for(const c of CONS){
+    const k_=c.name[3];
+    if(consSet===0?!k_:consSet===1?k_!==2:false)continue;
     for(const ln of c.lines)for(let k=1;k<ln.length;k++){
       const above=up(ln[k-1])&&up(ln[k]);
       if(g&&!above)continue;
@@ -4343,6 +4383,113 @@ function talesUI(){
   if(!b){b=document.createElement('button');b.id='talesBtn';b.type='button';b.onclick=talesOpen;$('space').appendChild(b)}
   const t=english?'📖 Sky stories: Arab, Greek, Egyptian':'📖 قصص السماء: عربية ويونانية وفرعونية';
   if(b.textContent!==t)b.textContent=t
+}
+
+// ───────── Sky tools: icon-only buttons with long-press help, constellation filter, search.
+let hLock=true,consSet=0,skySel=null,lastTap=0;
+try{hLock=localStorage.getItem('miqati.hlock')!=='0';consSet=clamp(+localStorage.getItem('miqati.consSet')||0,0,2)}catch(e){}
+function skyTapped(y){
+  const now=Date.now();
+  if(now-lastTap<350&&skySel){skySel=null;tapTarget=null;if(infoEl)infoEl.hidden=true;requestPaint()}
+  lastTap=now;
+  // keep the card on the other half of the view, away from the finger
+  if(infoEl){infoEl.style.top=y>H*.55?'8px':'auto';infoEl.style.bottom=y>H*.55?'auto':'50px'}
+}
+function skyFind(it){
+  skySel=it;$('srch').hidden=true;
+  if(it.c!==undefined&&!state.cons){state.cons=true}
+  state.px=state.py=0;
+  const v=it.c!==undefined?CONS[it.c].c:STARS[it.s].v;
+  faceTo(altAz(v)[1]);
+  if(it.s!==undefined)starCard(it.s);
+  else{const c=CONS[it.c],alt=altAz(c.c)[0];skyCard(h=>[h('b','scN',english?c.name[1]:c.name[0],english?'ltr':'rtl'),...(english?[]:[h('span','scE',c.name[1],'ltr')]),
+    h('p','',alt>=0?(english?'Above the horizon now, altitude ':'فوق الأفق الآن، ارتفاعها ')+round(alt)+'°':(english?'Below the horizon now. Move the hour slider.':'تحت الأفق الآن. حرّك slider الساعة.'))])}
+  requestPaint();save()
+}
+function skySelDraw(cam){
+  if(!skySel||!consShown())return;
+  const g=grounded(),mode=state.mode,Z=frames().hor[2],
+    R=(g?min(W/2.16,H/1.78):mode===3?min(W/2.3,H/2.28):min(W/2.22,H/2.2))*state.zoom,
+    ox=W/2+state.px,oy=H*(g?.6:.5)+state.py,at=v=>({x:ox+R*dot(v,cam[0]),y:oy-R*dot(v,cam[1])}),warm='#ff9f43';
+  ctx.save();ctx.lineCap='round';ctx.shadowColor=warm;ctx.shadowBlur=10;
+  let v,text;
+  if(skySel.c!==undefined){
+    const c=CONS[skySel.c];v=c.c;text=c.name[english?1:0];
+    for(const ln of c.lines)for(let k=1;k<ln.length;k++){
+      const up=dot(ln[k-1],Z)>=0&&dot(ln[k],Z)>=0,a=at(ln[k-1]),b=at(ln[k]);
+      ctx.globalAlpha=up?1:.4;ctx.setLineDash(up?[]:[3,4]);line(ctx,a.x,a.y,b.x,b.y,warm,3);
+      if((k-1)%5===0)disc(ctx,a.x,a.y,3.4,'#fff1dc',warm,1.4)
+    }
+  }else{
+    const st=STARS[skySel.s];v=st.v;text=english?(st.r[4]||st.r[6]):(st.r[5]||st.r[4]||st.r[6]);
+    const p=at(v);ctx.globalAlpha=dot(v,Z)>=0?1:.45;
+    disc(ctx,p.x,p.y,6,warm,'#fff1dc',1.5);
+    ctx.beginPath();ctx.arc(p.x,p.y,17,0,TAU);ctx.strokeStyle=warm;ctx.lineWidth=2.2;ctx.stroke()
+  }
+  ctx.shadowBlur=0;ctx.setLineDash([]);
+  const p=at(v),fs=12.5*LS();
+  ctx.font='600 '+fs+'px Plex,Arial,sans-serif';ctx.direction=english?'ltr':'rtl';
+  const w=ctx.measureText(text).width+18,x=clamp(p.x,w/2+4,W-w/2-4),y=clamp(p.y-32,fs,H-fs);
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-fs/2-6,w,fs+12,(fs+12)/2):ctx.rect(x-w/2,y-fs/2-6,w,fs+12);
+  ctx.fillStyle=warm;ctx.fill();ctx.fillStyle='#2a1400';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+.5);
+  ctx.restore()
+}
+const skyNorm=x=>String(x||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(^|\s)ال/g,'$1');
+function srchRender(){
+  const q=skyNorm($('srchIn').value.trim()),out=[];
+  CONS.forEach((c,n)=>{if(!q?c.name[3]:skyNorm(c.name[0]+' '+c.name[1]).includes(q))out.push({c:n,a:c.name[0],e:c.name[1],i:'✦'})});
+  STARS.forEach((st,n)=>{const r=st.r;if(q?skyNorm(r[5]+' '+r[4]+' '+r[6]).includes(q):(r[4]&&r[2]<1.3))out.push({s:n,a:r[5]||r[6],e:r[4]||r[6],i:'★'})});
+  $('srchList').replaceChildren(...out.slice(0,60).map(it=>{
+    const b=document.createElement('button');b.type='button';
+    const i=document.createElement('u');i.textContent=it.i;
+    const t=document.createElement('b');t.textContent=english?it.e:it.a;
+    const e=document.createElement('small');e.textContent=english?'':it.e;e.dir='ltr';
+    b.append(i,t,e);b.onclick=()=>skyFind(it.c!==undefined?{c:it.c}:{s:it.s});return b
+  }))
+}
+const TIPS={hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
+  conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
+  plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
+  fullBtn:['بوصلة 360°','الموديل يدور مع الموبايل، وميل الموبايل يرفع المنظور أو يخفضه.','360° compass','The model turns with the phone and tilts with it.'],
+  sightBtn:['رؤية الهلال','شرح المعايير وحساب إمكان رؤية الهلال من مدينتك.','Crescent sighting','The criteria, computed for your city.'],
+  srchBtn:['بحث','ابحث عن نجم أو كوكبة ليضيء بلون دافئ. double tap على السماء يلغي البحث.','Search','Find a star or constellation. Double-tap the sky to clear.'],
+  lockBtn:['تثبيت الميل','مقفول: السحب يدير يمينًا ويسارًا فقط. مفتوح: يدير في كل اتجاه.','Tilt lock','Locked: dragging turns left and right only. Unlocked: free rotation.']};
+function tipShow(b){
+  let t=$('wTip');if(!t){t=document.createElement('div');t.id='wTip';$('world').appendChild(t)}
+  const x=TIPS[b.id],k=english?2:0;
+  t.replaceChildren(Object.assign(document.createElement('b'),{textContent:x[k]}),Object.assign(document.createElement('span'),{textContent:x[k+1]}));
+  t.dir=english?'ltr':'rtl';t.style.top=(b.offsetTop+9)+'px';t.hidden=false;
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},3500)
+}
+function toolsUI(){
+  let box=$('wTools');
+  if(!box){
+    box=document.createElement('div');box.id='wTools';$('world').appendChild(box);
+    const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn');
+    box.append($('hereBtn'),$('conBtn'),sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
+    sb.onclick=()=>{$('srch').hidden=false;$('srchIn').value='';srchRender()};
+    lb.onclick=()=>{hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()};
+    let timer=0,held=false;
+    box.addEventListener('pointerdown',e=>{const b=e.target.closest('button');held=false;clearTimeout(timer);if(b)timer=setTimeout(()=>{held=true;tipShow(b)},450)},true);
+    for(const ev of ['pointerup','pointercancel','pointerleave'])box.addEventListener(ev,()=>clearTimeout(timer),true);
+    box.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
+    box.addEventListener('contextmenu',e=>e.preventDefault());
+    const f=document.createElement('div');f.id='consSet';$('world').appendChild(f);
+    for(let k=0;k<3;k++){const c=document.createElement('button');c.type='button';c.onclick=()=>{consSet=k;try{localStorage.setItem('miqati.consSet',k)}catch(e){}requestPaint()};f.appendChild(c)}
+    const m=document.createElement('div');m.id='srch';m.hidden=true;
+    m.innerHTML='<div class="srchTop"><input id="srchIn" type="search"><button type="button" id="srchX">✕</button></div><div id="srchList"></div>';
+    document.body.appendChild(m);
+    m.addEventListener('keydown',e=>e.stopPropagation());
+    $('srchIn').oninput=srchRender;$('srchX').onclick=()=>{m.hidden=true}
+  }
+  $('srch').dir=english?'ltr':'rtl';$('srchIn').placeholder=english?'Star or constellation…':'اسم نجم أو كوكبة…';
+  const show=consShown();
+  if(!show){skySel=null}
+  $('srchBtn').hidden=!show;
+  $('lockBtn').setAttribute('aria-pressed',hLock);$('lockBtn').dataset.on=hLock?1:0;
+  for(const id in TIPS){const b=$(id),n=TIPS[id][english?2:0];if(b.getAttribute('aria-label')!==n)b.setAttribute('aria-label',n)}
+  const f=$('consSet');f.hidden=!(show&&state.cons);
+  (english?['Common','Zodiac','All 88']:['الشائعة','البروج','الكل']).forEach((t,k)=>{const c=f.children[k];if(c.textContent!==t)c.textContent=t;c.setAttribute('aria-pressed',k===consSet)})
 }
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
