@@ -615,6 +615,8 @@ html #skyCard[dir=rtl] .scE,html #skyCard[dir=rtl] .scD{justify-self:end}
 .plRow b{font-size:12.5px;font-weight:600}
 .plRow span{font-size:11.5px;color:#9fb0bb}
 .plRow em{grid-column:2/-1;font-style:normal;font-size:11px;color:var(--c)}
+#fullBtn{position:absolute;z-index:3;left:9px;padding:7px 12px;min-height:0;border-radius:99px;border:1px solid #ff9d8f;background:#060b12d9;color:#ff9d8f;font:600 12px Plex,Arial,sans-serif;cursor:pointer}
+#fullBtn[aria-pressed=true]{background:#ff9d8f;color:#2b0905}
 </style>
 </head>
 <body>
@@ -1966,10 +1968,11 @@ function celestial(cam,quick){
 function paint(){
   paintPending=false;if(!ready || !sky)return;
   if(state.compass&&heading!==null&&(state.mode===3||state.mode===4||grounded())){state.pitch=clamp(state.pitch,-1.3,1.3);faceTo(heading)}
+  fullApply();
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  fontUI();hereUI();consUI();planUI();crumbs();moonCard();
+  fontUI();hereUI();consUI();planUI();fullUI();crumbs();moonCard();
   if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);compassDial();return}
   if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
   if(mode===4){mansionSky(cam,quick);consDraw(cam);skyObjects(cam);compassDial();return}
@@ -3327,16 +3330,21 @@ function faceTo(h){
     state.yaw+=wrap(h-a0)/slope
   }
 }
-window.miqatiHeading=deg=>{
+window.miqatiHeading=(deg,elev)=>{
   if(!state.compass||!Number.isFinite(deg))return;
+  if(full360&&Number.isFinite(elev)){
+    const was=tilt;tilt=tilt===null?elev:tilt+(elev-tilt)*.28;
+    if(was===null||abs(tilt-was)>.15)requestPaint()
+  }
   headRaw=(deg%360+360)%360;
   const prev=heading;
   heading=heading===null?headRaw:(heading+(((headRaw-heading+540)%360)-180)*.28+360)%360;
   if(prev===null||abs(((heading-prev+540)%360)-180)>.15)requestPaint()
 };
 function orientEvent(e){
-  if(e.webkitCompassHeading!=null)miqatiHeading(e.webkitCompassHeading);
-  else if(e.absolute&&e.alpha!=null)miqatiHeading(360-e.alpha+((screen.orientation&&screen.orientation.angle)||0))
+  const el=e.beta==null?null:clamp(e.beta-90,-90,90);
+  if(e.webkitCompassHeading!=null)miqatiHeading(e.webkitCompassHeading,el);
+  else if(e.absolute&&e.alpha!=null)miqatiHeading(360-e.alpha+((screen.orientation&&screen.orientation.angle)||0),el)
 }
 function compassNote(text){
   let n=$('mtNote');
@@ -4038,6 +4046,35 @@ function skyObjects(cam){
   });
   targets.push(...found);
   ctx.restore()
+}
+
+// ───────── Full compass: heading turns the model and the phone's tilt raises or lowers the view.
+let full360=false,tilt=null,fullBase=null;
+function fullApply(){
+  if(!full360||!state.compass||heading===null||tilt===null)return;
+  const e=tilt*D;
+  if(state.mode===3||state.mode===4||grounded()){
+    state.pitch=grounded()?clamp(-e,.16,1.4):clamp(-e,-1.3,1.3);faceTo(heading);return
+  }
+  const key=state.mode+':'+!!state.here;
+  if(!fullBase||fullBase.key!==key)fullBase={key,h:heading,e,yaw:state.yaw,pitch:state.pitch};
+  state.yaw=fullBase.yaw+(((heading-fullBase.h+540)%360)-180)*D*(state.mode===2?-1:1);
+  state.pitch=clamp(fullBase.pitch-(e-fullBase.e),-1.5,1.5)
+}
+function fullUI(){
+  let b=$('fullBtn');
+  if(!b){
+    b=document.createElement('button');b.id='fullBtn';b.type='button';$('world').appendChild(b);
+    b.onclick=()=>{
+      if(full360&&state.compass){setCompass(false);return}
+      setCompass(true);full360=true;tilt=null;fullBase=null;requestPaint()
+    }
+  }
+  if(!state.compass)full360=false;
+  b.style.top=(state.mode===4?89:consShown()?129:49)+'px';
+  const t=english?'🧭 360° compass':'🧭 بوصلة 360°';
+  if(b.textContent!==t)b.textContent=t;
+  b.setAttribute('aria-pressed',full360)
 }
 function launch(){
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i));
