@@ -738,6 +738,8 @@ body #world #mtBody[hidden]{display:none}
 #wTools #lockBtn[data-on="1"]{border-color:#cfdde4!important}
 #crumbs .cr4{color:#e6d3a8;border-color:#e6d3a866;background:#e6d3a812}
 </style>
+<script>if(/[#&]sight=1/.test(location.hash))document.documentElement.classList.add('sightOnly')</script>
+<style>html.sightOnly,html.sightOnly body{background:#0b1218!important}html.sightOnly body>:not(#learn){visibility:hidden!important}</style>
 </head>
 <body>
 <div id="manBook" hidden role="dialog" aria-modal="true">
@@ -2085,13 +2087,21 @@ function celestial(cam,quick){
   if(g&32)for(const b of [-60,-30,30,60])front(F.j2000,round(facing(F.j2000)/30)*30,b,(b>0?'+':'−')+abs(b)+'°','#c6bbf5');
   if(g&8)for(const b of [-60,-30,30,60])front(F.hor,round(facing(F.hor)/30)*30,b,(b>0?'+':'−')+abs(b)+'°','#f0d98f');
 }
+var roll=0,twistAcc=0,twisting=false;
+function fillBg(){const k=roll?W+H:0;ctx.fillRect(-k,-k,W+2*k,H+2*k)}
+function unroll(x,y){const c=cos(roll),s=Math.sin(roll);return {x:x*c+y*s,y:y*c-x*s}}
 function paint(){
+  if(!roll)return paintScene();
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
+  try{paintScene()}finally{ctx.restore()}
+}
+function paintScene(){
   paintPending=false;if(!ready || !sky)return;
   if(state.compass&&heading!==null&&(state.mode===3||state.mode===4||grounded())){state.pitch=clamp(state.pitch,-1.3,1.3);faceTo(heading)}
   fullApply();
   targets=[];const cam=camera(),{mode,zoom}=state,
     quick=playing||touchPoints.size>0||sliding;
-  ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=paper;fillBg();
   hereUI();consUI();planUI();fullUI();learnUI();talesUI();toolsUI();crumbs();moonCard();
   if(grounded()&&mode!==4){groundSky(cam);moonSkyDraw(cam);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
   if(mode===3){celestial(cam,quick);consDraw(cam);skyObjects(cam);skySelDraw(cam);compassDial();return}
@@ -2389,7 +2399,7 @@ function save(){
     pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,here:state.here?1:0,cons:state.cons?1:0,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
   try{history.replaceState(null,'','#'+p)}catch(e){}
 }
-function reset(mode=state.mode){
+function reset(mode=state.mode){roll=0;
   state.mode=mode;state.zoom=1;state.px=state.py=0;
   if(grounded()){
     state.yaw=-.55;state.pitch=.5;
@@ -2455,6 +2465,7 @@ function move(dx,dy){
 }
 let tap=null,tapTarget=null;
 function gap(){const [a,b]=touchPoints.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0}
+function fingerAngle(){const [a,b]=touchPoints.values();return b?atan2(b.y-a.y,b.x-a.x):0}
 function mid(){const [a,b]=touchPoints.values();return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null}
 function panBy(dx,dy){state.px=clamp(state.px+dx,-W*.9,W*.9);state.py=clamp(state.py+dy,-H*.9,H*.9);requestPaint()}
 canvas.onpointerdown=e=>{
@@ -2466,17 +2477,27 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(!touchPoints.has(e.pointerId))return;
-  const prev=touchPoints.get(e.pointerId),x=e.clientX,y=e.clientY,d=gap(),m0=mid();
+  const prev=touchPoints.get(e.pointerId),x=e.clientX,y=e.clientY,d=gap(),m0=mid(),a0=fingerAngle();
   touchPoints.set(e.pointerId,{x,y});
+  if(touchPoints.size===2){
+    let da=fingerAngle()-a0;da-=TAU*round(da/TAU);
+    if(twisting)roll+=da;
+    else if(abs(twistAcc+=da)>.14)twisting=true
+  }
   if(tap&&Math.hypot(tap.x-x,tap.y-y)>(e.pointerType==='touch'?16:5))tap=null;
-  if(touchPoints.size===2){const m1=mid();if(d>1)zoomBy(gap()/d);panBy(m1.x-m0.x,m1.y-m0.y)}
-  else if(touchPoints.size===1&&!tap)move(x-prev.x,y-prev.y)
+  if(touchPoints.size===2){const m1=mid(),q=unroll(m1.x-m0.x,m1.y-m0.y);if(d>1)zoomBy(gap()/d);panBy(q.x,q.y)}
+  else if(touchPoints.size===1&&!tap){const q=unroll(x-prev.x,y-prev.y);move(q.x,q.y)}
 };
 function release(e){
   if(!touchPoints.has(e.pointerId))return;
   touchPoints.delete(e.pointerId);
+  if(touchPoints.size<2){
+    twistAcc=0;twisting=false;
+    const q=round(roll/(TAU/4))*(TAU/4);if(abs(roll-q)<.1)roll=q;
+    roll-=TAU*round(roll/TAU)
+  }
   if(e.type==='pointerup'&&tap){
-    const r=canvas.getBoundingClientRect(),x=tap.x-r.left,y=tap.y-r.top;
+    const r=canvas.getBoundingClientRect(),u=unroll(tap.x-r.left-W/2,tap.y-r.top-H/2),x=u.x+W/2,y=u.y+H/2;
     // Prefer visible text/markers to the expanded touch radius of nearby bodies.
     const hit=targets.find(b=>b.w&&abs(x-b.x)<b.w*.5&&abs(y-b.y)<b.h*.55)
       ||targets.find(b=>!b.w&&Math.hypot(x-b.x,y-b.y)<=b.r)
@@ -2747,7 +2768,7 @@ function mansionSky(cam,quick){
   }
   const bg=ctx.createRadialGradient(ox,oy,0,ox,oy,R);
   bg.addColorStop(0,'#0a1030');bg.addColorStop(1,'#040824');
-  ctx.fillStyle='#030620';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#030620';fillBg();
   disc(ctx,ox,oy,R,bg,'#8aa0ae55',1);
   function plane(B,fill){
     ctx.beginPath();
@@ -3150,7 +3171,7 @@ function groundSky(cam){
     flat=R*abs(sin(state.pitch)),up=v=>dot(v,Z)>=0,
     sunV=unit(mul(sky.e,-1)),moonV=unit(sky.m),alt=asin(clamp(dot(sunV,Z),-1,1))/D,
     night=clamp(-alt/10,0,1),f=mansionFacts(),sel=selMan===null?f.i:selMan,day=dayEvents();
-  ctx.fillStyle='#0b1016';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0b1016';fillBg();
   const tone=alt>6?['#3f8fd8','#bfe3fb']:alt>-2?['#4d5fa8','#ffb072']:alt>-10?['#1d2456','#6b4a7a']:['#050a20','#131d44'],
     grad=ctx.createLinearGradient(0,oy-R,0,oy);
   grad.addColorStop(0,tone[0]);grad.addColorStop(1,tone[1]);
@@ -3215,7 +3236,7 @@ function groundSky(cam){
     for(const t of [.65,-.65]){
       const v=rotate(top,F.eq[2],t);if(!up(v))continue;
       const p=at(v),q=at(rotate(v,F.eq[2],-.04)),ang=atan2(q.y-p.y,q.x-p.x);
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-7);ctx.lineTo(-6,7);ctx.closePath();
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-4.5,-5.3);ctx.lineTo(-4.5,5.3);ctx.closePath();
       ctx.fillStyle='#ffb020';ctx.fill();ctx.restore()
     }
   }
@@ -3529,7 +3550,7 @@ $('mtCompass').setAttribute('aria-label','Compass');
 function compassDial(){
   if(!state.compass||heading===null||!sky)return;
   const r=min(54,W*.14)*.62,x=r+14,y=H-r-16,F=frames(),N=onSphere(F.hor,0,0),E=onSphere(F.hor,90,0);
-  ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.lineCap='round';
+  ctx.save();if(roll)ctx.setTransform(ratio,0,0,ratio,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.lineCap='round';
   ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=14;ctx.shadowOffsetY=3;
   const face=ctx.createRadialGradient(x,y-r*.5,0,x,y,r);face.addColorStop(0,'#17242eee');face.addColorStop(1,'#070c12f2');
   disc(ctx,x,y,r,face);ctx.restore();
@@ -3862,7 +3883,7 @@ function hereLayer(o){
       const r=min(W*.147,H*.133)*.3,x=W-r-16,y=r+50,f=mul(moonV,-1);
       let u=sum(Z,mul(moonV,-dot(Z,moonV)));u=unit(u);
       const c=[unit(cross(u,f)),u,f];
-      ctx.save();
+      ctx.save();if(roll)ctx.setTransform(ratio,0,0,ratio,0,0);
       disc(ctx,x,y,r+3,'#050a14e6','#bfe3fb66',1.2);
       ctx.globalAlpha=up(moonV)?1:.5;
       ctx.drawImage(sphere('moon',r*ratio,c,sky.moonBasis,sky.moonLight,playing||sliding),x-r,y-r,2*r,2*r);
@@ -4239,7 +4260,11 @@ function learnOpen(build){
   if(!o){o=document.createElement('div');o.id='learn';document.body.appendChild(o);o.addEventListener('keydown',e=>e.stopPropagation())}
   o.hidden=false;o.dir=english?'ltr':'rtl';
   const b=document.createElement('div');b.className='lnBody';
-  const x=document.createElement('button');x.type='button';x.className='lnX';x.textContent=english?'✕ Close':'✕ إغلاق';x.onclick=()=>{o.hidden=true};
+  const x=document.createElement('button');x.type='button';x.className='lnX';x.textContent=english?'✕ Close':'✕ إغلاق';x.onclick=()=>{
+    const c=document.documentElement.classList;
+    if(c.contains('sightOnly')){if(/[#&]native=1/.test(location.hash)){location.href='miqati://close';return}c.remove('sightOnly')}
+    o.hidden=true
+  };
   o.replaceChildren(x,b);build(b);o.scrollTop=0
 }
 const lnDate=d=>new Intl.DateTimeFormat(english?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d);
@@ -4522,7 +4547,14 @@ function sightLearn(){
   })
 }
 window.__learn={odehAt};
-if(/[#&]sight=1/.test(location.hash)){const open=()=>{if($('loading').hidden&&$('sightBtn'))sightLearn();else setTimeout(open,200)};setTimeout(open,300)}
+if(/[#&]sight=1/.test(location.hash)){
+  const t0=Date.now(),open=()=>{
+    if($('loading').hidden&&$('sightBtn'))sightLearn();
+    else if(Date.now()-t0<15000)setTimeout(open,60);
+    else document.documentElement.classList.remove('sightOnly')
+  };
+  setTimeout(open,0)
+}
 function learnUI(){
   let box=$('moonLearn'),b=$('sightBtn');
   if(!box){
@@ -4632,7 +4664,7 @@ function srchRender(){
     b.append(i,t,e);b.onclick=()=>skyFind(it.c!==undefined?{c:it.c}:{s:it.s});return b
   }))
 }
-let starsOn=true;try{starsOn=localStorage.getItem('miqati.stars')!=='0'}catch(e){}
+let starsOn=false;try{starsOn=localStorage.getItem('miqati.stars.v2')==='1'}catch(e){}
 const TIPS={optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
   conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
   plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
@@ -4652,7 +4684,7 @@ function toolsUI(){
   if(!box){
     box=document.createElement('div');box.id='wTools';$('world').appendChild(box);
     const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn'),stb=mk('starBtn');
-    stb.onclick=()=>{starsOn=!starsOn;try{localStorage.setItem('miqati.stars',starsOn?'1':'0')}catch(e){}requestPaint()};
+    stb.onclick=()=>{starsOn=!starsOn;try{localStorage.setItem('miqati.stars.v2',starsOn?'1':'0')}catch(e){}requestPaint()};
     const ob=mk('optBtn'),body=$('mtBody');$('world').appendChild(body);
     ob.onclick=()=>$('mtMore').click();
     for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick','keydown'])body.addEventListener(ev,e=>e.stopPropagation());
