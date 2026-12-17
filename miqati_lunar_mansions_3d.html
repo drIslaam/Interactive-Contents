@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#11191f">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; frame-src file: 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ميقاتي · مدار القمر</title>
 <!-- IBM Plex Sans Arabic • SIL Open Font License
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
@@ -860,6 +860,7 @@ details.mcQA>summary::before{content:none!important}
 details.mcQA>summary::after{content:''!important;flex:none;box-sizing:border-box;width:28px!important;height:28px!important;border-radius:50%;background:#9fe0d01c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fe0d0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/17px no-repeat;border:0!important;transform:none;transition:transform .22s ease}
 details.mcQA[open]>summary::after{transform:rotate(180deg)}
 .snDate button,.skDate button{direction:ltr;unicode-bidi:isolate}
+#sk3Lab{position:fixed;z-index:61;left:0;right:0;bottom:0;background:#000033}#sk3Lab iframe{display:block;width:100%;height:100%;border:0}
 #coordBtn{border:1px solid #c79bffaa;background:#060b12d9}
 #coordBtn::before{content:'📐'}
 #coLab{position:fixed;z-index:61;inset:0;overflow-y:auto;background:#0b1218;color:#e6eef3;padding:8px 10px 40px;display:flex;flex-direction:column;gap:8px}
@@ -908,6 +909,7 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
       <button data-view="4"><i data-i="star"></i><span data-t="man"></span></button>
       <button data-view="5"><i data-i="sun"></i><span data-t="sunTab"></span></button>
       <button id="qbTab" type="button"><i style="font-style:normal">🕋</i><span data-t="qibTab"></span></button>
+      <button id="skTab" type="button"><i style="font-style:normal">🌌</i><span data-t="skTab"></span></button>
     </nav>
     <div id="manTime">
       <div class="mtRow">
@@ -2252,7 +2254,7 @@ function paint(){
   requestAnimationFrame(requestPaint)
 }
 function paintRolled(){
-  if(document.getElementById('qbLab')||document.getElementById('snLab')||document.getElementById('skLab'))return;
+  if(document.getElementById('qbLab')||document.getElementById('snLab')||document.getElementById('skLab')||document.getElementById('sk3Lab'))return;
   if(!roll)return paintScene();
   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
   try{paintScene()}finally{ctx.restore()}
@@ -2396,6 +2398,7 @@ const words={
  dome:['القبة السماوية','Celestial'],
   sunTab:['الشمس والتقويم','Sun & calendar'],
   qibTab:['القبلة','Qibla'],
+  skTab:['سماء 3D','Sky 3D'],
   lsize:['حجم الأسماء','Label size'],lsize0:['عادي','Normal'],lsize1:['صغير','Small'],lsize2:['أصغر','Smaller'],
   optTrio:['البرج وما قبله وما بعده','Previous and next'],
   optSolo:['طالع الشمس فقط','Sun’s mansion only'],optFull:['البرج كامل','Whole constellation'],
@@ -2790,7 +2793,7 @@ $('home').onclick=()=>reset();$('plus').onclick=()=>{zoomBy(1.22);save()};$('min
 $('numbers').onclick=()=>{state.numbers=!state.numbers;updateControls();requestPaint();save()};
 $('expand').onclick=toggleFocus;$('labels').onclick=()=>{state.labels=!state.labels;updateControls();requestPaint();save()};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{qiblaClose();if(playing)goToTime(state.at);reset(+b.dataset.view)});
-$('qbTab').onclick=()=>qiblaLab();
+$('qbTab').onclick=()=>qiblaLab();$('skTab').onclick=()=>sky3dLab();
 document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{state.grid^=+b.dataset.grid;updateControls();requestPaint();save()});
 document.querySelectorAll('button[data-measure]').forEach(b=>b.onclick=()=>{state.measure=+b.dataset.measure;updateControls();requestPaint();save()});
 $('phaseBtn').onclick=()=>{reset(2);$('space').scrollIntoView({block:'nearest'})};
@@ -4599,8 +4602,18 @@ function qiblaLab(){
   if(!here)zoom=fit();
   chips();loop()
 }
-function qiblaTabMark(){const open=!!document.getElementById('qbLab');$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?open:(!open&&+b.dataset.view===state.mode)))}
-function qiblaClose(){const o=document.getElementById('qbLab');if(o&&o._close)o._close()}
+function qiblaTabMark(){const qo=!!document.getElementById('qbLab'),so=!!document.getElementById('sk3Lab'),open=qo||so;$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?qo:b.id==='skTab'?so:(!open&&+b.dataset.view===state.mode)))}
+function qiblaClose(){const o=document.getElementById('qbLab');if(o&&o._close)o._close();const s=document.getElementById('sk3Lab');if(s){s.remove();qiblaTabMark();requestPaint()}}
+// Sky 3D: the celestial-sphere model, as its own tab (a separate page in an iframe, told the place and the language)
+function sky3dLab(){
+  qiblaClose();
+  const o=document.createElement('div');o.id='sk3Lab';
+  o.style.top=Math.max(0,Math.round($('views').getBoundingClientRect().bottom))+'px';
+  const f=document.createElement('iframe');f.title='Sky 3D';f.setAttribute('loading','eager');
+  f.src='Miqati-Sky3D.html#native=1&lat='+state.lat+'&lon='+state.lon+'&lang='+(english?'en':'ar');
+  o.appendChild(f);document.body.appendChild(o);
+  qiblaTabMark();const t=$('skTab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'})
+}
 // ───────── Sun and time: the day as a curve, the year as a map, and the almanac table.
 function sunLab(){
   const L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),H1=36e5,Ob=new A.Observer(state.lat,state.lon,0);
