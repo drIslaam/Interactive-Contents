@@ -3459,7 +3459,7 @@ function groundSky(cam){
     if(above&&(k-1)%5===0){disc(ctx,a.x,a.y,cur?2.8:2.2,'#ffffff',t.color,1);vtx(ln[k-1],a)}if(above&&k===ln.length-1){disc(ctx,b.x,b.y,cur?2.8:2.2,'#ffffff',t.color,1);vtx(ln[k],b)}
   }
   ctx.setLineDash([]);ctx.globalAlpha=1;
-  const hot=(state.solo?[f.i]:[state.sunM?f.i:-1,state.moonM?FL(f):-1,selMan===null?-1:sel]).filter(v=>v>=0).filter((v,k,a)=>a.indexOf(v)===k);
+  const hot=(state.solo?[f.i]:[state.sunM?f.i:-1,state.moonM?f.moon:-1,selMan===null?-1:sel]).filter(v=>v>=0).filter((v,k,a)=>a.indexOf(v)===k);
   const gHits=[];
   if(state.mode===4)MDIR.forEach((grp,i)=>{
     const h=hot.includes(i);
@@ -3712,7 +3712,7 @@ function zodTrio(sel){
   let out=[{n:around[0],role:0,color:'#ff8fc0'},{n,role:1,color:'#4f86ff'},{n:around[1],role:2,color:'#3fd07a'}];
   if(selMan===null){
     if(!state.sunM)out=[];
-    if(state.moonM){const mi=FL(mansionFacts()),mf=mi>=0?MFIG[mi]:-1;if(mf>=0&&!out.some(t=>t.n===mf))out.push({n:mf,role:3,color:'#d9c9ff'})}
+    if(state.moonM){const mi=mansionFacts().moon,mf=mi>=0?MFIG[mi]:-1;if(mf>=0&&!out.some(t=>t.n===mf))out.push({n:mf,role:3,color:'#d9c9ff'})}
   }
   return out
 }
@@ -3745,7 +3745,7 @@ function trioLegend(trio,up,at,avoid){
   window.__trio=placed.length;
   ctx.restore()
 }
-function only(i){if(state.solo){return i===mansionFacts().i}const f=mansionFacts();if(selMan!==null&&i===selMan)return true;const S=i===f.i,M=i===FL(f);return !((S||M)&&!((S&&state.sunM)||(M&&state.moonM)))}
+function only(i){if(state.solo){return i===mansionFacts().i}const f=mansionFacts();if(selMan!==null&&i===selMan)return true;const S=i===f.i,M=i===f.moon;return !((S||M)&&!((S&&state.sunM)||(M&&state.moonM)))}
 const LS=()=>(state.lsize||60)/100;
 $('lsRange').oninput=e=>{state.lsize=+e.target.value;updateControls();requestPaint()};$('lsRange').onchange=save;
 let tabShown=-1;
