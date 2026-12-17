@@ -886,6 +886,40 @@ details.mcQA>summary::before{content:none!important}
 details.mcQA>summary::after{content:''!important;flex:none;box-sizing:border-box;width:28px!important;height:28px!important;border-radius:50%;background:#9fe0d01c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fe0d0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/17px no-repeat;border:0!important;transform:none;transition:transform .22s ease}
 details.mcQA[open]>summary::after{transform:rotate(180deg)}
 .snDate button,.skDate button{direction:ltr;unicode-bidi:isolate}
+#coLab{position:fixed;z-index:61;left:0;right:0;bottom:0;background:#080f16;color:#e6eef3;display:flex;flex-direction:column}
+#coLab button{font:inherit;color:inherit;cursor:pointer}
+#coLab .coBodies,#coLab .coSteps{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}
+#coLab .coBodies::-webkit-scrollbar,#coLab .coSteps::-webkit-scrollbar{display:none}
+#coLab .coBodies button,#coLab .coSteps button{flex:none;height:30px;padding:0 11px;border-radius:999px;border:1px solid #24394a;background:#0e1a24;font-size:12px;white-space:nowrap;color:#9fb4c2}
+#coLab .coBodies button[aria-pressed=true]{background:#e8edf2;border-color:#e8edf2;color:#0a1118}
+#coLab .coSteps button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06201f;font-weight:600}
+#coLab .coSteps i{font-style:normal;opacity:.6}
+#coLab .coStage{flex:none;position:relative;height:38%;min-height:190px}
+#coLab canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#coLab .coRead{position:absolute;top:4px;inset-inline-start:8px;display:flex;flex-direction:column;gap:1px;font-size:10px;color:#9fb4c2;pointer-events:none;text-shadow:0 1px 3px #000}
+#coLab .coRead b{font-size:11.5px;color:#e6eef3}
+#coLab .coTime{flex:none;display:flex;align-items:center;gap:8px;padding:2px 10px}
+#coLab .coTime input{flex:1;min-width:0;accent-color:var(--mint)}
+#coLab .coTime output{font-size:11px;color:#9fb4c2;min-width:66px;text-align:center}
+#coLab .coTime button{height:32px;min-width:38px;padding:0 9px;border-radius:999px;border:1px solid #24394a;background:#0e1a24;font-size:12px}
+#coLab .coCard{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 14px;font-size:13.5px;line-height:1.9;overscroll-behavior:contain}
+#coLab .coCard b{color:#fff}
+#coLab .coBox{margin-top:10px;padding:8px 11px;border-radius:14px;background:#0e1a24;border:1px solid #1d3140}
+#coLab .coBox>b{display:block;font-size:12px;color:var(--mint)}
+#coLab .coBox p{margin:2px 0 0;font-size:12.8px;color:#c4d3dd}
+#coLab .coLive{margin-top:10px;padding:8px 11px;border-radius:14px;background:#10262b;border:1px solid #1f4a4a}
+#coLab .coEq{margin:8px 0;padding:8px 10px;border-radius:12px;background:#050a0f;font:12px/1.9 ui-monospace,monospace;text-align:left;overflow-x:auto;color:#cfe4f0}
+#coLab .coOl{margin:8px 0;padding-inline-start:20px}
+#coLab .coOl li{margin:5px 0}
+#coLab .coTb{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+#coLab .coTb th,#coLab .coTb td{padding:6px 3px;border-bottom:1px solid #1d3140;text-align:center}
+#coLab .coTb thead th{color:#9fb4c2;font-weight:600}
+#coLab .coNav{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #152533}
+#coLab .coNav button{height:36px;min-width:92px;border-radius:999px;border:1px solid #24394a;background:#0e1a24;font-size:12.5px}
+#coLab .coNav button[data-d="1"]{background:var(--mint);border-color:var(--mint);color:#06201f;font-weight:600}
+#coLab .coNav button:disabled{opacity:.3}
+#coLab .coNav span{font-size:11px;color:#7f95a4}
+@media(orientation:landscape){#coLab .coStage{height:auto;flex:1.2;min-height:110px}}
 #sk3Lab{position:fixed;z-index:61;left:0;right:0;bottom:0;background:#000033}#sk3Lab iframe{display:block;width:100%;height:100%;border:0}
 #coordBtn{border:1px solid #c79bffaa;background:#060b12d9}
 #coordBtn::before{content:'📐'}
@@ -928,15 +962,15 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
 <main>
   <section id="space">
     <nav id="views" aria-label="3D">
-      <button data-view="0"><i data-i="earth"></i><span data-t="earthTab"></span></button>
-      <button data-view="1" data-also="2"><i data-i="moon"></i><span data-t="moonTab"></span></button>
+      <button data-view="0" data-also="1 2"><i data-i="moon"></i><span data-t="moonTab"></span></button>
       <button data-view="5"><i data-i="sun"></i><span data-t="sunTab"></span></button>
       <button data-view="4"><i data-i="star"></i><span data-t="man"></span></button>
       <button data-view="3"><i data-i="dome"></i><span data-t="dome"></span></button>
+      <button id="coTab" type="button"><i style="font-style:normal">📐</i><span data-t="coTab"></span></button>
       <button id="qbTab" type="button"><i style="font-style:normal">🕋</i><span data-t="qibTab"></span></button>
       <button id="skTab" type="button"><i style="font-style:normal">🌌</i><span data-t="skTab"></span></button>
     </nav>
-    <div id="moonSeg" hidden><button type="button" data-moonmode="1"><span data-t="pair"></span></button><button type="button" data-moonmode="2"><span data-t="solo"></span></button></div>
+    <div id="moonSeg" hidden><button type="button" data-moonmode="0"><span data-t="earthTab"></span></button><button type="button" data-moonmode="1"><span data-t="pair"></span></button><button type="button" data-moonmode="2"><span data-t="solo"></span></button></div>
     <div id="manTime">
       <div class="mtRow">
         <button id="mtPlay"><i data-i="play"></i></button>
@@ -2317,7 +2351,7 @@ function paint(){
   requestAnimationFrame(requestPaint)
 }
 function paintRolled(){
-  if(document.getElementById('qbLab')||document.getElementById('snLab')||document.getElementById('skLab')||document.getElementById('sk3Lab'))return;
+  if(document.getElementById('qbLab')||document.getElementById('snLab')||document.getElementById('skLab')||document.getElementById('sk3Lab')||document.getElementById('coLab')){paintPending=false;return}
   if(!roll)return paintScene();
   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
   try{paintScene()}finally{ctx.restore()}
@@ -2465,7 +2499,7 @@ const words={
   eclNorth:['قطب البروج الشمالي','North ecliptic pole'],eclSouth:['قطب البروج الجنوبي','South ecliptic pole'],nadir:['النظير','Nadir'],
   vernal:['الاعتدال الربيعي','March equinox'],summerSol:['الانقلاب الصيفي','June solstice'],autumnEq:['الاعتدال الخريفي','September equinox'],winterSol:['الانقلاب الشتوي','December solstice'],
   qibTab:['القبلة','Qibla'],
-  skTab:['سماء 3D','Sky 3D'],
+  skTab:['سماء 3D','Sky 3D'],coTab:['الإحداثيات','Coordinates'],
   lsize:['حجم الأسماء','Label size'],lsize0:['عادي','Normal'],lsize1:['صغير','Small'],lsize2:['أصغر','Smaller'],
   optTrio:['البرج وما قبله وما بعده','Previous and next'],optSunM:['عرض منزلة الشمس','Show Sun’s mansion'],optMoonM:['عرض منزلة القمر','Show Moon’s mansion'],
   optSolo:['طالع الشمس فقط','Sun’s mansion only'],optFull:['البرج كامل','Whole constellation'],
@@ -2572,7 +2606,7 @@ function gridKey(){
 }
 function updateControls(){
   qiblaTabMark();
-  {const ms=$('moonSeg');if(ms){ms.hidden=!(state.mode===1||state.mode===2)||!!document.getElementById('qbLab')||!!document.getElementById('sk3Lab');ms.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.moonmode===state.mode))}}
+  {const ms=$('moonSeg');if(ms){ms.hidden=!(state.mode>=0&&state.mode<=2)||!!document.getElementById('qbLab')||!!document.getElementById('sk3Lab')||!!document.getElementById('coLab');ms.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.moonmode===state.mode))}}
   $('numbers').setAttribute('aria-pressed',state.numbers);gridKey();
   document.body.classList.toggle('celestial',state.mode===3);$('gridPanel').hidden=state.mode!==3;
   document.body.classList.toggle('mansions',state.mode===4);document.body.classList.toggle('ground',grounded());document.body.classList.toggle('fullfig',!!state.full);
@@ -3751,7 +3785,7 @@ $('lsRange').oninput=e=>{state.lsize=+e.target.value;updateControls();requestPai
 let tabShown=-1;
 function showTab(){
   if(tabShown===state.mode)return;
-  const v=$('views'),a=v.querySelector('[data-view="'+(state.mode===2?1:state.mode)+'"]');
+  const v=$('views'),a=v.querySelector('[data-view="'+(state.mode<3?0:state.mode)+'"]');
   if(!a||!a.offsetWidth)return;
   tabShown=state.mode;
   const r=a.getBoundingClientRect(),o=v.getBoundingClientRect();
@@ -4744,8 +4778,8 @@ function qiblaLab(){
   if(!here)zoom=fit();
   chips();loop()
 }
-function qiblaTabMark(){const qo=!!document.getElementById('qbLab'),so=!!document.getElementById('sk3Lab'),open=qo||so;$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?qo:b.id==='skTab'?so:(!open&&(+b.dataset.view===state.mode||+b.dataset.also===state.mode))))}
-function qiblaClose(){const o=document.getElementById('qbLab');if(o&&o._close)o._close();const s=document.getElementById('sk3Lab');if(s){s.remove();qiblaTabMark();requestPaint()}}
+function qiblaTabMark(){const qo=!!document.getElementById('qbLab'),so=!!document.getElementById('sk3Lab'),co=!!document.getElementById('coLab'),open=qo||so||co;$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?qo:b.id==='skTab'?so:b.id==='coTab'?co:(!open&&(+b.dataset.view===state.mode||(b.dataset.also||'').split(' ').includes(String(state.mode))))))}
+function qiblaClose(){const o=document.getElementById('qbLab');if(o&&o._close)o._close();const s=document.getElementById('sk3Lab');if(s){s.remove();qiblaTabMark();requestPaint()}const c=document.getElementById('coLab');if(c&&c._close)c._close()}
 // Sky 3D: the celestial-sphere model, as its own tab (a separate page in an iframe, told the place and the language)
 function sky3dLab(){
   qiblaClose();
@@ -4756,6 +4790,277 @@ function sky3dLab(){
   o.appendChild(f);document.body.appendChild(o);
   qiblaTabMark();const t=$('skTab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'})
 }
+// ───────── Sky coordinates, taught on a body the user picks: horizon frame, equatorial frame, the ecliptic and precession.
+function coordTab(){
+  qiblaClose();
+  const L=(a,b)=>english?b:a,sin=Math.sin,cos=Math.cos,PI=Math.PI,R2D=180/PI,
+    cl=(x,a,b)=>Math.max(a,Math.min(b,x)),md=(x,m)=>((x%m)+m)%m,
+    EPS=23.4364*D,PREC=50.29/3600;
+  const BODIES=[
+    ['Moon','🌙','القمر','Moon'],['Sun','☀️','الشمس','Sun'],['Mercury','☿','عطارد','Mercury'],['Venus','♀','الزهرة','Venus'],
+    ['Mars','♂','المريخ','Mars'],['Jupiter','♃','المشتري','Jupiter'],['Saturn','♄','زحل','Saturn'],
+    ['*','★','الشِّعرى اليمانية','Sirius',6.7525,-16.7161],['*','★','سهيل','Canopus',6.3992,-52.6957],
+    ['*','★','الجُدَي (القطبي)','Polaris',2.5303,89.2641],['*','★','الثريا','Pleiades',3.7914,24.1051],
+    ['*','★','الدبران','Aldebaran',4.5987,16.5093],['*','★','منكب الجوزاء','Betelgeuse',5.9195,7.4071],
+    ['*','★','رِجل الجوزاء','Rigel',5.2423,-8.2016],['*','★','قلب الأسد','Regulus',10.1395,11.9672],
+    ['*','★','السماك الأعزل','Spica',13.4199,-11.1613],['*','★','السماك الرامح','Arcturus',14.2610,19.1824],
+    ['*','★','قلب العقرب','Antares',16.4901,-26.4320],['*','★','النسر الواقع','Vega',18.6156,38.7837],
+    ['*','★','النسر الطائر','Altair',19.8464,8.8683]];
+  let bi=0,si=0,base=state.live?Date.now():state.at,off=0,play=false,year=new Date().getFullYear(),
+    yaw=.62,pitch=.42,zoom=1,raf=0,last=0,dirty=true,cardAt=0;
+  const phi=state.lat*D,obs=new A.Observer(state.lat,state.lon,0);
+  function at(ms,i){
+    const b=BODIES[i],t=new Date(ms);let name=b[0];
+    if(name==='*'){A.DefineStar(A.Body.Star1,b[4],b[5],1000);name=A.Body.Star1}
+    const e=A.Equator(name,t,obs,true,true),h=A.Horizon(t,obs,e.ra,e.dec,null),lst=md(A.SiderealTime(t)+state.lon/15,24);
+    return{ra:e.ra,dec:e.dec,az:h.azimuth,alt:h.altitude,lst,H:md(lst-e.ra+12,24)-12}
+  }
+  const hor=(az,alt)=>[cos(alt)*sin(az),cos(alt)*cos(az),sin(alt)];            // east, north, up
+  const equ=(ra,dec,lst)=>{const H=lst-ra;return[-cos(dec)*sin(H),cos(phi)*sin(dec)-sin(phi)*cos(dec)*cos(H),sin(phi)*sin(dec)+cos(phi)*cos(dec)*cos(H)]};
+  const ecl=(lam,lst)=>equ(Math.atan2(sin(lam)*cos(EPS),cos(lam)),Math.asin(sin(EPS)*sin(lam)),lst);
+  const n=(x,d=1)=>(x<0?'−':'')+Math.abs(x).toFixed(d),
+    deg=x=>'<bdi dir="ltr">'+n(x)+'°</bdi>',
+    hms=h=>{let m=Math.round(md(h,24)*60)%1440;return'<bdi dir="ltr">'+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m</bdi>'},
+    eq=s=>'<div class="coEq" dir="ltr">'+s+'</div>',
+    box=(ic,t,s)=>'<div class="coBox"><b>'+ic+' '+t+'</b><p>'+s+'</p></div>';
+  const bn=()=>L(BODIES[bi][2],BODIES[bi][3]),ltr=s=>'<bdi dir="ltr">'+s+'</bdi>';
+
+  const STEPS=[
+  {t:['أين أقف؟','Where am I?'],on:{mer:1,zen:1},body:p=>
+    L('أنت في المركز. القرص الأخضر هو <b>الأفق</b>، فوق رأسك <b>السمت</b> (Zenith)، وتحت قدميك <b>النظير</b> (Nadir)، و<b>خط الزوال</b> (Meridian) يقسم سماءك من الشمال إلى الجنوب مارًا فوق رأسك.',
+      'You are at the centre. The green disc is the <b>horizon</b>, the <b>zenith</b> is over your head, the <b>nadir</b> under your feet, and the <b>meridian</b> splits your sky from north to south through the zenith.')+
+    box('🫧',L('تشبيه','Analogy'),L('قبة زجاجية مقلوبة فوق طبق. كل واحد على الأرض يمشي ومعه قبته الخاصة.','A glass bowl turned over a plate. Everyone on Earth walks around under a bowl of their own.'))+
+    box('🌱',L('أصل الكلمة','Etymology'),L('Zenith من «سَمْت الرأس»: انتقلت إلى اللاتينية وقرأ النسّاخ حرف m على أنه ni. و Nadir من «النظير»: المقابل لك تمامًا.','Zenith is Arabic samt ar-ra’s, “the way over the head”; Latin scribes misread m as ni. Nadir is Arabic naẓīr, “the counterpart”.'))},
+  {t:['السمت · Azimuth','Azimuth'],on:{mer:1,azg:1,az:1},body:p=>
+    L('<b>كم ألفّ؟</b> نبدأ من الشمال ونلفّ مع عقارب الساعة على الأفق حتى نصير تحت الجرم (القوس الأزرق).<br>الشمال 0° · الشرق 90° · الجنوب 180° · الغرب 270°',
+      '<b>How far do I turn?</b> Start at north and turn clockwise along the horizon until you are under the body (blue arc).<br>N 0° · E 90° · S 180° · W 270°')+
+    '<div class="coLive">'+bn()+': '+ltr('Az = '+deg(p.az))+'</div>'+
+    box('🩺',L('حالة','Case'),L('مثل وصف موضع على صدر المريض «عند الساعة 4»: رقم واحد للاتجاه، ولا يقول شيئًا عن العمق أو الارتفاع.','Like “at 4 o’clock” on a clock-face description of a lesion: one number for direction, silent about height.'))+
+    box('🌱',L('أصل الكلمة','Etymology'),L('Azimuth من «السُّمُوت»: جمع سَمْت، أي الطرق والاتجاهات. وهو أخو كلمة Zenith.','From Arabic as-sumūt, “the ways”, plural of samt. A sibling of zenith.'))},
+  {t:['الارتفاع · Altitude','Altitude'],on:{mer:1,azg:1,az:1,alt:1,zen:1},body:p=>
+    L('<b>كم أرفع رأسي؟</b> الزاوية من الأفق إلى الجرم (القوس الأحمر).<br>الأفق 0° · فوق رأسك +90° · <b>أي رقم سالب يعني أنه تحت الأفق ولن تراه.</b>',
+      '<b>How far do I tilt up?</b> The angle from the horizon to the body (red arc).<br>Horizon 0° · overhead +90° · <b>negative means it is below the horizon.</b>')+
+    '<div class="coLive">'+bn()+': '+ltr('Alt = '+deg(p.alt))+' — '+(p.alt>0?L('فوق الأفق','above the horizon'):L('تحت الأفق الآن','below the horizon now'))+'</div>'+
+    box('✊',L('قِسه بيدك','Measure it'),L('قبضتك وذراعك ممدودة ≈ 10°. جرم ارتفاعه 40° يبعد عن الأفق نحو أربع قبضات.','A fist at arm’s length covers about 10°. A body at 40° is four fists up.'))+
+    box('🧠',L('للحفظ','Mnemonic'),L('«<b>لِفّ ثم ارفع</b>»: السمت لفّة جسمك، والارتفاع رفعة رأسك.','“<b>Turn, then tilt</b>”: azimuth turns your body, altitude tilts your head.'))},
+  {t:['الكرة السماوية','Celestial sphere'],on:{mer:1,axis:1,equ:1,path:1},body:p=>
+    L('مشكلة الرقمين السابقين أنهما يتغيران كل دقيقة، ومن مدينة إلى مدينة. فنمدّ محور الأرض حتى يثقب السماء في <b>القطب السماوي</b>، ونمدّ خط استوائها فيصير <b>الاستواء السماوي</b> (الأصفر).<br>ارتفاع القطب فوق أفقك = خط عرض مدينتك:',
+      'The last two numbers change every minute and from city to city. So we extend Earth’s axis until it pierces the sky at the <b>celestial pole</b>, and its equator until it becomes the <b>celestial equator</b> (yellow).<br>The pole’s altitude equals your latitude:')+
+    '<div class="coLive">'+ltr('φ = '+deg(state.lat))+' → '+L('ارتفاع القطب الشمالي','altitude of the north pole')+' = '+deg(state.lat)+'</div>'+
+    box('🎡',L('تشبيه','Analogy'),L('السماء عجلة تدور حول دبوس. الدبوس هو القطب، وكل جرم مسمار مثبت في العجلة يرسم دائرة حوله (الخط المنقط). اضغط ▶.','The sky is a wheel on a pin. The pin is the pole, and each body is a rivet tracing a circle around it (dotted). Press ▶.'))},
+  {t:['الميل · Declination','Declination'],on:{axis:1,equ:1,eqg:1,dec:1,path:1},body:p=>
+    L('<b>كم أنت شمال أو جنوب الاستواء السماوي؟</b> القوس البنفسجي. هو خط العرض نفسه لكن مطبوع على السماء.<br>من −90° إلى +90°. الشمس بين −23.4° و+23.4°، والقمر قد يصل إلى ±28.6°.',
+      '<b>How far north or south of the celestial equator?</b> The purple arc: latitude, printed on the sky.<br>−90° to +90°. The Sun stays within ±23.4°; the Moon can reach ±28.6°.')+
+    '<div class="coLive">'+bn()+': '+ltr('Dec (δ) = '+deg(p.dec))+' — '+(p.dec>=0?L('شمال','north'):L('جنوب','south'))+'</div>'+
+    box('🌱',L('أصل الكلمة','Etymology'),L('من اللاتينية declinare: أن ينحني مبتعدًا. (وأختها declension في النحو: ابتعاد الاسم عن صورته الأصلية، وهي كلمة أخرى.)','Latin declinare, “to bend away”. Its sister declension belongs to grammar and is a different word.'))},
+  {t:['المطلع المستقيم · RA','Right ascension'],on:{axis:1,equ:1,eqg:1,dec:1,ra:1,gam:1},body:p=>
+    L('<b>خط طول السماء.</b> صفره نقطة الاعتدال الربيعي ♈، ويُقاس <b>شرقًا</b> على الاستواء السماوي (القوس البرتقالي). وحدته الساعة لأن السماء ساعة دوّارة:',
+      '<b>Longitude on the sky.</b> Zero is the March equinox point ♈, counted <b>eastward</b> along the celestial equator (orange arc). It is measured in hours because the sky is a turning clock:')+
+    eq('360° ÷ 24h = 15° / h<br>1h = 15°,  1m = 15′')+
+    '<div class="coLive">'+bn()+': '+ltr('RA (α) = '+hms(p.ra)+' = '+deg(p.ra*15))+'</div>'+
+    box('🌱',L('أصل الكلمة','Etymology'),L('ascensio recta: «الطلوع القائم». لراصد على خط الاستواء تطلع السماء عموديةً على أفقه، فالنجوم ذات الـ RA الواحد تطلع معًا. ومنها «المطلع المستقيم».','Ascensio recta, “the upright rising”. For someone on the equator the sky rises at a right angle to the horizon, so stars with the same RA come up together.'))+
+    box('🧠',L('للحفظ','Mnemonic'),L('«<b>لِفّ ثم ارفع</b> لتعرف أين تنظر، و<b>طُلْ ثم مِلْ</b> لتعرف أين هو»: المطلع طوله، والميل عرضه.','“<b>Turn and tilt</b> tells you where to look; <b>run and rise from the equator</b> tells you where it lives.”'))},
+  {t:['دائرة البروج','The ecliptic'],on:{axis:1,equ:1,ecl:1,zod:1,gam:1},body:p=>
+    L('الخط الأخضر هو <b>طريق الشمس في سنة</b> بين النجوم، وهو مستوى مدار الأرض ممدودًا إلى السماء. يميل 23.4° عن الاستواء السماوي ويقطعه في الاعتدالين، ويبلغ أقصى بعده في الانقلابين. القمر والكواكب لا يبتعدون عنه إلا درجات.',
+      'The green line is the <b>Sun’s path through the stars in a year</b>: Earth’s orbital plane extended to the sky. It is tilted 23.4° to the celestial equator, crosses it at the equinoxes and is farthest at the solstices. The Moon and planets stay within a few degrees of it.')+
+    box('🌱',L('أصل الكلمة','Etymology'),L('Ecliptic من اليونانية ekleiptikos: «خط الكسوف»، لأن الكسوف والخسوف لا يقعان إلا والقمر عنده. وهو <b>دائرة عظمى</b>: يشترك مع ellipse في جذر قديم (leipein، أن ينقص) لكنه لم يُسمَّ لأنه بيضاوي.','From Greek ekleiptikos, “of eclipses”: they only happen when the Moon is near it. It is a <b>great circle</b>. It shares a root with ellipse, but it is not named for being oval.'))+
+    box('🩺',L('للتمييز','Differential'),L('مسار الشمس <b>اليومي</b> (الخط المنقط، من دوران الأرض) شيء، ومسارها <b>السنوي</b> (الأخضر، من دورانها حول الشمس) شيء آخر. مثل نبض القلب ومنحنى النمو: كلاهما حركة، وزمنهما مختلف.','The Sun’s <b>daily</b> path (Earth spinning) and its <b>yearly</b> path (Earth orbiting) are different things, like a heartbeat and a growth curve.'))},
+  {t:['المعادلة','The equation'],on:{mer:1,zen:1,axis:1,equ:1,az:1,alt:1,dec:1,ha:1,tri:1},body:p=>{
+    const de=p.dec*D,H=p.H*15*D,a=sin(phi)*sin(de),b=cos(phi)*cos(de)*cos(H);
+    return L('كيف يحسب هاتفك أين ينظر؟ ثلاث نقاط ترسم مثلثًا على الكرة: <b>القطب</b> و<b>السمت</b> و<b>الجرم</b>.',
+      'How does your phone know where to point? Three points make a triangle on the sphere: <b>pole</b>, <b>zenith</b>, <b>body</b>.')+
+    '<ol class="coOl"><li>'+L('القطب ← السمت','pole → zenith')+' = <bdi dir="ltr">90° − φ</bdi></li><li>'+L('القطب ← الجرم','pole → body')+' = <bdi dir="ltr">90° − δ</bdi></li><li>'+L('السمت ← الجرم','zenith → body')+' = <bdi dir="ltr">90° − h</bdi></li><li>'+L('الزاوية عند القطب = الزاوية الساعية H: كم مضى منذ عبر الجرم خط زوالك','the angle at the pole is the hour angle H: time since the body crossed your meridian')+'</li></ol>'+
+    L('قانون جيب التمام الكروي على هذا المثلث:','Spherical law of cosines on that triangle:')+
+    eq('cos(90−h) = cos(90−φ)·cos(90−δ) + sin(90−φ)·sin(90−δ)·cos H')+
+    L('وبما أن <bdi dir="ltr">cos(90−x) = sin x</bdi>:','and since cos(90−x) = sin x:')+
+    eq('<b>sin h = sinφ·sinδ + cosφ·cosδ·cos H</b>')+
+    '<div class="coLive">'+bn()+' '+L('الآن','now')+eq('H = LST − α = '+n(p.lst,2)+'h − '+n(p.ra,2)+'h = '+n(p.H,2)+'h<br>sin h = '+n(a,3)+' + ('+n(b,3)+') = '+n(a+b,3)+'<br>h = <b>'+n(Math.asin(cl(a+b,-1,1))*R2D)+'°</b>')+L('محرك الفلك في البرنامج يقول: ','The app’s astronomy engine says: ')+deg(p.alt)+'</div>'+
+    box('💡',L('اقرأها هكذا','Read it like this'),L('الحد الأول <b>baseline</b> ثابت طوال اليوم (مدينتك × ميل الجرم)، والثاني <b>موجة</b> تعلو وتهبط مع cos H. بالضبط مثل ضغط الدم: mean ثابت وفوقه pulse.','The first term is a <b>baseline</b> for the day (your city × its declination); the second is a <b>wave</b> riding on cos H. Like blood pressure: a mean, with a pulse on top.'))}},
+  {t:['مَن يتغير؟','What changes?'],on:{mer:1,axis:1,equ:1,azg:1,eqg:1,az:1,alt:1,dec:1,ra:1,gam:1,path:1},body:p=>{
+    const q=at(base+off*6e4+108e5,bi),r=at(base+off*6e4+864e5,bi),
+      row=(k,f,g)=>'<tr><th>'+k+'</th><td>'+f(p[g])+'</td><td>'+f(q[g])+'</td><td>'+f(r[g])+'</td></tr>';
+    return L('الشبكة الزرقاء (الأفق) مسمّرة في أرضك، والبنفسجية (الاستوائية) مسمّرة في النجوم. اضغط ▶ وراقب أيهما يدور.',
+      'The blue grid is nailed to your ground, the purple one to the stars. Press ▶ and watch which one turns.')+
+    '<table class="coTb"><thead><tr><th>'+bn()+'</th><th>'+L('الآن','now')+'</th><th><bdi dir="ltr">+3h</bdi></th><th><bdi dir="ltr">+24h</bdi></th></tr></thead><tbody>'+
+    row('Az',deg,'az')+row('Alt',deg,'alt')+row('RA',hms,'ra')+row('Dec',deg,'dec')+'</tbody></table>'+
+    box('🎯',L('توقّع قبل أن تنظر','Predict first'),L('اختر <b>الشِّعرى</b> ثم <b>القمر</b>. أيهما يتغير الـ RA عنده بعد 24 ساعة؟ ولماذا؟ ثم اختر <b>الجُدَي</b> واسأل: لماذا لا يكاد يتحرك أصلًا؟','Pick <b>Sirius</b>, then the <b>Moon</b>. Whose RA changes in 24 hours, and why? Then pick <b>Polaris</b>: why does it barely move at all?'))}},
+  {t:['لماذا يزحف الصفر؟','Why zero drifts'],on:{axis:1,equ:1,ecl:1,prec:1},body:p=>{
+    const lam=md(-PREC*(year-2000),360),where=lam>=29.1&&lam<53.5?L('الحمل','Aries'):lam>=53.5&&lam<90?L('الثور','Taurus'):lam>=327.9&&lam<351.6?L('الدلو','Aquarius'):L('الحوت','Pisces');
+    return L('محور الأرض يترنح مثل نحلة تتباطأ، دورة كل نحو 25,800 سنة. <b>مقدار الميل يبقى قريبًا من 23.4°، والذي يتغير هو اتجاهه.</b> فتنزلق نقطة ♈ بين النجوم 50.3 ثانية قوسية كل سنة. حرّك السنة:',
+      'Earth’s axis wobbles like a slowing top, once in about 25,800 years. <b>The tilt stays near 23.4°; it is the direction that changes.</b> So the ♈ point slides against the stars by 50.3″ a year. Drag the year:')+
+    '<div class="coLive">'+L('سنة ','Year ')+'<bdi>'+(year<=0?(1-year)+L(' ق.م',' BC'):year+L(' م',' AD'))+'</bdi> ← '+L('نقطة الاعتدال الربيعي في كوكبة <b>','the March equinox point is in <b>')+where+'</b></div>'+
+    eq('50.29″/yr → 1° ≈ 72 yr → 30° ≈ 2,150 yr')+
+    box('💡',L('المفاجأة','The twist'),L('لهذا يُكتب مع أي RA و Dec تاريخ مرجعي (مثل J2000). رقم بلا epoch مثل قراءة potassium بلا وقت السحب.','This is why catalogue coordinates carry an epoch such as J2000. An RA without an epoch is a potassium level without a draw time.'))}},
+  {t:['فخاخ شائعة','Common traps'],on:{mer:1,axis:1,equ:1,ecl:1},body:p=>
+    '<ol class="coOl">'+
+    [L('<b>السمت والارتفاع ينقلبان</b> في شروح كثيرة. السمت هو اللفّة على الأفق (0–360°)، والارتفاع هو الصعود عنه (−90 إلى +90°).','<b>Azimuth and altitude get swapped.</b> Azimuth goes around the horizon (0–360°); altitude goes up from it (−90 to +90°).'),
+     L('<b>Altitude ليس Latitude.</b> الأول ارتفاع جرم في السماء، والثاني موقعك أنت على الأرض.','<b>Altitude is not latitude.</b> One is a body’s height in your sky, the other is your place on Earth.'),
+     L('<b>الميل شمال/جنوب</b> وليس شرق/غرب. الشرق والغرب شغل المطلع المستقيم.','<b>Declination is north/south</b>, not east/west. East/west is right ascension’s job.'),
+     L('<b>المبادرة ليست تغيرًا في مقدار الميل.</b> هي تغير في اتجاه المحور.','<b>Precession is not a change in the amount of tilt.</b> It is a change in the axis’s direction.'),
+     L('<b>دائرة البروج ليست بيضاوية.</b> هي دائرة عظمى مائلة، وتبدو بيضاوية عندما ترسمها من الجانب.','<b>The ecliptic is not an oval.</b> It is a tilted great circle that looks oval from the side.'),
+     L('<b>Midheaven ليس برج الثور.</b> هو تقاطع دائرة البروج مع خط زوالك، ويتغير كل دقائق. أعلى نقطة ثابتة في دائرة البروج هي الانقلاب الصيفي.','<b>The midheaven is not Taurus.</b> It is where the ecliptic crosses your meridian and it changes by the minute. The fixed northernmost point is the June solstice.')
+    ].map(x=>'<li>'+x+'</li>').join('')+'</ol>'}
+  ];
+
+  if(at(base,0).alt<12){let best=1e9;for(let m=-720;m<=720;m+=10){const d=Math.abs(at(base+m*6e4,0).alt-40)+Math.abs(m)/400;if(d<best){best=d;off=m}}}
+  const o=document.createElement('div');o.id='coLab';o.dir=english?'ltr':'rtl';
+  o.style.top=Math.max(0,Math.round($('views').getBoundingClientRect().bottom))+'px';
+  o.innerHTML='<div class="coBodies"></div>'+
+   '<div class="coStage"><canvas></canvas><div class="coRead"></div></div>'+
+   '<div class="coTime"><button type="button" class="coPlay"></button><input type="range"><output></output><button type="button" class="coNow">'+L('الآن','Now')+'</button></div>'+
+   '<div class="coSteps"></div><div class="coCard"></div>'+
+   '<div class="coNav"><button type="button" data-d="-1">'+L('السابق','Back')+'</button><span dir="ltr"></span><button type="button" data-d="1">'+L('التالي','Next')+'</button></div>';
+  document.body.appendChild(o);
+  for(const ev of ['keydown','wheel'])o.addEventListener(ev,e=>e.stopPropagation());
+  const q=s=>o.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),sl=q('input'),card=q('.coCard');
+  o._close=()=>{cancelAnimationFrame(raf);ro&&ro.disconnect();o.remove();qiblaTabMark();requestPaint()};
+  q('.coBodies').innerHTML=BODIES.map((b,i)=>'<button type="button" data-b="'+i+'">'+b[1]+' '+L(b[2],b[3])+'</button>').join('');
+  q('.coSteps').innerHTML=STEPS.map((s,i)=>'<button type="button" data-s="'+i+'"><i>'+(i+1)+'</i> '+L(s.t[0],s.t[1])+'</button>').join('');
+  const prec=()=>!!STEPS[si].on.prec;
+  function controls(){
+    o.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===bi));
+    o.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===si));
+    sl.min=prec()?-2500:-720;sl.max=prec()?3000:720;sl.step=prec()?10:1;sl.value=prec()?year:off;
+    q('.coPlay').textContent=play?'❚❚':'▶';
+    q('.coNav span').textContent=(si+1)+' / '+STEPS.length;
+    q('[data-d="-1"]').disabled=si===0;q('[data-d="1"]').disabled=si===STEPS.length-1;
+  }
+  function text(){
+    const ms=base+off*6e4,p=at(ms,bi),d=new Date(ms);
+    card.innerHTML=STEPS[si].body(p);
+    q('.coTime output').textContent=prec()?String(year):d.getDate()+'/'+(d.getMonth()+1)+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    q('.coRead').innerHTML='<b>'+bn()+'</b>'+[['Az',deg(p.az)],['Alt',deg(p.alt)],['RA',hms(p.ra)],['Dec',deg(p.dec)]].map(x=>'<span dir="ltr">'+x[0]+' '+x[1]+'</span>').join('');
+    cardAt=performance.now();
+  }
+  function draw(){
+    const bx=cv.getBoundingClientRect(),dpr=Math.min(2.5,devicePixelRatio||1),W0=bx.width,H0=bx.height;if(!W0||!H0)return;
+    if(cv.width!==Math.round(W0*dpr)||cv.height!==Math.round(H0*dpr)){cv.width=Math.round(W0*dpr);cv.height=Math.round(H0*dpr)}
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W0,H0);
+    const S=Math.min(W0*.43,H0*.43)*zoom,cx=W0/2,cy=H0/2,
+      C=[cos(pitch)*sin(yaw),-cos(pitch)*cos(yaw),sin(pitch)],Rt=[cos(yaw),sin(yaw),0],U=[-sin(pitch)*sin(yaw),sin(pitch)*cos(yaw),cos(pitch)],
+      dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],P=v=>({x:cx+S*dt(v,Rt),y:cy-S*dt(v,U),z:dt(v,C)});
+    const on=STEPS[si].on,p=at(base+off*6e4,bi),lst=p.lst*15*D,ra=p.ra*15*D,de=p.dec*D,az=p.az*D,al=p.alt*D,H=p.H*15*D;
+    const line=(f,k,col,w,dash)=>{
+      let prev=P(f(0));
+      for(let i=1;i<=k;i++){const cur=P(f(i/k)),front=prev.z+cur.z>=0;
+        g.beginPath();g.moveTo(prev.x,prev.y);g.lineTo(cur.x,cur.y);
+        g.globalAlpha=front?1:.26;g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();prev=cur}
+      g.globalAlpha=1;g.setLineDash([]);
+    };
+    const tag=(v,t,col,size,dx,dy)=>{const s=P(v);g.globalAlpha=s.z>=-.05?1:.4;g.font='600 '+(size||11)+'px Plex,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.lineWidth=3;g.strokeStyle='#08111acc';g.lineJoin='round';g.strokeText(t,s.x+(dx||0),s.y+(dy||0));g.fillStyle=col;g.fillText(t,s.x+(dx||0),s.y+(dy||0));g.globalAlpha=1};
+    const dot=(v,r,col)=>{const s=P(v);g.beginPath();g.arc(s.x,s.y,r,0,2*PI);g.fillStyle=col;g.fill()};
+    // the sphere and the ground
+    const sh=g.createRadialGradient(cx-S*.35,cy-S*.4,S*.05,cx,cy,S);sh.addColorStop(0,'#1c3246');sh.addColorStop(1,'#0a141f');
+    g.beginPath();g.arc(cx,cy,S,0,2*PI);g.fillStyle=sh;g.fill();g.strokeStyle='#4b6a80';g.lineWidth=1;g.stroke();
+    g.beginPath();for(let i=0;i<=90;i++){const s=P(hor(i/90*2*PI,0));i?g.lineTo(s.x,s.y):g.moveTo(s.x,s.y)}
+    g.fillStyle='rgba(54,150,100,.24)';g.fill();
+    line(t=>hor(t*2*PI,0),96,'#5fc08f',1.3);
+    if(on.azg){
+      for(const a of [30,60])line(t=>hor(t*2*PI,a*D),72,'#4f8fd055',.8);
+      for(let a=0;a<360;a+=30)line(t=>hor(a*D,t*PI/2),24,'#4f8fd055',.8);
+    }
+    if(on.eqg){
+      for(const b of [-60,-30,30,60])line(t=>equ(t*2*PI,b*D,lst),72,'#a98ae055',.8);
+      for(let h=0;h<24;h+=2)line(t=>equ(h*15*D,(t-.5)*PI,lst),36,'#a98ae055',.8);
+    }
+    if(on.mer)line(t=>[0,cos(t*2*PI),sin(t*2*PI)],96,'#8fb3c999',1);
+    if(on.equ)line(t=>equ(t*2*PI,0,lst),96,'#e9c45f',1.5);
+    if(on.ecl){
+      line(t=>ecl(t*2*PI,lst),120,'#63d6a0',1.6);
+      if(prec()){
+        const sh2=PREC*(year-2000);
+        [[29.1,53.5,'#ff9b7a','الحمل','Aries'],[-8.4,29.1,'#6ec3ff','الحوت','Pisces'],[-32.1,-8.4,'#d6a0ff','الدلو','Aquarius'],[53.5,90,'#ffd36a','الثور','Taurus']].forEach(c=>{
+          line(t=>ecl((c[0]+t*(c[1]-c[0])+sh2)*D,lst),24,c[2],5);
+          tag(ecl(((c[0]+c[1])/2+sh2)*D,lst),L(c[3],c[4]),c[2],11,0,-15)});
+        dot(ecl(0,lst),6,'#fff');tag(ecl(0,lst),'♈ 0h','#fff',12,0,18);
+      }
+    }
+    if(on.zod){
+      [[10,'الحوت','Psc'],[41,'الحمل','Ari'],[72,'الثور','Tau'],[104,'الجوزاء','Gem'],[128,'السرطان','Cnc'],[156,'الأسد','Leo'],[196,'العذراء','Vir'],[229,'الميزان','Lib'],[247,'العقرب','Sco'],[283,'القوس','Sgr'],[313,'الجدي','Cap'],[340,'الدلو','Aqr']]
+        .forEach(z=>tag(ecl(z[0]*D,lst),L(z[1],z[2]),'#9fe6c4',9.5));
+      for(const k of [90,270])dot(ecl(k*D,lst),4,'#63d6a0');
+      dot(ecl(PI,lst),4,'#63d6a0');
+    }
+    if(on.gam){dot(equ(0,0,lst),5,'#ffb454');tag(equ(0,0,lst),'♈','#ffb454',15,0,-15)}
+    if(on.axis){
+      const np=equ(0,PI/2,lst);
+      line(t=>np.map(x=>x*(2.3*t-1.15)),40,'#e9c45f99',1,[4,4]);
+      dot(np,4,'#e9c45f');tag(np.map(x=>x*1.2),L('القطب الشمالي','North pole'),'#e9c45f',10);
+    }
+    if(on.path)line(t=>equ(t*2*PI,de,lst),96,'#ffffff8c',1,[2,4]);
+    if(on.zen){
+      line(t=>[0,0,2.2*t-1.1],30,'#8fb3c977',1,[3,4]);
+      tag([0,0,1.17],L('السمت','Zenith'),'#cfe4f0',10.5);tag([0,0,-1.17],L('النظير','Nadir'),'#cfe4f0',10.5);
+    }
+    const B=hor(az,al);
+    if(on.tri){
+      const np=equ(0,PI/2,lst),Z=[0,0,1],arc=(a,b)=>t=>{const c=cl(dt(a,b),-1,1),w=Math.acos(c);if(w<1e-4)return a;const s=sin(w);return a.map((x,i)=>(sin((1-t)*w)*x+sin(t*w)*b[i])/s)};
+      line(arc(np,Z),36,'#ffffffcc',1.3);line(arc(np,B),48,'#ffffffcc',1.3);line(arc(Z,B),48,'#ffffffcc',1.3);
+    }
+    if(on.az){line(t=>hor(t*az,0),72,'#3fa0ff',3.5);tag(hor(az/2,0),'Az '+n(p.az,0)+'°','#7cc0ff',11,0,16)}
+    if(on.alt){line(t=>hor(az,t*al),48,'#ff5a5f',3.5);tag(hor(az,al/2),'Alt '+n(p.alt,0)+'°','#ff9295',11,30,0)}
+    if(on.dec){line(t=>equ(ra,t*de,lst),48,'#b78cff',3.5);tag(equ(ra,de/2,lst),'δ '+n(p.dec,0)+'°','#cdb0ff',11,-28,0)}
+    if(on.ra){line(t=>equ(t*ra,0,lst),96,'#ff9f43',3.5);tag(equ(ra/2,0,lst),'α '+n(p.ra)+'h','#ffbd7a',11,0,16)}
+    if(on.ha){line(t=>equ(lst-t*H,0,lst),72,'#ff6fb5',3.5);tag(equ(lst-H/2,0,lst),'H '+n(p.H)+'h','#ff9ccd',11,0,16)}
+    // the observer and the compass letters
+    const f0=P([0,0,0]),f1=P([0,0,.2]);
+    g.strokeStyle='#eef6fa';g.lineWidth=1.6;g.lineCap='round';
+    const hh=Math.max(9,f0.y-f1.y);
+    g.beginPath();g.moveTo(f0.x-hh*.28,f0.y);g.lineTo(f0.x,f0.y-hh*.42);g.lineTo(f0.x+hh*.28,f0.y);g.moveTo(f0.x,f0.y-hh*.42);g.lineTo(f0.x,f0.y-hh*.78);g.moveTo(f0.x-hh*.32,f0.y-hh*.58);g.lineTo(f0.x+hh*.32,f0.y-hh*.58);g.stroke();
+    g.beginPath();g.arc(f0.x,f0.y-hh*.95,hh*.17,0,2*PI);g.fillStyle='#eef6fa';g.fill();
+    [[0,'ش','N'],[90,'ق','E'],[180,'ج','S'],[270,'غ','W']].forEach(c=>tag(hor(c[0]*D,0).map(x=>x*1.11),L(c[1],c[2]),c[0]?'#bfe8d3':'#ff8d8d',12));
+    if(!prec()){
+      const s=P(B),b=BODIES[bi],col=b[0]==='Sun'?'#ffcf4a':b[0]==='Moon'?'#e8edf2':b[0]==='*'?'#bfe0ff':'#ffc58f';
+      g.beginPath();g.moveTo(f0.x,f0.y);g.lineTo(s.x,s.y);g.strokeStyle='#ffffff40';g.lineWidth=1;g.stroke();
+      const gl=g.createRadialGradient(s.x,s.y,1,s.x,s.y,22);gl.addColorStop(0,col+'aa');gl.addColorStop(1,col+'00');
+      g.globalAlpha=s.z>=0?1:.55;g.beginPath();g.arc(s.x,s.y,22,0,2*PI);g.fillStyle=gl;g.fill();
+      g.beginPath();g.arc(s.x,s.y,7,0,2*PI);g.fillStyle=col;g.fill();g.globalAlpha=1;
+      tag(B,L(b[2],b[3]),'#fff',11.5,0,-19);
+    }
+  }
+  function frame(now){
+    if(!o.isConnected)return;
+    if(play){
+      const dtm=Math.min(80,now-(last||now));
+      if(prec()){year+=dtm*.35;if(year>3000)year=-2500;year=Math.round(year)}
+      else{off+=dtm*.09;if(off>720)off-=1440}
+      sl.value=prec()?year:off;dirty=true;
+      if(now-cardAt>220)text();
+    }
+    last=now;
+    if(dirty){dirty=false;draw()}
+    raf=requestAnimationFrame(frame);
+  }
+  function go(i){
+    const was=prec();si=cl(i,0,STEPS.length-1);if(was!==prec())play=false;
+    controls();text();card.scrollTop=0;dirty=true;
+    const b=o.querySelector('[data-s="'+si+'"]');if(b&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'});
+  }
+  o.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.b!==undefined){bi=+b.dataset.b;controls();text();dirty=true}
+    else if(b.dataset.s!==undefined)go(+b.dataset.s);
+    else if(b.dataset.d!==undefined)go(si+ +b.dataset.d);
+    else if(b.classList.contains('coPlay')){play=!play;controls();text()}
+    else if(b.classList.contains('coNow')){play=false;base=Date.now();off=0;year=new Date().getFullYear();controls();text();dirty=true}
+  });
+  sl.oninput=()=>{play=false;if(prec())year=+sl.value;else off=+sl.value;q('.coPlay').textContent='▶';text();dirty=true};
+  const pts=new Map();
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+  cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===2){const ot=[...pts].find(x=>x[0]!==e.pointerId)[1],d0=Math.hypot(p[0]-ot[0],p[1]-ot[1]),d1=Math.hypot(e.clientX-ot[0],e.clientY-ot[1]);if(d0>1)zoom=cl(zoom*d1/d0,.7,2.6)}
+    else{yaw-=(e.clientX-p[0])*.009;pitch=cl(pitch+(e.clientY-p[1])*.007,-1.5,1.5)}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);dirty=true};
+  cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId)};
+  const ro='ResizeObserver' in window?new ResizeObserver(()=>{dirty=true}):null;if(ro)ro.observe(cv);
+  go(0);
+  {const ms=$('moonSeg');if(ms)ms.hidden=true}
+  o.style.top=Math.max(0,Math.round($('views').getBoundingClientRect().bottom))+'px';
+  qiblaTabMark();const tb=$('coTab');if(tb&&tb.scrollIntoView)tb.scrollIntoView({inline:'center',block:'nearest'});
+  raf=requestAnimationFrame(frame);
+}
+$('coTab').onclick=()=>coordTab();
 // ───────── Sun and time: the day as a curve, the year as a map, and the almanac table.
 function sunLab(){
   const L=(a,b)=>english?b:a,obs=getObs(state.lat,state.lon),H1=36e5,Ob=new A.Observer(state.lat,state.lon,0);
