@@ -699,6 +699,27 @@ html #skyCard[dir=rtl] .scE,html #skyCard[dir=rtl] .scD{justify-self:end}
 #wTip span{font-size:11.5px;line-height:1.7}
 #hereNote{pointer-events:none}
 #skyCard{bottom:50px}
+#starPanel{position:absolute;z-index:6;left:50px;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:14px;background:#060b12ee;border:1px solid #9fc2ff66;box-shadow:0 6px 18px #0009}
+#starPanel[hidden]{display:none}
+#starPanel button{min-height:0;padding:8px 12px;border-radius:10px;border:0;background:transparent;color:#cfe0ff;font:600 12px Plex,Arial,sans-serif;white-space:nowrap;text-align:start;cursor:pointer}
+#starPanel button[aria-pressed=true]{background:#9fc2ff;color:#0b1730}
+
+#latBtn{border:1px solid #59e6cfaa;background:#060b12d9;color:#9fe0d0}
+#latBtn::before{content:'';display:block;width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 9h18M3 15h18'/%3E%3Cpath d='M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 9h18M3 15h18'/%3E%3Cpath d='M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#latBtn[aria-pressed=true]{background:#59e6cf33;border-color:#59e6cf}
+#latCard{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);width:min(340px,94%);box-sizing:border-box;padding:12px 12px 10px;border-radius:20px;background:linear-gradient(180deg,#0e1a24f2,#070d14f5);border:1px solid #59e6cf44;box-shadow:0 14px 40px #000a,inset 0 1px 0 #ffffff14;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#dff4ee;font-family:Plex,Arial,sans-serif;touch-action:none}
+#latCard[hidden]{display:none}
+#latCard .lcTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+#latCard .lcTop b{font-size:12px;font-weight:600;letter-spacing:.2px;color:#9fe0d0}
+#latCard .lcVal{font:600 19px ui-monospace,Menlo,Consolas,monospace;padding:3px 12px;border-radius:12px;background:#59e6cf1a;border:1px solid #59e6cf55;color:#eafff9;direction:ltr;min-width:96px;text-align:center}
+#latCard .lcX{width:26px;height:26px;border-radius:99px;border:0;background:#ffffff14;color:#cfe0ea;font-size:12px;cursor:pointer}
+#latCard canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:12px;touch-action:none}
+#latCard .lcRow{display:flex;gap:6px;margin-top:9px;align-items:center;justify-content:center;flex-wrap:wrap}
+#latCard .lcRow button{min-height:0;padding:6px 10px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff0d;color:#cfe3ea;font:600 11px Plex,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+#latCard .lcRow button:active{background:#59e6cf40}
+#latCard .lcRow .lcOk{background:#59e6cf;color:#06251f;border-color:#59e6cf}
+#latCard .lcRow button:disabled{opacity:.4}
+#latCard .lcNote{margin:8px 2px 0;font-size:11px;line-height:1.7;color:#a9c4cc;text-align:center}
 #consSet{position:absolute;z-index:4;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:99px;background:#060b12d9;border:1px solid #d7a6ff66}
 #consSet button{min-height:0;padding:6px 11px;border-radius:99px;border:0;background:transparent;color:#d7a6ff;font:600 11px Plex,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 #consSet button[aria-pressed=true]{background:#d7a6ff;color:#1b0d2e}
@@ -937,6 +958,7 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
         <button data-opt="solo"><span data-t="optSolo"></span></button>
         <button data-opt="full"><span data-t="optFull"></span></button>
         <button data-opt="trio"><span data-t="optTrio"></span></button>
+        <button data-opt="both"><span data-t="optBoth"></span></button>
       </div>
       <div class="mtSpeeds" dir="ltr">
         <button data-rate="1">1h/s</button><button data-rate="3">3h/s</button><button data-rate="6">6h/s</button><button data-rate="12">12h/s</button><button data-rate="24">1d/s</button>
@@ -950,8 +972,7 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
       <div class="mtRates" dir="ltr" role="group">
         <button data-speed="0">1h/s</button><button data-speed="1">1d/s</button><button data-speed="2">7d/s</button><button data-speed="3">30d/s</button>
       </div>
-      <button id="mtLabels"><span></span></button>
-      <label class="mtSize"><small data-t="lsize"></small><input type="range" id="lsRange" min="70" max="130" step="2"><output id="lsVal" dir="ltr"></output></label>
+            <label class="mtSize"><small data-t="lsize"></small><input type="range" id="lsRange" min="60" max="130" step="2"><output id="lsVal" dir="ltr"></output></label>
   <section id="time">
     <div class="timeRow">
       <button id="now"><i data-i="now"></i><span data-t="now"></span></button>
@@ -2445,7 +2466,7 @@ const words={
   qibTab:['القبلة','Qibla'],
   skTab:['سماء 3D','Sky 3D'],
   lsize:['حجم الأسماء','Label size'],lsize0:['عادي','Normal'],lsize1:['صغير','Small'],lsize2:['أصغر','Smaller'],
-  optTrio:['البرج وما قبله وما بعده','Previous and next'],
+  optTrio:['البرج وما قبله وما بعده','Previous and next'],optBoth:['منزلة القمر والشمس الحاليتان معاً','Current Moon and Sun mansions together'],
   optSolo:['طالع الشمس فقط','Sun’s mansion only'],optFull:['البرج كامل','Whole constellation'],
   pov0:['من مكاني','From where I stand'],pov1:['الكرة السماوية','Celestial sphere'],pov2:['من الفضاء','From space'],
   miWhat:['ما معنى «طالع اليوم»؟','What is “today’s mansion”?'],
@@ -2554,7 +2575,7 @@ function updateControls(){
   $('numbers').setAttribute('aria-pressed',state.numbers);gridKey();
   document.body.classList.toggle('celestial',state.mode===3);$('gridPanel').hidden=state.mode!==3;
   document.body.classList.toggle('mansions',state.mode===4);document.body.classList.toggle('ground',grounded());document.body.classList.toggle('fullfig',!!state.full);
-  if(state.solo)state.full=state.trio=0;else if(state.full)state.trio=0;
+  if(state.solo||state.both)state.full=state.trio=0;else if(state.full)state.trio=0;
   document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',!!state[b.dataset.opt]));$('manPanel').hidden=state.mode!==4;
   document.querySelectorAll('[data-mgrid]').forEach(b=>b.setAttribute('aria-pressed',!!(state.mgrid&+b.dataset.mgrid)));
   mansionCard();sunPanel();
@@ -2609,7 +2630,7 @@ function save(){
   if(!native)return;
   const p=new URLSearchParams({native:1,lang:english?'en':'ar',lat:initial.lat,lon:initial.lon,at:initial.at,
     siteLat:state.lat,siteLon:state.lon,time:state.at,live:state.live?1:0,mode:state.mode,yaw:state.yaw,
-    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,here:state.here?1:0,cons:state.cons?1:0,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
+    pitch:state.pitch,zoom:state.zoom,labels:state.labels?1:0,numbers:state.numbers?1:0,speed:state.speed,grid:state.grid,measure:state.measure,mgrid:state.mgrid,view:state.view,lsize:state.lsize,both:state.both?1:0,here:state.here?1:0,cons:state.cons?1:0,trio:state.trio,more:state.more,solo:state.solo,full:state.full,shift:mansionShift});
   try{history.replaceState(null,'','#'+p)}catch(e){}
 }
 function reset(mode=state.mode){roll=0;
@@ -3056,7 +3077,7 @@ function mansionSky(cam,quick){
       }
     }
     MDIR.forEach((grp,i)=>{
-      if((state.solo&&i!==f.i)||(!starsOn&&i!==f.i&&i!==FL(f)&&i!==sel))return;
+      if(!only(i)||(!starsOn&&i!==f.i&&i!==FL(f)&&i!==sel))return;
       if((dot(MCEN[i],cam[2])>=0)!==front)return;
       const color=i===f.i?'#ffd166':i===FL(f)?'#8fc7ff':i===sel?'#a0cfc5':'#cdbdff',
         hot=i===f.i||i===FL(f)||i===sel,pts=grp.map(s=>at(s.v)),dim=front?1:.33;
@@ -3154,7 +3175,7 @@ function mansionSky(cam,quick){
   if(state.full){const n=figureIndex(sel),p=at(FIG[n].c);if(p.z>-.3)tag(p,FIG[n].name[english?1:0],'#e3edff',small?13:15)}
   const farHits=[];
   for(const i of order){
-    if(state.solo&&i!==f.i)continue;
+    if(!only(i))continue;
     const p=at(MCEN[i]),hot=i===f.i||i===FL(f)||i===sel;
     if(p.z<(hot?-.15:.22)){farHits.push({x:p.x,y:p.y,r:15,man:i});continue}
     targets.push({x:p.x,y:p.y,r:17,man:i});
@@ -3164,7 +3185,7 @@ function mansionSky(cam,quick){
   }
   // Every star of a mansion is also a tap target, on the outer (near) surface as well as the inner (far) one;
   // the far ones are added last so a near star always wins when two overlap.
-  MDIR.forEach((grp,i)=>{if(state.solo&&i!==f.i)return;
+  MDIR.forEach((grp,i)=>{if(!only(i))return;
     const hot=i===f.i||i===FL(f)||i===sel,put=(v,ix)=>{const p=at(v);(p.z>=0?targets:farHits).push(ix>=0?{x:p.x,y:p.y,r:11,star:ix}:{x:p.x,y:p.y,r:11,man:i})};
     grp.forEach((s,k)=>{if(starsOn||s.m<=3.6)put(s.v,mStar(i,k))});
     if(hot)nearStars(i).filter(n=>starsOn||STARS[n].r[2]<=3.6).forEach(n=>put(STARS[n].v,n))});
@@ -3245,8 +3266,6 @@ function manTimeBar(){
   requestAnimationFrame(showTab);
   document.querySelector('.mtMoreText').textContent=state.more?(english?'Hide options':'إخفاء الخيارات'):(english?'Options':'الخيارات');
   $('mtBody').hidden=!state.more;$('mtMore').setAttribute('aria-expanded',!!state.more);
-  $('mtLabels').setAttribute('aria-pressed',!state.labels);
-  $('mtLabels').firstElementChild.textContent=state.labels?(english?'Hide labels':'إخفاء الأسماء'):(english?'Show labels':'إظهار الأسماء');
   const
     F=frames(),alt=asin(clamp(dot(unit(mul(sky.e,-1)),F.hor[2]),-1,1))/D;
   put('mtDay_',dateName(t,true));put('mtClock',hhmm(state.at));
@@ -3432,18 +3451,18 @@ function groundSky(cam){
     }
     ctx.setLineDash([])
   }
-  const trio=state.mode===4&&state.trio&&!state.solo?zodTrio(sel):null;
+  const trio=state.mode===4&&state.trio&&!state.solo&&!state.both?zodTrio(sel):null;
   if(trio)for(const t of trio)if(!(state.full&&t.role===1))for(const ln of FIG[t.n].lines)for(let k=1;k<ln.length;k++){
     const a=at(ln[k-1]),b=at(ln[k]),above=up(ln[k-1])&&up(ln[k]),cur=t.role===1;
     ctx.globalAlpha=above?(cur?.95:.8):.28;ctx.setLineDash(above?[]:[3,4]);line(ctx,a.x,a.y,b.x,b.y,t.color,above?(cur?2.3:1.7):1.1);
     if(above&&(k-1)%5===0){disc(ctx,a.x,a.y,cur?2.8:2.2,'#ffffff',t.color,1);vtx(ln[k-1],a)}if(above&&k===ln.length-1){disc(ctx,b.x,b.y,cur?2.8:2.2,'#ffffff',t.color,1);vtx(ln[k],b)}
   }
   ctx.setLineDash([]);ctx.globalAlpha=1;
-  const hot=(state.solo?[f.i]:[f.i,FL(f),sel]).filter(v=>v>=0).filter((v,k,a)=>a.indexOf(v)===k);
+  const hot=(state.solo?[f.i]:state.both?[f.i,FL(f)]:[f.i,FL(f),sel]).filter(v=>v>=0).filter((v,k,a)=>a.indexOf(v)===k);
   const gHits=[];
   if(state.mode===4)MDIR.forEach((grp,i)=>{
     const h=hot.includes(i);
-    if(!h&&(!starsOn||state.solo||night<.3))return;
+    if(!h&&(!starsOn||state.solo||state.both||night<.3))return;
     const color=i===f.i?'#ffd166':i===FL(f)?'#8fc7ff':'#a0ffe4';
     grp.forEach((s,kk)=>{
       if(!up(s.v)||(!starsOn&&s.m>3.6))return;
@@ -3567,12 +3586,11 @@ const FIG=ZOD.concat([["الجبار","Orion",[[[91.89,14.77],[88.6,20.28],[90.9
 const MFIG=[0,0,1,1,12,2,2,3,4,4,4,4,5,5,5,6,7,7,7,8,8,9,10,10,10,13,13,11];
 function figureIndex(sel){return selZod>=0?selZod:MFIG[state.solo?calendarMansion(state.at).i:sel]}
 document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.opt,on=!state[k];state.solo=state.full=state.trio=0;state[k]=on?1:0;
-  if(k==='solo'&&state.solo){selMan=null;selZod=-1;zodStrip()}
+  const k=b.dataset.opt,on=!state[k];state.solo=state.full=state.trio=state.both=0;state[k]=on?1:0;
+  if((k==='solo'||k==='both')&&state[k]){selMan=null;selZod=-1;zodStrip()}
   cardKey='';updateControls();requestPaint();save()
 });
 $('mtMore').onclick=()=>{state.more=state.more?0:1;manTimeBar();requestPaint();save()};
-$('mtLabels').onclick=()=>{state.labels=!state.labels;updateControls();requestPaint();save()};
 
 // ───────── The owner's files as questions and answers, plus a searchable reader.
 function qaHtml(text,terms){
@@ -3662,7 +3680,7 @@ function bookRender(){
       const b=document.createElement('button');b.textContent=m[english?1:0];
       b.onclick=()=>{
         bookClose();
-        if(state.solo)state.solo=0;
+        if(state.solo||state.both)state.solo=state.both=0;
         selMan=i;selZod=-1;cardKey='';zodStrip();updateControls();requestPaint();save();
         setTimeout(()=>$('miQA').scrollIntoView({block:'start',behavior:'smooth'}),120)
       };return b
@@ -3720,7 +3738,8 @@ function trioLegend(trio,up,at,avoid){
   window.__trio=placed.length;
   ctx.restore()
 }
-const LS=()=>(state.lsize||82)/100;
+function only(i){const f=mansionFacts();return state.solo?i===f.i:state.both?(i===f.i||i===FL(f)):true}
+const LS=()=>(state.lsize||60)/100;
 $('lsRange').oninput=e=>{state.lsize=+e.target.value;updateControls();requestPaint()};$('lsRange').onchange=save;
 let tabShown=-1;
 function showTab(){
@@ -4270,7 +4289,7 @@ function moonCard(){
   const qa=h('details','mcQA');qa.append(h('summary','',L('المزيد من المعلومات','More information')));
   qa.addEventListener('toggle',()=>{if(qa.open&&qa.children.length<2)qa.append(...(english?MQE:MQA)[i].map(r=>qaItem(r[0],r[1])))});
   const act=h('div','mcAct'),go=h('button','',L('افتحها في سماء المنازل','Open it in the mansions sky'));
-  go.type='button';go.onclick=()=>{document.querySelector('#views [data-view="4"]').click();if(state.solo)state.solo=0;selZod=-1;selectMansion(i,state.view!==0);updateControls()};
+  go.type='button';go.onclick=()=>{document.querySelector('#views [data-view="4"]').click();if(state.solo||state.both)state.solo=state.both=0;selZod=-1;selectMansion(i,state.view!==0);updateControls()};
   act.append(go);
   if(grounded()){
     const f=h('button','',L('البرج كامل','Whole constellation'));f.type='button';f.setAttribute('aria-pressed',moonFull);
@@ -4493,7 +4512,7 @@ function skyObjects(cam){
       targets.push({x:p.x,y:p.y,r:max(14,r+5),planet:k})
     }
   }
-  STARS.forEach((s,n)=>{
+  if(cityOn)STARS.forEach((s,n)=>{
     if(!starsOn&&s.r[2]>3.6)return;
     if(g&&dot(s.v,Z)<0)return;
     const p=at(s.v);
@@ -5741,8 +5760,9 @@ function srchRender(){
     b.append(i,t,e);b.onclick=()=>skyFind(it.c!==undefined?{c:it.c}:{s:it.s});return b
   }))
 }
-let starsOn=false;try{starsOn=localStorage.getItem('miqati.stars.v2')==='1'}catch(e){}
-const TIPS={skyLabBtn:['خرائط السماء','الأفق والقبة والأطلس، مع الكوكبات والكواكب. اضغط على كوكب لبياناته.','Sky maps','Horizon, dome and atlas with constellations and planets. Tap a planet for its data.'],sunLabBtn:['الشمس والزمن','منحنى الشمس ومواقيت الصلاة، خريطة السنة، والشروق والغروب والشفق.','Sun and time','The Sun’s curve with prayer times, a map of the year, rise, set and twilight.'],qiblaBtn:['القبلة','خريطة العالم من موقعك وخط إلى الكعبة، ومع البوصلة يصير دليلك إلى القبلة.','Qibla','A world map around you with a line to the Kaaba; with the compass on it guides you.'],coordBtn:['الإحداثيات','مجسم يشرح المطلع المستقيم والميل والسمت والارتفاع والاستطالة والطول البروجي.','Coordinates','A model explaining right ascension, declination, azimuth, altitude, elongation and ecliptic longitude.'],optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
+let starsOn=false,cityOn=false,starMode=0;try{const v3=localStorage.getItem('miqati.stars.v3');starMode=v3!==null?+v3||0:localStorage.getItem('miqati.stars.v2')==='1'?2:0}catch(e){}
+starsOn=starMode===2;cityOn=starMode>=1;
+const TIPS={latBtn:['موقعك على الخريطة','يعرض مكانك الحالي وخط عرضه، ويمكنك تغيير المكان منه.','Your place on the map','Shows where you are and your latitude, and lets you change the place.'],skyLabBtn:['خرائط السماء','الأفق والقبة والأطلس، مع الكوكبات والكواكب. اضغط على كوكب لبياناته.','Sky maps','Horizon, dome and atlas with constellations and planets. Tap a planet for its data.'],sunLabBtn:['الشمس والزمن','منحنى الشمس ومواقيت الصلاة، خريطة السنة، والشروق والغروب والشفق.','Sun and time','The Sun’s curve with prayer times, a map of the year, rise, set and twilight.'],qiblaBtn:['القبلة','خريطة العالم من موقعك وخط إلى الكعبة، ومع البوصلة يصير دليلك إلى القبلة.','Qibla','A world map around you with a line to the Kaaba; with the compass on it guides you.'],coordBtn:['الإحداثيات','مجسم يشرح المطلع المستقيم والميل والسمت والارتفاع والاستطالة والطول البروجي.','Coordinates','A model explaining right ascension, declination, azimuth, altitude, elongation and ecliptic longitude.'],optBtn:['الخيارات','يفتح خيارات العرض في لوحة صغيرة.','Options','Opens the display options in a small panel.'],starBtn:['النجوم','يخفي النجوم أو يظهرها. نجوم المنزلة الحالية والكواكب تبقى.','Stars','Hide or show the stars. The current mansion and the planets stay.'],hereBtn:['من مكاني','السماء كما تراها واقفًا في مدينتك. اضغط ثانية للعودة إلى المجسم.','From where I stand','The sky as seen from your city. Tap again for the model.'],
   conBtn:['الكوكبات','يرسم خطوط الكوكبات. اختر أسفل الرسم: الشائعة أو البروج أو الكل.','Constellations','Draws constellation lines. Choose common, zodiac or all below.'],
   plBtn:['الكواكب','يظهر الكواكب بحجم لمعانها، ومعها قائمة بما يُرى الآن.','Planets','Shows the planets sized by brightness, with a list of what is visible now.'],
   fullBtn:['بوصلة 360°','الموديل يدور مع الموبايل، وميل الموبايل يرفع المنظور أو يخفضه.','360° compass','The model turns with the phone and tilts with it.'],
@@ -5756,12 +5776,87 @@ function tipShow(b){
   t.dir=english?'ltr':'rtl';t.style.top=(b.offsetTop+9)+'px';t.hidden=false;
   clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},3500)
 }
+let latLandP=null;
+function latLand(){
+  if(latLandP)return latLandP;
+  const land=new Path2D();
+  for(const s of QB_LAND.split(' ')){
+    let i=0,x=0,y=0,first=true;
+    const dec=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);return r&1?~(r>>1):r>>1};
+    while(i<s.length){x+=dec();y+=dec();const X=(x/20+180)/360*1000,Y=(90-y/20)/180*500;if(first)land.moveTo(X,Y);else land.lineTo(X,Y);first=false}
+    land.closePath()
+  }
+  return latLandP=land
+}
+function latLab(){
+  let c=$('latCard');
+  if(c){c.hidden=!c.hidden;if(!c.hidden)c._draw();$('latBtn').setAttribute('aria-pressed',!c.hidden);return}
+  const L=(a,b)=>english?b:a;
+  c=document.createElement('div');c.id='latCard';c.dir=english?'ltr':'rtl';
+  c.innerHTML='<div class="lcTop"><b>'+L('موقعك الحالي','Your place')+'</b><output class="lcVal"></output><button type="button" class="lcX">✕</button></div><canvas></canvas><div class="lcRow"></div><p class="lcNote"></p>';
+  $('world').appendChild(c);
+  for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick','keydown'])c.addEventListener(ev,e=>e.stopPropagation());
+  const cv=c.querySelector('canvas'),g=cv.getContext('2d'),val=c.querySelector('.lcVal'),row=c.querySelector('.lcRow'),note=c.querySelector('.lcNote'),home=initial.lat;
+  const fmt=v=>Math.abs(v).toFixed(1)+'° '+(v>=0?'N':'S'),fmtL=v=>'\u2066'+Math.abs(v).toFixed(1)+'° '+(v>=0?'E':'W')+'\u2069';
+  let edit=false,cand=null,pend=0;
+  const shown=()=>edit&&cand?cand:{lat:state.lat,lon:state.lon};
+  const apply=(la,lo)=>{state.lat=Math.round(clamp(la,-90,90)*10)/10;state.lon=Math.round(clamp(lo,-180,180)*10)/10;frameCache=null;refresh();updateControls();requestPaint();save()};
+  function draw(){
+    const w=cv.clientWidth||300,h=w/2,d=devicePixelRatio||1;
+    if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+    const k=w/1000*d;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,1000,500);
+    const bg=g.createLinearGradient(0,0,0,500);bg.addColorStop(0,'#0f2230');bg.addColorStop(1,'#0a1520');g.fillStyle=bg;g.fillRect(0,0,1000,500);
+    g.lineWidth=1;g.strokeStyle='#ffffff10';g.beginPath();
+    for(let l=-150;l<=150;l+=30){const x=(l+180)/360*1000;g.moveTo(x,0);g.lineTo(x,500)}
+    for(let a=-60;a<=60;a+=30){const y=(90-a)/180*500;g.moveTo(0,y);g.lineTo(1000,y)}g.stroke();
+    g.setLineDash([6,8]);g.strokeStyle='#e8c46a55';g.beginPath();
+    for(const a of [23.44,-23.44]){const y=(90-a)/180*500;g.moveTo(0,y);g.lineTo(1000,y)}g.stroke();
+    g.strokeStyle='#8fc7ff44';g.beginPath();for(const a of [66.56,-66.56]){const y=(90-a)/180*500;g.moveTo(0,y);g.lineTo(1000,y)}g.stroke();g.setLineDash([]);
+    g.fillStyle='#31485a';g.fill(latLand());g.strokeStyle='#4f7288';g.lineWidth=.8;g.stroke(latLand());
+    const P=shown(),y=(90-P.lat)/180*500,x=(P.lon+180)/360*1000;
+    if(edit){const o=(90-state.lat)/180*500,ox=(state.lon+180)/360*1000;g.fillStyle='#ffffff55';g.beginPath();g.arc(ox,o,5,0,TAU);g.fill()}
+    const band=g.createLinearGradient(0,y-26,0,y+26);band.addColorStop(0,'#59e6cf00');band.addColorStop(.5,'#59e6cf2e');band.addColorStop(1,'#59e6cf00');g.fillStyle=band;g.fillRect(0,y-26,1000,52);
+    g.save();g.shadowColor='#59e6cf';g.shadowBlur=14;g.strokeStyle='#7ff3dd';g.lineWidth=2.6;g.beginPath();g.moveTo(14,y);g.lineTo(986,y);g.stroke();g.restore();
+    g.fillStyle='#7ff3dd';for(const sgn of [1,-1]){const bx=sgn>0?0:1000;g.beginPath();g.moveTo(bx,y-13);g.lineTo(bx+sgn*22,y);g.lineTo(bx,y+13);g.closePath();g.fill()}
+    g.save();g.shadowColor='#ffd166';g.shadowBlur=12;g.fillStyle='#ffd166';g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.restore();
+    g.strokeStyle='#0b1218';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,TAU);g.stroke();
+    val.textContent=fmt(P.lat);
+    const dec=Math.abs(P.lat),zone=dec<23.44?L('المنطقة المدارية: الشمس تتعامد مرتين في السنة','Tropics: the Sun is overhead twice a year'):dec<66.56?L('العروض المعتدلة: الشمس لا تتعامد أبدًا','Temperate latitudes: the Sun is never overhead'):L('منطقة قطبية: أيام بنهار أو ليل 24 ساعة','Polar zone: some days with 24h of day or night');
+    note.textContent=(edit?L('اضغط أو اسحب على الخريطة لاختيار مكان جديد · ','Tap or drag to pick a new place · '):L('موقعك الحالي · ','Your current place · '))+fmtL(P.lon)+' · '+zone
+  }
+  c._draw=draw;
+  const at=e=>{const r=cv.getBoundingClientRect();cand={lat:clamp(90-((e.clientY-r.top)/r.height)*180,-90,90),lon:clamp(((e.clientX-r.left)/r.width)*360-180,-180,180)};buttons();draw()};
+  let drag=false;
+  cv.style.cursor='default';
+  cv.addEventListener('pointerdown',e=>{if(!edit)return;drag=true;cv.setPointerCapture(e.pointerId);at(e)});
+  cv.addEventListener('pointermove',e=>{if(drag)at(e)});
+  cv.addEventListener('pointerup',()=>{drag=false});cv.addEventListener('pointercancel',()=>{drag=false});
+  const chip=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=fn;row.appendChild(b)};
+  function buttons(){
+    row.replaceChildren();
+    if(!edit){chip(L('تغيير المكان','Change place'),()=>{edit=true;cand=null;cv.style.cursor='crosshair';buttons();draw()})}
+    else{
+      chip(L('تأكيد','Confirm'),()=>{if(!cand)return;apply(cand.lat,cand.lon);edit=false;cand=null;cv.style.cursor='default';buttons();draw()},'lcOk');
+      chip(L('موقعي الأصلي','Original place'),()=>{apply(initial.lat,initial.lon);edit=false;cand=null;cv.style.cursor='default';buttons();draw()});
+      chip(L('إلغاء','Cancel'),()=>{edit=false;cand=null;cv.style.cursor='default';buttons();draw()})
+    }
+    const ok=row.querySelector('.lcOk');if(ok)ok.disabled=!cand
+  }
+  buttons();
+  c.querySelector('.lcX').onclick=()=>{edit=false;cand=null;c.hidden=true;$('latBtn').setAttribute('aria-pressed',false)};
+  new ResizeObserver(()=>{if(!c.hidden)draw()}).observe(cv);
+  $('latBtn').setAttribute('aria-pressed',true);draw()
+}
 function toolsUI(){
   let box=$('wTools');
   if(!box){
     box=document.createElement('div');box.id='wTools';$('world').appendChild(box);
-    const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn'),stb=mk('starBtn');
-    stb.onclick=()=>{starsOn=!starsOn;try{localStorage.setItem('miqati.stars.v2',starsOn?'1':'0')}catch(e){}requestPaint()};
+    const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';return b},sb=mk('srchBtn'),lb=mk('lockBtn'),stb=mk('starBtn'),lat2=mk('latBtn');lat2.onclick=latLab;
+    const sp=document.createElement('div');sp.id='starPanel';sp.hidden=true;$('world').appendChild(sp);
+    for(let k=0;k<3;k++){const c=document.createElement('button');c.type='button';c.dataset.sm=k;c.onclick=()=>{starMode=k;starsOn=k===2;cityOn=k>=1;try{localStorage.setItem('miqati.stars.v3',k)}catch(e){}toolsUI();requestPaint()};sp.appendChild(c)}
+    for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick'])sp.addEventListener(ev,e=>e.stopPropagation());
+    document.addEventListener('pointerdown',e=>{if(!sp.hidden&&!e.target.closest('#starPanel,#starBtn'))sp.hidden=true},true);
+    stb.onclick=()=>{sp.hidden=!sp.hidden;sp.style.top=Math.max(4,stb.offsetTop-4)+'px'};
     const ob=mk('optBtn'),body=$('mtBody');$('world').appendChild(body);
     ob.onclick=()=>$('mtMore').click();
     for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click','dblclick','keydown'])body.addEventListener(ev,e=>e.stopPropagation());
@@ -5770,7 +5865,7 @@ function toolsUI(){
     const qb=mk('qiblaBtn');qb.onclick=qiblaLab;
     const snb=mk('sunLabBtn');snb.onclick=sunLab;
     const skb=mk('skyLabBtn');skb.onclick=skyLab;
-    box.append(ob,snb,$('hereBtn'),$('conBtn'),stb,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
+    box.append(ob,snb,$('hereBtn'),$('conBtn'),stb,lat2,sb,$('plBtn'),$('fullBtn'),$('sightBtn'),lb);
     sb.onclick=()=>{$('srch').hidden=false;$('srchIn').value='';srchRender()};
     lb.onclick=()=>{hLock=!hLock;try{localStorage.setItem('miqati.hlock',hLock?'1':'0')}catch(e){}requestPaint()};
     let timer=0,held=false;
@@ -5790,7 +5885,9 @@ function toolsUI(){
   $('srch').dir=english?'ltr':'rtl';$('srchIn').placeholder=english?'Star or constellation…':'اسم نجم أو كوكبة…';
   const show=consShown();
   if(!show){skySel=null}
-  $('srchBtn').hidden=!show;$('starBtn').hidden=!show;$('starBtn').dataset.on=starsOn?1:0;$('starBtn').setAttribute('aria-pressed',starsOn);
+  $('srchBtn').hidden=!show;$('starBtn').hidden=!show;$('starBtn').dataset.on=starMode>0?1:0;$('starBtn').setAttribute('aria-pressed',starMode>0);
+  {const sp=$('starPanel');sp.dir=english?'ltr':'rtl';if(!show)sp.hidden=true;
+   (english?['Hide stars','City stars only','All stars']:['إخفاء النجوم','نجوم المدينة فقط','كل النجوم']).forEach((t,k)=>{const c=sp.children[k];if(c.textContent!==t)c.textContent=t;c.setAttribute('aria-pressed',k===starMode)})}
   $('lockBtn').setAttribute('aria-pressed',hLock);$('lockBtn').dataset.on=hLock?1:0;
   for(const id in TIPS){const b=$(id),n=TIPS[id][english?2:0];if(b&&b.getAttribute('aria-label')!==n)b.setAttribute('aria-label',n)}
   const f=$('consSet');f.hidden=!(show&&state.cons);
@@ -5802,7 +5899,7 @@ function launch(){
   state.lat=value('siteLat',initial.lat,-90,90);state.lon=value('siteLon',initial.lon,-180,180);
   state.at=state.live?Date.now():value('time',initial.at,firstMs,lastMs);anchor=state.at;
   state.speed=round(value('speed',1,0,3));state.labels=params.get('labels')!=='0';state.numbers=params.get('numbers')==='1';
-  state.grid=round(value('grid',23,0,511));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.lsize=round(value('lsize',82,70,130));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
+  state.grid=round(value('grid',23,0,511));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.lsize=round(value('lsize',60,60,130));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.both=round(value('both',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
   translate();refresh();
   const mode=round(value('mode',4,0,5));
   if(params.has('yaw')){
