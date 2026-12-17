@@ -3709,12 +3709,17 @@ $('manBook').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Esca
 // ───────── The constellation of the mansion, with the one before it and the one after it.
 function zodTrio(sel){
   const n=figureIndex(sel),around=n===12?[1,2]:n===13?[10,11]:[(n+11)%12,(n+1)%12];
-  return [{n:around[0],role:0,color:'#ff8fc0'},{n,role:1,color:'#4f86ff'},{n:around[1],role:2,color:'#3fd07a'}]
+  let out=[{n:around[0],role:0,color:'#ff8fc0'},{n,role:1,color:'#4f86ff'},{n:around[1],role:2,color:'#3fd07a'}];
+  if(selMan===null){
+    if(!state.sunM)out=[];
+    if(state.moonM){const mi=FL(mansionFacts()),mf=mi>=0?MFIG[mi]:-1;if(mf>=0&&!out.some(t=>t.n===mf))out.push({n:mf,role:3,color:'#d9c9ff'})}
+  }
+  return out
 }
 function trioLegend(trio,up,at,avoid){
   const roles=english?['before','now','after']:['قبله','البرج','بعده'],placed=avoid||[];
   ctx.save();ctx.setLineDash([]);
-  [trio[1],trio[0],trio[2]].forEach(t=>{
+  [...trio].sort((x,y)=>x.role===1?-1:y.role===1?1:x.role-y.role).forEach(t=>{
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,above=false;
     for(const ln of FIG[t.n].lines)for(const v of ln){
       const q=at(v);above=above||up(v);x0=min(x0,q.x);x1=max(x1,q.x);y0=min(y0,q.y);y1=max(y1,q.y)
