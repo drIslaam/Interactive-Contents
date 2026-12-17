@@ -1574,8 +1574,11 @@ if(params.has('card')){
   // engine. No canvas, timers, handlers, remote scripts or native bridge here.
   window.cardReadings=function(ms,lat,lon,begin,end){
     const obs=getObs(lat,lon),events=riseSet(ms,obs,begin,end),l= lunation(ms);
+    const d=new Date(ms),hz=horizontal(d,obs),
+      eq=A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(d),A.GeoMoon(d)));
     return [l.start,l.end,events.rise,events.set,litAt(ms),litAt(ms+60000),
-            horizontal(new Date(ms),obs).altitude,A.MoonPhase(new Date(ms)),cardPosition(ms)];
+            hz.altitude,A.MoonPhase(d),cardPosition(ms),
+            {az:hz.azimuth,elong:A.AngleFromSun('Moon',d),ra:eq.ra,dec:eq.dec}];
   };
   return;
 }
