@@ -144,6 +144,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(311px,26vw,383px);gr
 #views{display:flex;justify-content:center;background:var(--surface);border-bottom:1px solid var(--line);padding-inline:14px;gap:12px;white-space:nowrap}
 #views button{height:48px;padding-inline:14px;color:var(--faint);border-radius:0;font-size:13px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 #views i{font-size:15.5px}
+#moonSeg{align-self:center;margin:8px auto 2px;display:flex;gap:2px;padding:3px;border-radius:999px;background:#0b141bd9;border:1px solid var(--line);backdrop-filter:blur(6px)}
+#moonSeg[hidden]{display:none}
+#moonSeg button{height:30px;padding:0 14px;border-radius:999px;color:var(--faint);font-size:12.5px;font-weight:600}
+#moonSeg button[aria-pressed=true]{background:var(--mint);color:#06201f}
+#gridPanel .chips button[data-goto]{--c:#9ad0ff}
 #views button[aria-pressed=true]{color:var(--mint);border-color:currentColor}
 #options{padding:7px 12px;direction:ltr;background:var(--surface);border-top:1px solid var(--line);gap:6px}
 .toolgroup{gap:3px}
@@ -902,15 +907,15 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
 <main>
   <section id="space">
     <nav id="views" aria-label="3D">
-      <button data-view="0"><i data-i="sun"></i><span data-t="wide"></span></button>
-      <button data-view="1"><i data-i="earth"></i><span data-t="pair"></span></button>
-      <button data-view="2"><i data-i="moon"></i><span data-t="solo"></span></button>
-      <button data-view="3"><i data-i="dome"></i><span data-t="dome"></span></button>
-      <button data-view="4"><i data-i="star"></i><span data-t="man"></span></button>
+      <button data-view="0"><i data-i="earth"></i><span data-t="earthTab"></span></button>
+      <button data-view="1" data-also="2"><i data-i="moon"></i><span data-t="moonTab"></span></button>
       <button data-view="5"><i data-i="sun"></i><span data-t="sunTab"></span></button>
+      <button data-view="4"><i data-i="star"></i><span data-t="man"></span></button>
+      <button data-view="3"><i data-i="dome"></i><span data-t="dome"></span></button>
       <button id="qbTab" type="button"><i style="font-style:normal">🕋</i><span data-t="qibTab"></span></button>
       <button id="skTab" type="button"><i style="font-style:normal">🌌</i><span data-t="skTab"></span></button>
     </nav>
+    <div id="moonSeg" hidden><button type="button" data-moonmode="1"><span data-t="pair"></span></button><button type="button" data-moonmode="2"><span data-t="solo"></span></button></div>
     <div id="manTime">
       <div class="mtRow">
         <button id="mtPlay"><i data-i="play"></i></button>
@@ -973,6 +978,23 @@ details.mcQA[open]>summary::after{transform:rotate(180deg)}
         <button data-grid="8" style="--c:#e2c56b"><span data-t="gAz"></span></button>
         <button data-grid="16" style="--c:#7fb9c6"><span data-t="gEq"></span></button>
         <button data-grid="32" style="--c:#aa9af0"><span data-t="gJ2000"></span></button>
+      </div>
+      <b data-t="gMore"></b>
+      <div class="chips">
+        <button data-grid="64" style="--c:#8ee8f0"><span data-t="gPoles"></span></button>
+        <button data-grid="128" style="--c:#ffd166"><span data-t="gAnalemma"></span></button>
+        <button data-grid="256" style="--c:#f6bd8c"><span data-t="gSeasons"></span></button>
+      </div>
+      <b data-t="gGoto"></b>
+      <div class="chips">
+        <button type="button" data-goto="sun"><span data-t="gtSun"></span></button>
+        <button type="button" data-goto="moon"><span data-t="gtMoon"></span></button>
+        <button type="button" data-goto="0"><span data-t="gtVernal"></span></button>
+        <button type="button" data-goto="90"><span data-t="gtSummer"></span></button>
+        <button type="button" data-goto="180"><span data-t="gtAutumn"></span></button>
+        <button type="button" data-goto="270"><span data-t="gtWinter"></span></button>
+        <button type="button" data-goto="pole"><span data-t="gtPole"></span></button>
+        <button type="button" data-goto="zenith"><span data-t="gtZenith"></span></button>
       </div>
       <b data-t="gMeasure"></b>
       <div class="seg">
@@ -2078,6 +2100,18 @@ function domeCurves(F,g=state.grid){
   if(g&4)ring(F.eq,0,'#58dbe8',1.7,.95);
   if(g&1)ring(F.ecl,0,'#f0a35e',1.7,.95);
   if(g&2){half(F.hor,0,'#df8ee0',1.6,.95);half(F.hor,180,'#df8ee0',1.6,.95)}
+  if(g&64){
+    for(const [B,col] of [[F.eq,'#58dbe8'],[F.ecl,'#f0a35e'],[F.hor,'#9be493']])
+      list.push({color:col,width:1.2,alpha:.85,dash:[5,4],pts:[mul(B[2],-1.16),mul(B[2],1.16)]})
+  }
+  if(g&128){
+    const obs=new A.Observer(state.lat,state.lon,0),t0=state.at,pts=[];
+    for(let k=0;k<=72;k++){
+      const d=new Date(t0+k*(365.2422/72)*864e5),eq=A.Equator('Sun',d,obs,true,true),h=A.Horizon(d,obs,eq.ra,eq.dec,'normal');
+      pts.push(onSphere(F.hor,h.azimuth,h.altitude))
+    }
+    list.push({color:'#ffd166',width:1.8,alpha:.95,dash:[],pts})
+  }
   return list;
 }
 function moonMeasure(F){
@@ -2219,6 +2253,10 @@ function celestial(cam,quick){
   labels.push([{...at(F.eq[2]),r:3},'northPole','#8ee8f0',[180,0,-90,-140,-40]],
               [{...at(mul(F.eq[2],-1)),r:3},'southPole','#8ee8f0',[180,0,90,140,40]]);
   if(g&10)labels.push([{...at(zen),r:3},'zenith','#9be493',[0,180,-90,90]]);
+  if(g&64){
+    labels.push([{...at(F.ecl[2]),r:3},'eclNorth','#f0a35e',[0,180,-90,90]],[{...at(mul(F.ecl[2],-1)),r:3},'eclSouth','#f0a35e',[0,180,90,-90]],[{...at(mul(zen,-1)),r:3},'nadir','#9be493',[0,180,90,-90]])
+  }
+  if(g&256)[['vernal',0],['summerSol',90],['autumnEq',180],['winterSol',270]].forEach(([k,l])=>labels.push([{...at(onSphere(F.ecl,l,0)),r:3},k,'#f6bd8c',[0,180,-90,90,40,-40]]));
   const avoid=paintLabels(labels,[moon,sun]);
   targets=[];
   cardinals(at,F,avoid);
@@ -2396,7 +2434,11 @@ function icon(el,key){
 const words={
  title:['مدارات الأرض والقمر','Earth & Moon'],wide:['مدار الأرض','Earth orbit'],pair:['مدار القمر','Moon orbit'],solo:['سطح القمر','Lunar surface'],
  dome:['القبة السماوية','Celestial'],
-  sunTab:['الشمس والتقويم','Sun & calendar'],
+  sunTab:['الشمس','Sun'],earthTab:['الأرض','Earth'],moonTab:['القمر','Moon'],
+  gPoles:['الأقطاب والمحاور','Poles & axes'],gAnalemma:['الأنالِمّة','Analemma'],gSeasons:['نقاط الفصول','Season points'],gGoto:['اذهب إلى','Go to'],gMore:['طبقات إضافية','More layers'],
+  gtSun:['الشمس','Sun'],gtMoon:['القمر','Moon'],gtVernal:['الاعتدال الربيعي','March equinox'],gtSummer:['الانقلاب الصيفي','June solstice'],gtAutumn:['الاعتدال الخريفي','September equinox'],gtWinter:['الانقلاب الشتوي','December solstice'],gtPole:['القطب السماوي','Celestial pole'],gtZenith:['سمت الرأس','Zenith'],
+  eclNorth:['قطب البروج الشمالي','North ecliptic pole'],eclSouth:['قطب البروج الجنوبي','South ecliptic pole'],nadir:['النظير','Nadir'],
+  vernal:['الاعتدال الربيعي','March equinox'],summerSol:['الانقلاب الصيفي','June solstice'],autumnEq:['الاعتدال الخريفي','September equinox'],winterSol:['الانقلاب الشتوي','December solstice'],
   qibTab:['القبلة','Qibla'],
   skTab:['سماء 3D','Sky 3D'],
   lsize:['حجم الأسماء','Label size'],lsize0:['عادي','Normal'],lsize1:['صغير','Small'],lsize2:['أصغر','Smaller'],
@@ -2505,6 +2547,7 @@ function gridKey(){
 }
 function updateControls(){
   qiblaTabMark();
+  {const ms=$('moonSeg');if(ms){ms.hidden=!(state.mode===1||state.mode===2)||!!document.getElementById('qbLab')||!!document.getElementById('sk3Lab');ms.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.moonmode===state.mode))}}
   $('numbers').setAttribute('aria-pressed',state.numbers);gridKey();
   document.body.classList.toggle('celestial',state.mode===3);$('gridPanel').hidden=state.mode!==3;
   document.body.classList.toggle('mansions',state.mode===4);document.body.classList.toggle('ground',grounded());document.body.classList.toggle('fullfig',!!state.full);
@@ -2670,8 +2713,8 @@ function release(e){
       ||targets.find(b=>!b.w&&Math.hypot(x-b.x,y-b.y)<=b.r)
       ||targets.find(b=>!b.w&&Math.hypot(x-b.x,y-b.y)<=max(19,b.r+5));
     let best=hit;
-    if(!hit||hit.star!==undefined||hit.planet!==undefined){
-      let d0=e.pointerType==='touch'?26:16;
+    if(!hit||hit.star!==undefined||hit.planet!==undefined||hit.which!==undefined||hit.apsis!==undefined){
+      let d0=e.pointerType==='touch'?(hit&&hit.star===undefined&&hit.planet===undefined?14:26):(hit&&hit.star===undefined&&hit.planet===undefined?9:16);
       for(const b of targets)if(b.star!==undefined||b.planet!==undefined){const d=Math.hypot(x-b.x,y-b.y)-(b.planet!==undefined?6:0);if(d<d0){d0=d;best=b}}
     }
     tapTarget=best;skyTapped(y);
@@ -2793,7 +2836,13 @@ $('home').onclick=()=>reset();$('plus').onclick=()=>{zoomBy(1.22);save()};$('min
 $('numbers').onclick=()=>{state.numbers=!state.numbers;updateControls();requestPaint();save()};
 $('expand').onclick=toggleFocus;$('labels').onclick=()=>{state.labels=!state.labels;updateControls();requestPaint();save()};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{qiblaClose();if(playing)goToTime(state.at);reset(+b.dataset.view)});
+document.querySelectorAll('[data-moonmode]').forEach(b=>b.onclick=()=>{qiblaClose();if(playing)goToTime(state.at);reset(+b.dataset.moonmode)});
 $('qbTab').onclick=()=>qiblaLab();$('skTab').onclick=()=>sky3dLab();
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{
+  const F=frames(),k=b.dataset.goto;
+  const v=k==='sun'?unit(mul(sky.e,-1)):k==='moon'?unit(sky.m):k==='pole'?F.eq[2]:k==='zenith'?F.hor[2]:onSphere(F.ecl,+k,0);
+  lookAt(v);requestPaint();save()
+});
 document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{state.grid^=+b.dataset.grid;updateControls();requestPaint();save()});
 document.querySelectorAll('button[data-measure]').forEach(b=>b.onclick=()=>{state.measure=+b.dataset.measure;updateControls();requestPaint();save()});
 $('phaseBtn').onclick=()=>{reset(2);$('space').scrollIntoView({block:'nearest'})};
@@ -3096,16 +3145,20 @@ function mansionSky(cam,quick){
   });
   const order=[f.i,sel,FL(f),...MAN.keys()].filter(v=>v>=0).filter((v,k,a)=>a.indexOf(v)===k);
   if(state.full){const n=figureIndex(sel),p=at(FIG[n].c);if(p.z>-.3)tag(p,FIG[n].name[english?1:0],'#e3edff',small?13:15)}
+  const farHits=[];
   for(const i of order){
     if(state.solo&&i!==f.i)continue;
     const p=at(MCEN[i]),hot=i===f.i||i===FL(f)||i===sel;
-    if(p.z<(hot?-.15:.22))continue;
+    if(p.z<(hot?-.15:.22)){farHits.push({x:p.x,y:p.y,r:15,man:i});continue}
     targets.push({x:p.x,y:p.y,r:17,man:i});
     if(!state.labels&&!hot)continue;
     const q=tag(p,manName(i),i===f.i?'#ffd166':i===FL(f)?'#8fc7ff':i===sel?'#a0cfc5':'#b9aee0',hot?(small?13:15):(small?10:12));
     if(q)targets.unshift({...q,man:i});
   }
-
+  // Every star of a mansion is also a tap target, on the outer (near) surface as well as the inner (far) one;
+  // the far ones are added last so a near star always wins when two overlap.
+  MDIR.forEach((grp,i)=>{if(state.solo&&i!==f.i)return;grp.forEach(s=>{const p=at(s.v);(p.z>=0?targets:farHits).push({x:p.x,y:p.y,r:11,man:i})})});
+  targets.push(...farHits);
 }
 document.querySelectorAll('[data-mgrid]').forEach(b=>b.onclick=()=>{state.mgrid^=+b.dataset.mgrid;updateControls();requestPaint();save()});
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>mansionJump(b.dataset.jump));
@@ -3659,7 +3712,7 @@ $('lsRange').oninput=e=>{state.lsize=+e.target.value;updateControls();requestPai
 let tabShown=-1;
 function showTab(){
   if(tabShown===state.mode)return;
-  const v=$('views'),a=v.querySelector('[data-view="'+state.mode+'"]');
+  const v=$('views'),a=v.querySelector('[data-view="'+(state.mode===2?1:state.mode)+'"]');
   if(!a||!a.offsetWidth)return;
   tabShown=state.mode;
   const r=a.getBoundingClientRect(),o=v.getBoundingClientRect();
@@ -4602,7 +4655,7 @@ function qiblaLab(){
   if(!here)zoom=fit();
   chips();loop()
 }
-function qiblaTabMark(){const qo=!!document.getElementById('qbLab'),so=!!document.getElementById('sk3Lab'),open=qo||so;$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?qo:b.id==='skTab'?so:(!open&&+b.dataset.view===state.mode)))}
+function qiblaTabMark(){const qo=!!document.getElementById('qbLab'),so=!!document.getElementById('sk3Lab'),open=qo||so;$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?qo:b.id==='skTab'?so:(!open&&(+b.dataset.view===state.mode||+b.dataset.also===state.mode))))}
 function qiblaClose(){const o=document.getElementById('qbLab');if(o&&o._close)o._close();const s=document.getElementById('sk3Lab');if(s){s.remove();qiblaTabMark();requestPaint()}}
 // Sky 3D: the celestial-sphere model, as its own tab (a separate page in an iframe, told the place and the language)
 function sky3dLab(){
@@ -5686,7 +5739,7 @@ function launch(){
   state.lat=value('siteLat',initial.lat,-90,90);state.lon=value('siteLon',initial.lon,-180,180);
   state.at=state.live?Date.now():value('time',initial.at,firstMs,lastMs);anchor=state.at;
   state.speed=round(value('speed',1,0,3));state.labels=params.get('labels')!=='0';state.numbers=params.get('numbers')==='1';
-  state.grid=round(value('grid',23,0,63));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.lsize=round(value('lsize',82,70,130));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
+  state.grid=round(value('grid',23,0,511));state.mgrid=round(value('mgrid',967,0,1023));state.more=round(value('more',0,0,1));state.view=round(value('view',0,0,2));state.lsize=round(value('lsize',82,70,130));state.trio=round(value('trio',1,0,1));state.lock=state.view===2?0:1;state.solo=round(value('solo',0,0,1));state.full=round(value('full',0,0,1));state.measure=round(value('measure',2,0,3));
   translate();refresh();
   const mode=round(value('mode',4,0,5));
   if(params.has('yaw')){
