@@ -4595,6 +4595,7 @@ function qiblaLab(){
   cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);
     if(!moved&&e.type==='pointerup'){const t=performance.now();if(t-lastTap<320){zoomTo(zoom>1.5?1:fit());lastTap=0}else lastTap=t}
     chips()};
+  if(!here)zoom=fit();
   chips();loop()
 }
 function qiblaTabMark(){const open=!!document.getElementById('qbLab');$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='qbTab'?open:(!open&&+b.dataset.view===state.mode)))}
@@ -5675,7 +5676,7 @@ function launch(){
   }else reset(mode);
   if('ResizeObserver' in window)new ResizeObserver(resize).observe($('world'));else window.addEventListener('resize',resize);
   Promise.all([texture('earth'),texture('moon'),document.fonts.ready]).then(()=>{
-    ready=true;$('loading').hidden=true;resize();drawPhase();tick();
+    ready=true;$('loading').hidden=true;resize();drawPhase();tick();if(params.get('qibla')==='1')setTimeout(qiblaLab,60);
   }).catch(err=>{put('loading',tr('error'));console.error(err)});
 }
 launch();
