@@ -94,7 +94,7 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   <label class="sl"><span>🔍 تكبير الراصد (Zoom)</span><output id="oFov"></output><input type="range" id="slFov" min="1.28" max="11.5" step="0.02" value="1.53"></label>
   <label class="ck"><input type="checkbox" id="ckDroneLock" checked> 🔗 الدرون يتثبّت على رأس الراصد لما يقرّب (يلف معاه)</label>
   <label class="sl"><span>🧭 اتجاه الشخص (السمت)</span><output id="oAz"></output><input type="range" id="slAz" min="0" max="359" step="1" value="180"></label>
-  <div class="row"><button class="b" data-drone="top">⬆ فوق الراصد</button><button class="b" data-drone="near">◎ قريب منه</button><button class="b" data-drone="wall">⤴ للبلورة</button></div>
+  <div class="row"><button class="b" data-drone="top">🎯 فوق الرأس مباشرة</button><button class="b" data-drone="near">◎ قريب منه</button><button class="b" data-drone="wall">⤴ للبلورة</button></div>
   <label class="sl"><span>🚁 بُعد الدرون عن الراصد</span><output id="oDr"></output><input type="range" id="slDr" min="0" max="1" step="0.002" value="0.3"></label>
   <label class="sl"><span>🧍 حجم الشخص الجالس</span><output id="oPers"></output><input type="range" id="slPers" min="0.5" max="12" step="0.1" value="3"></label>
   <label class="sl"><span>👀 اتجاه نظر الشخص (لتحت ↓ / لفوق ↑)</span><output id="oGaze"></output><input type="range" id="slGaze" min="-80" max="80" step="1" value="25"></label>
@@ -587,10 +587,11 @@ function updateAstro(){
 const poseA={pos:new V3(),quat:new Q4(),fov:40},poseB={pos:new V3(),quat:new Q4(),fov:40};
 function poseOrbit(o){const ce=Math.cos(cam.el);o.pos.set(cam.target.x+cam.dist*ce*Math.sin(cam.az),cam.target.y+cam.dist*Math.sin(cam.el),cam.target.z+cam.dist*ce*Math.cos(cam.az));
  scratchCam.position.copy(o.pos);scratchCam.up.set(0,1,0);scratchCam.lookAt(cam.target);o.quat.copy(scratchCam.quaternion);o.fov=orbitFov;}
-function droneTarget(o){return o.copy(O.surf).addScaledVector(O.U,.25*S.personSize);}
+function droneTarget(o){return o.copy(O.surf).addScaledVector(O.U,S.personSize*(.25+.22*smooth(.9,1.5,cam.el)));}
 function poseDrone(o){const ce=Math.cos(cam.el);droneTarget(tmpB);
  o.pos.copy(tmpB).addScaledVector(O.E,cam.dist*ce*Math.sin(cam.az)).addScaledVector(O.N,cam.dist*ce*Math.cos(cam.az)).addScaledVector(O.U,cam.dist*Math.sin(cam.el));
- scratchCam.position.copy(o.pos);scratchCam.up.copy(O.U);scratchCam.lookAt(tmpB);o.quat.copy(scratchCam.quaternion);o.fov=orbitFov;}
+ {const w=smooth(1.2,1.55,cam.el);scratchCam.up.copy(O.U).multiplyScalar(1-w).addScaledVector(tmpA.copy(O.E).multiplyScalar(-Math.sin(cam.az)).addScaledVector(O.N,-Math.cos(cam.az)),w);}
+ scratchCam.position.copy(o.pos);scratchCam.lookAt(tmpB);o.quat.copy(scratchCam.quaternion);o.fov=orbitFov;}
 function poseObserver(o){const ca=Math.cos(obs.alt);tmpA.copy(O.E).multiplyScalar(Math.sin(obs.az)*ca).addScaledVector(O.N,Math.cos(obs.az)*ca).addScaledVector(O.U,Math.sin(obs.alt));
  o.pos.copy(O.eye);scratchCam.position.copy(o.pos);scratchCam.up.copy(O.U);scratchCam.lookAt(tmpB.copy(o.pos).add(tmpA));o.quat.copy(scratchCam.quaternion);
  const aspect=W/H;o.fov=aspect>=1?obs.fov:clamp(2*Math.atan(Math.tan(obs.fov*D2R/2)/aspect)/D2R,20,120);}
@@ -639,7 +640,7 @@ function droneGo(k){
  let entering=false;
  if(cam.focus!=='drone'||S.mode!=='orbit'){entering=true;startTrans('orbit');S.mode='orbit';cam.focus='drone';updateObserverFrame();droneTarget(cam.target);cam.az=mod(obs.az+Math.PI,TAU);}
  cam.minD=.6*sz;
- if(k==='top'){cam.el=1.5;cam.desiredDist=3.2*sz+2;}
+ if(k==='top'){cam.el=Math.PI/2;cam.desiredDist=2*sz+1.2;if(S.droneLock)cam.az=mod(obs.az+Math.PI,TAU);}
  else if(k==='near'){cam.el=.38;cam.desiredDist=2.6*sz+1.8;}
  else if(k==='wall'){cam.el=.3;cam.desiredDist=G*.99;if(!S.crystal){S.crystal=true;}}
  if(entering)cam.dist=cam.desiredDist;
@@ -712,7 +713,7 @@ function minDist(){return cam.minD;}
 function zoomBy(f){if(S.mode==='observer'){obs.fov=clamp(obs.fov*f,10,90);}else{cam.desiredDist=clamp(cam.desiredDist*f,minDist(),cam.focus==='drone'?G*1.02:1500);}}
 function rotateBy(dx,dy){
  if(S.mode==='observer'){const k=obs.fov*D2R/H*1.0;obs.az=mod(obs.az-dx*k,TAU);obs.alt=clamp(obs.alt+dy*k,-80*D2R,89*D2R);}
- else if(cam.focus==='drone'){cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,cam.dist<20?.06:-1.5,1.52);}
+ else if(cam.focus==='drone'){cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,cam.dist<20?.06:-1.5,Math.PI/2);}
  else{cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,-1.52,1.52);}
 }
 const pinchDist=()=>{const a=[...ptrs.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
@@ -824,7 +825,8 @@ function frame(now){
  wallLinesMat.opacity=.75*Math.max(.35,S.lineOp);smallLinesMat.opacity=.8*Math.max(.35,S.lineOp);
  // person / pin
  personYaw.visible=S.mode!=='observer'||trans.on;personYaw.rotation.y=-obs.az;personYaw.scale.setScalar(S.personSize);personYaw.userData.head.rotation.x=S.gaze*D2R;
- rig.userData.beam.visible=rig.userData.pin.visible=S.mode!=='observer';
+ const overHead=S.mode==='orbit'&&cam.focus==='drone'&&cam.el>1.2&&cam.dist<30;
+ rig.userData.beam.visible=rig.userData.pin.visible=S.mode!=='observer'&&!overHead;
  const inLocal=S.mode==='orbit'&&(cam.focus==='drone'||cam.focus==='person');
  horizon.visible=S.horizon&&(skyAlpha>.02||inLocal);
  if(horizon.visible){azK=lerp(azDome()/R_BUB,1,skyAlpha);azC.copy(O.surf).lerp(tmpB.copy(EP).add(skyHolder.position),skyAlpha);horizon.matrix.makeBasis(O.E,O.N,O.U).scale(tmpC.set(azK,azK,azK)).setPosition(azC);horizon.matrixWorldNeedsUpdate=true;}
@@ -905,11 +907,11 @@ function frame(now){
   place(lbOrbE,on&&S.orbitE&&S.mode!=='observer'?tmpA.set(R_ORBIT*Math.cos(155*D2R),0,-R_ORBIT*Math.sin(155*D2R)).add(ringSys.position):null,1);
   place(lbOrbM,on&&S.orbitM&&S.mode!=='observer'?tmpA.copy(EP).add(tmpB.set(-D_MOON*.38,0,-D_MOON*.92)):null,1);
   place(lbSunDir,on&&S.sunDir&&S.mode!=='observer'?sunDirRing.position:null,1);
-  place(lbObs,S.mode!=='observer'?tmpA.copy(rig.localToWorld(tmpB.set(0,3.7,0))):null,smooth(60,20,camPos.distanceTo(EP)));
+  place(lbObs,S.mode!=='observer'&&!(S.mode==='orbit'&&cam.focus==='drone'&&cam.el>1.2&&cam.dist<30)?tmpA.copy(rig.localToWorld(tmpB.set(0,3.7,0))):null,smooth(60,20,camPos.distanceTo(EP)));
   const ob=(S.mode==='observer'||inLocal)&&S.horizon,hal=Math.max(skyAlpha,inLocal?domeFade:0);
   const hc=azC,hr=R_BUB*.965*azK;
   cardinal.forEach(c=>{const p=tmpA.copy(O.E).multiplyScalar(Math.sin(c.az)).addScaledVector(O.N,Math.cos(c.az)).multiplyScalar(hr).add(hc).addScaledVector(O.U,.9*azK);place(c.L,ob?p:null,hal);});
-  place(lbZenith,ob?tmpA.copy(O.U).multiplyScalar(hr).add(hc):null,hal);
+  place(lbZenith,ob&&!(S.mode==='orbit'&&cam.focus==='drone'&&cam.el>1.2&&cam.dist<30)?tmpA.copy(O.U).multiplyScalar(hr).add(hc):null,hal);
  }
  // enter/leave crystal toast
  {const inside=showCrystal&&camR<G*.999;if(inside!==wasInside&&firstFrames>10){toast(inside?'دخلت جوه البلورة العملاقة — دلوقتي قاعد جوه الكرة السماوية':'خرجت برّه البلورة');}wasInside=inside;}
