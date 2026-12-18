@@ -98,6 +98,12 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   <label class="sl"><span>🚁 بُعد الدرون عن الراصد</span><output id="oDr"></output><input type="range" id="slDr" min="0" max="1" step="0.002" value="0.3"></label>
   <label class="sl"><span>🧍 حجم الشخص الجالس</span><output id="oPers"></output><input type="range" id="slPers" min="0.5" max="12" step="0.1" value="3"></label>
   <label class="sl"><span>👀 اتجاه نظر الشخص (لتحت ↓ / لفوق ↑)</span><output id="oGaze"></output><input type="range" id="slGaze" min="-80" max="80" step="1" value="25"></label>
+  <button class="b big" id="btnLevel">⚖ تسوية مدار الأرض وتثبيته</button>
+  <div class="sub-ck">
+   <label class="ck"><input type="checkbox" id="ckLockTilt" checked> منع الإمالة (tilt)</label>
+   <label class="ck"><input type="checkbox" id="ckLockRot" checked> منع الدوران (rotation)</label>
+  </div>
+  <label class="sl"><span>ميل الكاميرا عن مستوى المدار</span><output id="oLvl"></output><input type="range" id="slLvl" min="0" max="90" step="1" value="15"></label>
   <button class="b big" id="btnGeo">🔒 تثبيت الأرض وتحريك كل شيء حولها</button>
   <div class="row"><button class="b" id="btnReset">↺ زي الصورة</button><button class="b" id="btnToday">📅 النهاردة</button></div>
   <p class="hint">اسحب للتدوير · العجلة أو القرصة للزوم · كمّل زوم لحد ما تدخل جوه البلورة. في مشهد الراصد الزوم بيغيّر مجال الرؤية (FOV).</p>
@@ -234,7 +240,7 @@ const S={
  orbitE:true,orbitM:true,objLabels:true,sunDir:true,horizon:true,plane:true,
  n:nOf(2026,8,23,12),hour:12,lat:21.4225,lon:39.8262,
  playYear:false,playDay:false,speed:20,hspeed:2,
- mode:'orbit',geo:false,droneLock:true,personSize:3,gaze:25,
+ mode:'orbit',geo:false,levelOn:false,lockTilt:true,lockRot:true,lvlTilt:15,droneLock:true,personSize:3,gaze:25,
  lyZod:true,lyEqS:true,lyEqW:true,lyAzS:true,lyAzW:true,lyGrid:true,lyGLab:true,lyClS:true,lyClW:true,lyStS:true,lyStW:true
 };
 const cam={az:0,el:.5,dist:400,desiredDist:400,target:new V3(),focus:'sun',minD:20};
@@ -612,6 +618,7 @@ function syncUI(){
  ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>{$(k).checked=S[k];});
  $('btnGeo').classList.toggle('on',S.geo);$('btnGeo').textContent=S.geo?'🔓 فك تثبيت الأرض (رجوع للشمس في المركز)':'🔒 تثبيت الأرض وتحريك كل شيء حولها';lbOrbE.textContent=S.geo?'مدار الشمس الظاهري':'مدار الأرض';
  {const dm=.6*S.personSize,dM=G*1.02,t=Math.log(clamp(cam.desiredDist,dm,dM)/dm)/Math.log(dM/dm);if(cam.focus==='drone'&&S.mode==='orbit'){$('slDr').value=t;}$('oDr').textContent=cam.focus==='drone'?cam.desiredDist.toFixed(1):'—';}
+ $('btnLevel').classList.toggle('on',S.levelOn);$('btnLevel').textContent=S.levelOn?'🔓 فك تسوية المدار':'⚖ تسوية مدار الأرض وتثبيته';$('ckLockTilt').checked=S.lockTilt;$('ckLockRot').checked=S.lockRot;$('slLvl').value=S.lvlTilt;$('oLvl').textContent=S.lvlTilt+'°';
  $('ckDroneLock').checked=S.droneLock;$('slAz').value=Math.round(mod(obs.az/D2R,360))%360;$('oAz').textContent=Math.round(mod(obs.az/D2R,360))%360+'°';
  $('slPers').value=S.personSize;$('oPers').textContent='×'+S.personSize.toFixed(1);$('slGaze').value=S.gaze;$('oGaze').textContent=(S.gaze>0?'↓ ':S.gaze<0?'↑ ':'')+Math.abs(S.gaze)+'°';
  $('slFov').value=115/obs.fov;$('oFov').textContent='×'+(115/obs.fov).toFixed(1)+' · FOV '+obs.fov.toFixed(0)+'°';
@@ -634,6 +641,13 @@ function setFocus(f){
  cam.focus=f;const d={sun:S.crystal?560:400,earth:85,moon:16,person:2.4*S.personSize+1,drone:10}[f];cam.desiredDist=d;cam.minD={sun:20,earth:8.5,moon:3.6,person:.5*S.personSize,drone:.6*S.personSize}[f];if(f==='person'){cam.el=.9;}
  if(f==='drone')droneGo('near');
  syncUI();
+}
+function levelOn(){
+ if(S.mode==='observer'){exitObserver('sun');}
+ if(cam.focus==='drone'||cam.focus==='person'||cam.focus==='moon'){setFocus('sun');}
+ if(S.crystal&&cam.desiredDist<300)cam.desiredDist=Math.max(cam.desiredDist,cam.focus==='sun'?560:400);
+ S.levelOn=true;S.lockTilt=true;S.lockRot=true;syncUI();
+ toast('المدار مسوّى ومثبّت: الأفقي مستوي والكاميرا ما بتميلش ولا بتلفّ — الزوم شغّال، وسلايدر الميل بيغيّر الزاوية');
 }
 function droneGo(k){
  const sz=S.personSize;
@@ -675,7 +689,9 @@ const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.ch
 document.querySelectorAll('[data-drone]').forEach(b=>b.addEventListener('click',()=>{if(S.mode==='observer'){exitObserver('earth');}droneGo(b.dataset.drone);}));
 $('slDr').addEventListener('input',e=>{if(S.mode==='observer')exitObserver('earth');if(cam.focus!=='drone'||S.mode!=='orbit')droneGo('near');const dm=.6*S.personSize,dM=G*1.02;cam.desiredDist=dm*Math.pow(dM/dm,parseFloat(e.target.value));syncUI();});
 $('slAz').addEventListener('input',e=>{obs.az=parseFloat(e.target.value)*D2R;syncUI();});
-bindCk('ckDroneLock','droneLock');
+bindCk('ckDroneLock','droneLock');bindCk('ckLockTilt','lockTilt');bindCk('ckLockRot','lockRot');
+$('slLvl').addEventListener('input',e=>{S.lvlTilt=parseFloat(e.target.value);if(!S.levelOn)levelOn();syncUI();});
+$('btnLevel').addEventListener('click',()=>{if(S.levelOn){S.levelOn=false;syncUI();toast('اتفكّت التسوية — الإمالة والدوران رجعوا يشتغلوا');}else levelOn();});
 $('slPers').addEventListener('input',e=>{S.personSize=parseFloat(e.target.value);if(S.mode==='orbit'&&cam.focus==='person'){cam.desiredDist=2.4*S.personSize+1;cam.minD=.5*S.personSize;}if(S.mode==='orbit'&&cam.focus==='drone'){cam.minD=.6*S.personSize;}syncUI();});
 $('slGaze').addEventListener('input',e=>{S.gaze=parseFloat(e.target.value);syncUI();});
 $('slFov').addEventListener('input',e=>{obs.fov=clamp(115/parseFloat(e.target.value),10,90);syncUI();});
@@ -714,7 +730,7 @@ function zoomBy(f){if(S.mode==='observer'){obs.fov=clamp(obs.fov*f,10,90);}else{
 function rotateBy(dx,dy){
  if(S.mode==='observer'){const k=obs.fov*D2R/H*1.0;obs.az=mod(obs.az-dx*k,TAU);obs.alt=clamp(obs.alt+dy*k,-80*D2R,89*D2R);}
  else if(cam.focus==='drone'){cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,cam.dist<20?.06:-1.5,Math.PI/2);}
- else{cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,-1.52,1.52);}
+ else{if(!(S.levelOn&&S.lockRot))cam.az-=dx*.0055;if(!(S.levelOn&&S.lockTilt))cam.el=clamp(cam.el+dy*.0055,-1.52,1.52);}
 }
 const pinchDist=()=>{const a=[...ptrs.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;mouse.px=e.clientX;mouse.py=e.clientY;if(ptrs.size===2)lastPinch=pinchDist();canvas.classList.add('drag');});
@@ -796,6 +812,7 @@ function frame(now){
   if(S.mode==='orbit')cam.target.lerp(ft,kT);
   cam.dist+=(cam.desiredDist-cam.dist)*kD;
  }
+ if(S.levelOn&&S.mode==='orbit'&&cam.focus!=='drone'&&S.lockTilt)cam.el+=(clamp(S.lvlTilt*D2R,-1.5,1.5)-cam.el)*kD;
  droneHeadLocked=S.mode==='orbit'&&cam.focus==='drone'&&S.droneLock&&cam.desiredDist<3*S.personSize+3;
  {const dOb=angWrap(obs.az-prevObsAz);if(droneHeadLocked)cam.az+=dOb;prevObsAz=obs.az;}
  let pose=poseA;
