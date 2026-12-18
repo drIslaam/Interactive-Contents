@@ -92,6 +92,8 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   </div>
   <button class="b big gold" id="btnObs">👁 مشهد الراصد (جالس على الأرض)</button>
   <label class="sl"><span>🔍 تكبير الراصد (Zoom)</span><output id="oFov"></output><input type="range" id="slFov" min="1.28" max="11.5" step="0.02" value="1.53"></label>
+  <label class="ck"><input type="checkbox" id="ckDroneLock" checked> 🔗 الدرون يتثبّت على رأس الراصد لما يقرّب (يلف معاه)</label>
+  <label class="sl"><span>🧭 اتجاه الشخص (السمت)</span><output id="oAz"></output><input type="range" id="slAz" min="0" max="359" step="1" value="180"></label>
   <div class="row"><button class="b" data-drone="top">⬆ فوق الراصد</button><button class="b" data-drone="near">◎ قريب منه</button><button class="b" data-drone="wall">⤴ للبلورة</button></div>
   <label class="sl"><span>🚁 بُعد الدرون عن الراصد</span><output id="oDr"></output><input type="range" id="slDr" min="0" max="1" step="0.002" value="0.3"></label>
   <label class="sl"><span>🧍 حجم الشخص الجالس</span><output id="oPers"></output><input type="range" id="slPers" min="0.5" max="12" step="0.1" value="3"></label>
@@ -232,7 +234,7 @@ const S={
  orbitE:true,orbitM:true,objLabels:true,sunDir:true,horizon:true,plane:true,
  n:nOf(2026,8,23,12),hour:12,lat:21.4225,lon:39.8262,
  playYear:false,playDay:false,speed:20,hspeed:2,
- mode:'orbit',geo:false,personSize:3,gaze:25,
+ mode:'orbit',geo:false,droneLock:true,personSize:3,gaze:25,
  lyZod:true,lyEqS:true,lyEqW:true,lyAzS:true,lyAzW:true,lyGrid:true,lyGLab:true,lyClS:true,lyClW:true,lyStS:true,lyStW:true
 };
 const cam={az:0,el:.5,dist:400,desiredDist:400,target:new V3(),focus:'sun',minD:20};
@@ -609,6 +611,7 @@ function syncUI(){
  ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>{$(k).checked=S[k];});
  $('btnGeo').classList.toggle('on',S.geo);$('btnGeo').textContent=S.geo?'🔓 فك تثبيت الأرض (رجوع للشمس في المركز)':'🔒 تثبيت الأرض وتحريك كل شيء حولها';lbOrbE.textContent=S.geo?'مدار الشمس الظاهري':'مدار الأرض';
  {const dm=.6*S.personSize,dM=G*1.02,t=Math.log(clamp(cam.desiredDist,dm,dM)/dm)/Math.log(dM/dm);if(cam.focus==='drone'&&S.mode==='orbit'){$('slDr').value=t;}$('oDr').textContent=cam.focus==='drone'?cam.desiredDist.toFixed(1):'—';}
+ $('ckDroneLock').checked=S.droneLock;$('slAz').value=Math.round(mod(obs.az/D2R,360))%360;$('oAz').textContent=Math.round(mod(obs.az/D2R,360))%360+'°';
  $('slPers').value=S.personSize;$('oPers').textContent='×'+S.personSize.toFixed(1);$('slGaze').value=S.gaze;$('oGaze').textContent=(S.gaze>0?'↓ ':S.gaze<0?'↑ ':'')+Math.abs(S.gaze)+'°';
  $('slFov').value=115/obs.fov;$('oFov').textContent='×'+(115/obs.fov).toFixed(1)+' · FOV '+obs.fov.toFixed(0)+'°';
  $('btnCons').classList.toggle('on',S.cons);$('btnObs').classList.toggle('on',S.mode==='observer');
@@ -670,6 +673,8 @@ const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.ch
 ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>bindCk(k,k));
 document.querySelectorAll('[data-drone]').forEach(b=>b.addEventListener('click',()=>{if(S.mode==='observer'){exitObserver('earth');}droneGo(b.dataset.drone);}));
 $('slDr').addEventListener('input',e=>{if(S.mode==='observer')exitObserver('earth');if(cam.focus!=='drone'||S.mode!=='orbit')droneGo('near');const dm=.6*S.personSize,dM=G*1.02;cam.desiredDist=dm*Math.pow(dM/dm,parseFloat(e.target.value));syncUI();});
+$('slAz').addEventListener('input',e=>{obs.az=parseFloat(e.target.value)*D2R;syncUI();});
+bindCk('ckDroneLock','droneLock');
 $('slPers').addEventListener('input',e=>{S.personSize=parseFloat(e.target.value);if(S.mode==='orbit'&&cam.focus==='person'){cam.desiredDist=2.4*S.personSize+1;cam.minD=.5*S.personSize;}if(S.mode==='orbit'&&cam.focus==='drone'){cam.minD=.6*S.personSize;}syncUI();});
 $('slGaze').addEventListener('input',e=>{S.gaze=parseFloat(e.target.value);syncUI();});
 $('slFov').addEventListener('input',e=>{obs.fov=clamp(115/parseFloat(e.target.value),10,90);syncUI();});
@@ -765,7 +770,7 @@ function doHover(){
 /* ========================== main loop ========================== */
 let viewShift=0,viewShiftY=0;
 let last=performance.now(),wasInside=false,skyAlpha=0,hudT=0,firstFrames=0;
-const smallGridDirLocal=new V3(),wallFocus=new V3(),azC=new V3();let azK=1,domeFade=1;const azDome=()=>1.2*S.personSize+1.8;const lerp=(a,b,t)=>a+(b-a)*t;
+const smallGridDirLocal=new V3(),wallFocus=new V3(),azC=new V3();let azK=1,domeFade=1,droneHeadLocked=false,prevObsAz=0;const azDome=()=>1.2*S.personSize+1.8;const lerp=(a,b,t)=>a+(b-a)*t;
 const toWorldZod=(d,o)=>o.copy(d).multiplyScalar(G*1.001).add(WC);
 const toWorldEqSmall=(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.995);return skyEq.localToWorld(o);};
 const toWorldEqWall=(d,o)=>{o.copy(d).multiplyScalar(G*1.0008);return wallEq.localToWorld(o);};
@@ -790,6 +795,8 @@ function frame(now){
   if(S.mode==='orbit')cam.target.lerp(ft,kT);
   cam.dist+=(cam.desiredDist-cam.dist)*kD;
  }
+ droneHeadLocked=S.mode==='orbit'&&cam.focus==='drone'&&S.droneLock&&cam.desiredDist<3*S.personSize+3;
+ {const dOb=angWrap(obs.az-prevObsAz);if(droneHeadLocked)cam.az+=dOb;prevObsAz=obs.az;}
  let pose=poseA;
  if(S.mode==='observer'&&!trans.on){poseObserver(poseA);}
  else{
@@ -912,8 +919,9 @@ function frame(now){
   const lamS=sunLonDeg(S.n),lamM=moonLonDeg(S.n);
   let h='<b>'+fmtDate(S.n)+'</b> <span class="d">· '+fmtHour(S.hour)+' شمسي محلي</span><br>الشمس: <span class="g">'+signStr(lamS)+'</span><br>القمر: <span class="g">'+signStr(lamM)+'</span><br>طول الأرض المركزي بالشمس L = '+mod(lamS+180,360).toFixed(1)+'°';
   if(S.mode==='observer'){const az=mod(obs.az/D2R,360),al=obs.alt/D2R;h+='<br><span class="d">الراصد φ '+S.lat.toFixed(1)+'° ℓ '+S.lon.toFixed(1)+'° · السمت '+az.toFixed(0)+'° · الارتفاع '+al.toFixed(0)+'° · FOV '+obs.fov.toFixed(0)+'°</span>';}
-  else h+='<br><span class="d">'+(showCrystal&&camR<G*.999?'أنت داخل البلورة':'خارج البلورة')+' · المسافة '+Math.round(cam.dist)+'</span>';
+  else h+='<br><span class="d">'+(showCrystal&&camR<G*.999?'أنت داخل البلورة':'خارج البلورة')+' · المسافة '+Math.round(cam.dist)+(droneHeadLocked?' · 🔗 الدرون مثبّت على الراصد':'')+'</span>';
   $('hud').innerHTML=h;
+  {const a=Math.round(mod(obs.az/D2R,360))%360;if(parseInt($('slAz').value)!==a){$('slAz').value=a;$('oAz').textContent=a+'°';}}
   if(S.mode==='observer'){const z=(115/obs.fov);if(Math.abs(parseFloat($('slFov').value)-z)>.01){$('slFov').value=z;$('oFov').textContent='×'+z.toFixed(1)+' · FOV '+obs.fov.toFixed(0)+'°';}}}
  renderer.render(scene,camera);
 }
@@ -921,7 +929,7 @@ function frame(now){
 /* ========================== init ========================== */
 setRig();updateAstro();cam.target.set(0,0,0);syncUI();
 document.documentElement.style.setProperty('--ls',S.labelScale);
-window.__sky={azSmall,azWall,sunGlow,planeDisc,crystal,bubble,band,sunMesh,moon,earthMesh,atmo,S,cam,obs,THREE,scene,camera,renderer,updateAstro,setRig,syncUI,enterObserver,exitObserver,resetView,frame,zodGrid,eqSmall,eqWall,G,R_BUB,consData,trans};
+window.__sky={camera,O,azSmall,azWall,sunGlow,planeDisc,crystal,bubble,band,sunMesh,moon,earthMesh,atmo,S,cam,obs,THREE,scene,camera,renderer,updateAstro,setRig,syncUI,enterObserver,exitObserver,resetView,frame,zodGrid,eqSmall,eqWall,G,R_BUB,consData,trans};
 requestAnimationFrame(frame);
 })();
 </script>
