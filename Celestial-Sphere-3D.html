@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .lb-const.ophi{color:#ffb27a}
 .lb-card{direction:rtl;font-weight:700;font-size:calc(11px*var(--ls));color:#ffe29a;text-shadow:0 0 4px #000,0 0 3px #000;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:5px;border:1px solid rgba(255,226,154,.35)}
 .lb-pin{direction:rtl;background:#ffcf5a;color:#2a1d00;border-radius:7px;padding:1px 8px;font-weight:800;font-size:calc(11.5px*var(--ls))}
+.lb-pin.mp{background:#d3dcf2;color:#1b2742}.lb-pin.mp::after{background:#d3dcf2}
 .lb-pin::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:8px;background:#ffcf5a}
 
 #pbtn{position:fixed;top:10px;right:10px;z-index:30;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(8px)}
@@ -94,7 +95,7 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
 
  <details open><summary>♈ شبكة البروج المدارية (الكسوف)</summary><div class="in">
   <div class="seg" data-key="zod"><button data-v="off">إيقاف</button><button data-v="all">إظهار الكل</button><button data-v="hover">عند المرور فقط</button></div>
-  <label class="ck"><input type="checkbox" id="ckCrystal"> البلورة العملاقة (نصفها فوق المدار ونصفها تحته)</label>
+  <label class="ck"><input type="checkbox" id="ckCrystal"> البلورة العملاقة (مركزها الأرض)</label>
   <label class="ck"><input type="checkbox" id="ckBand" checked> نطاق دائرة البروج ±8°</label>
   <label class="ck"><input type="checkbox" id="ckSigns" checked> أسماء الأبراج على دائرة البروج</label>
   <button class="b big" id="btnCons">✦ الكوكبات على الجدار الخارجي للبلورة</button>
@@ -114,8 +115,6 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   <label class="ck"><input type="checkbox" id="ckRays"> خطوط الإسقاط (rays)</label>
   <label class="ck"><input type="checkbox" id="ckConsSmall"> الكوكبات مصغّرة على الكرة الصغيرة</label>
   <label class="ck"><input type="checkbox" id="ckAxis" checked> محور الأرض</label>
-  <div class="lbl2">نمط الإسقاط على الجدار</div>
-  <select id="selProj"><option value="ideal">مثالي: النجوم بعيدة لانهائيًا (بدون parallax)</option><option value="toy">هندسي: أشعة من مركز الأرض (parallax واضح)</option></select>
  </div></details>
 
  <details open><summary>🧿 شبكة السمت والارتفاع (Azimuth / Altitude)</summary><div class="in">
@@ -154,7 +153,7 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   <label class="ck"><input type="checkbox" id="ckSunDir" checked> اتجاه الشمس</label>
   <label class="ck"><input type="checkbox" id="ckPlane" checked> مستوى المدار (شفاف)</label>
  </div></details>
- <p class="hint" style="margin:10px 4px 0">النموذج تخطيطي (المسافات والأحجام مبالغ فيها للتوضيح). الإحداثيات J2000؛ والأبراج «مدارية» تبدأ من الاعتدال الربيعي، فخط 0° حمل يقع حاليًا بين نجوم الحوت — قارنه بالكوكبات.</p>
+ <p class="hint" style="margin:10px 4px 0">البلورة العملاقة مركزها الأرض بالظبط، فإسقاط الشبكات والكوكبات عليها دقيق من غير أي parallax؛ والشمس والقمر بيظهروا على جدارها كعلامتين في اتجاههم الظاهري. النموذج تخطيطي (المسافات والأحجام مبالغ فيها للتوضيح). الإحداثيات J2000؛ والأبراج «مدارية» تبدأ من الاعتدال الربيعي، فخط 0° حمل يقع حاليًا بين نجوم الحوت — قارنه بالكوكبات.</p>
 </aside>
 
 <script>/**
@@ -174,7 +173,7 @@ const LAND=[[[-149,-200,-150,-201,-150,-203,-156,-202,-161,-202,-164,-201,-166,-
 /* ========================== constants & helpers ========================== */
 const D2R=Math.PI/180,TAU=Math.PI*2;
 const EPS=23.4393*D2R;
-const R_ORBIT=100,G=150,R_BUB=30,R_SUN=14,R_EARTH=6,R_MOON=1.7,D_MOON=18,EYE_H=0.35;
+const R_ORBIT=100,G=230,R_BUB=30,R_SUN=14,R_EARTH=6,R_MOON=1.7,D_MOON=18,EYE_H=0.35;
 const V3=THREE.Vector3,Q4=THREE.Quaternion;
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -196,7 +195,7 @@ function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a
 const S={
  zod:'off',zodBand:true,zodSigns:true,crystal:false,
  cons:false,consLines:true,consNames:true,consStars:true,
- eq:'off',az:'off',azProj:false,eqProj:false,eqRays:false,projMode:'ideal',consSmall:false,axis:true,
+ eq:'off',az:'off',azProj:false,eqProj:false,eqRays:false,consSmall:false,axis:true,
  lineOp:.7,crysOp:.5,labelScale:1,
  orbitE:true,orbitM:true,objLabels:true,sunDir:true,horizon:true,plane:true,
  n:nOf(2026,8,23,12),hour:12,lat:21.4225,lon:39.8262,
@@ -206,7 +205,6 @@ const S={
 const cam={az:0,el:.5,dist:400,desiredDist:400,target:new V3(),focus:'sun',minD:20};
 const obs={az:180*D2R,alt:38*D2R,fov:75};
 const EP=new V3();           // Earth position
-let wallDirty=true;
 
 /* ========================== astronomy ========================== */
 function sunLonDeg(n){const g=(357.528+0.9856003*n)*D2R;return mod(280.459+0.98564736*n+1.915*Math.sin(g)+0.020*Math.sin(2*g),360);}
@@ -386,7 +384,7 @@ function starMat(k){return new THREE.ShaderMaterial({uniforms:{uScale:{value:ren
  fragmentShader:'varying vec3 vC;uniform float uOp;void main(){float d=length(gl_PointCoord-0.5);if(d>0.5)discard;float a=smoothstep(0.5,0.05,d);gl_FragColor=vec4(vC,a*uOp);}',
  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});}
 // wall (outer surface of the giant crystal)
-const wallEq=new THREE.Group();wallEq.rotation.x=-EPS;scene.add(wallEq);
+const wallEq=new THREE.Group();wallEq.rotation.x=-EPS;earthPivot.add(wallEq);
 const wallStars=new THREE.Points(starGeo,starMat(1));wallStars.scale.setScalar(G*1.006);wallStars.frustumCulled=false;wallStars.renderOrder=4;wallEq.add(wallStars);
 const wallLinesMat=new THREE.LineBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.7,depthWrite:false});
 const wallLines=new THREE.LineSegments(consGeo,wallLinesMat);wallLines.scale.setScalar(G*1.004);wallLines.frustumCulled=false;wallLines.renderOrder=4;wallEq.add(wallLines);
@@ -398,16 +396,16 @@ const smallLines=new THREE.LineSegments(consGeo,smallLinesMat);smallLines.scale.
 
 /* ========================== giant crystal ========================== */
 const crysMat=shellMat(0x9cc8ff,2.3);
-const crystal=new THREE.Mesh(new THREE.SphereGeometry(G,96,64),crysMat);crystal.renderOrder=1;scene.add(crystal);
-const pickWall=new THREE.Mesh(new THREE.SphereGeometry(G,48,32),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));scene.add(pickWall);
+const crystal=new THREE.Mesh(new THREE.SphereGeometry(G,96,64),crysMat);crystal.renderOrder=1;earthPivot.add(crystal);
+const pickWall=new THREE.Mesh(new THREE.SphereGeometry(G,48,32),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));earthPivot.add(pickWall);
 const bandMat=new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
-const band=new THREE.Mesh(new THREE.SphereGeometry(G*.9992,160,8,0,TAU,Math.PI/2-8*D2R,16*D2R),bandMat);band.renderOrder=2;scene.add(band);
+const band=new THREE.Mesh(new THREE.SphereGeometry(G*.9992,160,8,0,TAU,Math.PI/2-8*D2R,16*D2R),bandMat);band.renderOrder=2;earthPivot.add(band);
 
 /* ========================== labels ========================== */
 const labelRoot=$('labels');
 const ANCH={objd:'translate(-50%,0) translate(0,12px)',up:'translate(-50%,-100%) translate(0,-7px)',down:'translate(-50%,0) translate(0,7px)',mid:'translate(-50%,-50%)',obj:'translate(-50%,-100%) translate(0,-11px)'};
 function mkLabel(cls,text,anchor,color){const el=document.createElement('div');el.className='lb '+cls;el.textContent=text;el.style.display='none';if(color)el.style.color=color;labelRoot.appendChild(el);return {el,anchor:anchor||'up',op:-1,vis:false};}
-const _v=new V3();
+const _v=new V3(),tmpC=new V3();
 function place(L,pos,alpha){
  if(!pos||alpha<.03){if(L.vis){L.el.style.display='none';L.vis=false;}return false;}
  _v.copy(pos).applyMatrix4(camera.matrixWorldInverse);
@@ -426,9 +424,14 @@ const lbSun=mkLabel('lb-obj','الشمس','obj'),lbEarth=mkLabel('lb-obj d','ا�
 const cardinal=[['شمال  N',0],['شرق  E',90],['جنوب  S',180],['غرب  W',270]].map(c=>({L:mkLabel('lb-card',c[0],'mid'),az:c[1]*D2R}));
 const lbZenith=mkLabel('lb-card','سمت الرأس','mid');
 // constellation names (one DOM label each)
-consData.forEach(c=>{c.L=mkLabel('lb-const'+(ZODIAC_IDS.has(c.id)?' zd':(c.id==='Oph'?' ophi':'')),c.ar+(c.id==='Oph'?' (الثالث عشر)':''),'mid');c.wallPos=wallEq.localToWorld(c.dir.clone().multiplyScalar(G*1.004));c.p=new V3();});
+consData.forEach(c=>{c.L=mkLabel('lb-const'+(ZODIAC_IDS.has(c.id)?' zd':(c.id==='Oph'?' ophi':'')),c.ar+(c.id==='Oph'?' (الثالث عشر)':''),'mid');c.wallPos=new V3();c.p=new V3();});
 // zodiac sign labels on the ecliptic wall
-const signLabels=SIGNS.map((s,i)=>({L:mkLabel('lb-sign',GLYPH[i]+' '+s,'mid'),pos:dirFn((i*30+15)*D2R,0,new V3()).multiplyScalar(G*1.003),vis:0,idx:i}));
+const sunRay=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3(1,0,0)]),new THREE.LineDashedMaterial({color:0xffcf5a,dashSize:4,gapSize:3,transparent:true,opacity:.85}));sunRay.frustumCulled=false;scene.add(sunRay);
+const sunMark=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture('rgba(255,244,200,1)','rgba(255,190,60,.55)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sunMark.scale.setScalar(24);sunMark.renderOrder=5;scene.add(sunMark);
+const moonMark=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture('rgba(235,242,255,1)','rgba(170,200,255,.5)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));moonMark.scale.setScalar(14);moonMark.renderOrder=5;scene.add(moonMark);
+const lbSunW=mkLabel('lb-pin','☀','up'),lbMoonW=mkLabel('lb-pin mp','☾','up');
+const _sd=new V3();
+const signLabels=SIGNS.map((s,i)=>({L:mkLabel('lb-sign',GLYPH[i]+' '+s,'mid'),pos:dirFn((i*30+15)*D2R,0,new V3()).multiplyScalar(G*1.003),vis:0,idx:i,wp:new V3()}));
 
 /* ========================== grids ========================== */
 const toW=new V3();
@@ -440,7 +443,7 @@ function buildGrid(cfg){
   const dl=new Float32Array(n*3);pts.forEach((p,i)=>{dl[i*3]=p.x;dl[i*3+1]=p.y;dl[i*3+2]=p.z;});
   const pos=new Float32Array(n*3);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   let obj,mat;
-  if(cfg.torus&&kind==='p'&&val===0){mat=new THREE.MeshBasicMaterial({color:cfg.color,transparent:true,opacity:0,depthWrite:false});obj=new THREE.Mesh(new THREE.TorusGeometry(cfg.radius,.42,8,220),mat);obj.rotation.x=Math.PI/2;}
+  if(cfg.torus&&kind==='p'&&val===0){mat=new THREE.MeshBasicMaterial({color:cfg.color,transparent:true,opacity:0,depthWrite:false});obj=new THREE.Mesh(new THREE.TorusGeometry(cfg.radius,.62,8,260),mat);obj.rotation.x=Math.PI/2;}
   else{mat=new THREE.LineBasicMaterial({color:cfg.color,transparent:true,opacity:0,depthWrite:false});obj=new THREE.Line(geo,mat);obj.frustumCulled=false;}
   obj.renderOrder=3;obj.visible=false;(cfg.parent||scene).add(obj);
   const ln={kind,val,n,dl,pos,geo,obj,mat,vis:0,hl:0,ang:0,angInit:false,L:mkLabel('lb-grid',cfg.text(kind,val),cfg.anchor||'up',cfg.labelColor),keyBright:!!(cfg.bright&&cfg.bright(kind,val))};
@@ -449,11 +452,11 @@ function buildGrid(cfg){
  cfg.mer.forEach(v=>addLine('m',v));cfg.par.forEach(v=>addLine('p',v));
  return grid;
 }
-const zodGrid=buildGrid({color:0xffcf5a,labelColor:'#ffd877',radius:G*1.0005,torus:true,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'up',
+const zodGrid=buildGrid({color:0xffcf5a,labelColor:'#ffd877',radius:G*1.0005,parent:earthPivot,torus:true,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'up',
  text:(k,v)=>k==='m'?('λ '+v+'° '+GLYPH[(v/30)|0]):(v===0?'β 0° · دائرة البروج':'β '+(v>0?'+':'')+v+'°'),bright:(k,v)=>k==='p'&&v===0});
 const eqSmall=buildGrid({color:0x4fe0d4,labelColor:'#8ff3ea',radius:R_BUB*.995,parent:skyEq,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'down',
  text:(k,v)=>k==='m'?('α '+(v/15)+'h'):(v===0?'δ 0° · خط الاستواء السماوي':'δ '+(v>0?'+':'')+v+'°'),bright:(k,v)=>k==='p'&&v===0});
-const eqWall=buildGrid({color:0x4fe0d4,labelColor:'#8ff3ea',radius:G,dynamic:true,parent:scene,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'down',
+const eqWall=buildGrid({color:0x4fe0d4,labelColor:'#8ff3ea',radius:G*1.0008,parent:wallEq,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'down',
  text:(k,v)=>k==='m'?('α '+(v/15)+'h'):(v===0?'δ 0° · خط الاستواء السماوي':'δ '+(v>0?'+':'')+v+'°'),bright:(k,v)=>k==='p'&&v===0});
 // azimuth/altitude (horizon) grid: local frame x=North, y=Zenith, z=East (local lon a ↔ azimuth = 360-a)
 const azFrame=new THREE.Group();azFrame.matrixAutoUpdate=false;scene.add(azFrame);
@@ -461,25 +464,8 @@ const CARD={0:'شمال',90:'شرق',180:'جنوب',270:'غرب'};
 const azCfg=(o)=>Object.assign({color:0xff9f5a,labelColor:'#ffc08f',mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'mid',
  text:(k,v)=>{if(k==='m'){const az=mod(360-v,360);return 'Az '+az+'°'+(CARD[az]?(' · '+CARD[az]):'');}return v===0?'Alt 0° · الأفق':'Alt '+(v>0?'+':'')+v+'°';},bright:(k,v)=>k==='p'&&v===0},o);
 const azSmall=buildGrid(azCfg({radius:R_BUB*.99,parent:azFrame}));
-const azWall=buildGrid(azCfg({radius:G,dynamic:true,parent:scene}));
-function updateAzWall(){
- const N=O.N,U=O.U,E=O.E;
- for(const ln of azWall.lines){const d=ln.dl;for(let i=0;i<ln.n;i++){const x=d[i*3],y=d[i*3+1],z=d[i*3+2];
-  wallMap(N.x*x+U.x*y+E.x*z,N.y*x+U.y*y+E.y*z,N.z*x+U.z*y+E.z*z,toW);ln.pos[i*3]=toW.x*1.0008;ln.pos[i*3+1]=toW.y*1.0008;ln.pos[i*3+2]=toW.z*1.0008;}
-  ln.geo.attributes.position.needsUpdate=true;}
-}
-// world-direction cache for the equatorial wall grid
-eqWall.lines.forEach(ln=>{ln.dw=new Float32Array(ln.n*3);const v=new V3();for(let i=0;i<ln.n;i++){v.set(ln.dl[i*3],ln.dl[i*3+1],ln.dl[i*3+2]).applyAxisAngle(XAX,-EPS);ln.dw[i*3]=v.x;ln.dw[i*3+1]=v.y;ln.dw[i*3+2]=v.z;}});
-function wallMap(dx,dy,dz,out){
- if(S.projMode==='ideal'){return out.set(dx*G,dy*G,dz*G);}
- const b=EP.x*dx+EP.y*dy+EP.z*dz,c=EP.lengthSq()-G*G,t=-b+Math.sqrt(b*b-c);
- return out.set(EP.x+dx*t,EP.y+dy*t,EP.z+dz*t);
-}
-function updateEqWall(){
- for(const ln of eqWall.lines){for(let i=0;i<ln.n;i++){wallMap(ln.dw[i*3],ln.dw[i*3+1],ln.dw[i*3+2],toW);ln.pos[i*3]=toW.x*1.0008;ln.pos[i*3+1]=toW.y*1.0008;ln.pos[i*3+2]=toW.z*1.0008;}
-  ln.geo.attributes.position.needsUpdate=true;}
- wallDirty=false;
-}
+const azWallFrame=new THREE.Group();azWallFrame.matrixAutoUpdate=false;scene.add(azWallFrame);
+const azWall=buildGrid(azCfg({radius:G*1.0008,parent:azWallFrame}));
 // projection rays (small bubble -> crystal wall)
 const rayDirs=[];(function(){for(let a=0;a<360;a+=15)rayDirs.push(dirFn(a*D2R,0,new V3()).applyAxisAngle(XAX,-EPS));for(let a=0;a<360;a+=60){rayDirs.push(dirFn(a*D2R,30*D2R,new V3()).applyAxisAngle(XAX,-EPS));rayDirs.push(dirFn(a*D2R,-30*D2R,new V3()).applyAxisAngle(XAX,-EPS));}
  rayDirs.push(new V3(0,1,0).applyAxisAngle(XAX,-EPS),new V3(0,-1,0).applyAxisAngle(XAX,-EPS));})();
@@ -490,7 +476,7 @@ const rays=new THREE.LineSegments(rayGeo,rayMat);rays.frustumCulled=false;rays.r
 /* ---- focus helpers ---- */
 const fwd=new V3(),oc=new V3(),Fw=new V3(),Fl=new V3(),tmpA=new V3(),tmpB=new V3();
 function viewFocus(center,radius,out){
- const ny=(camera.position.lengthSq()<G*G*.998)?-.16:-.3;
+ const ny=(camera.position.distanceToSquared(EP)<G*G*.998)?-.16:-.3;
  fwd.set(0,ny,.5).unproject(camera).sub(camera.position).normalize();oc.copy(camera.position).sub(center);
  const b=oc.dot(fwd),c=oc.lengthSq()-radius*radius,disc=b*b-c;
  if(disc>=0){const s=Math.sqrt(disc);let t=-b-s;if(t<0)t=-b+s;if(t>0)return out.copy(fwd).multiplyScalar(t).add(oc).normalize();}
@@ -554,7 +540,10 @@ function updateAstro(){
  // sun direction marker
  const sd=tmpA.copy(EP).multiplyScalar(-1/R_ORBIT);const tip=tmpB.copy(EP).addScaledVector(sd,R_BUB);
  const a2=sunDirGeo.attributes.position.array;a2[0]=0;a2[1]=0;a2[2]=0;a2[3]=tip.x;a2[4]=tip.y;a2[5]=tip.z;sunDirGeo.attributes.position.needsUpdate=true;sunDirLine.computeLineDistances();sunDirRing.position.copy(tip);
- wallDirty=true;
+ _sd.copy(EP).multiplyScalar(-1/R_ORBIT);sunMark.position.copy(EP).addScaledVector(_sd,G*1.004);
+ {const sp=sunRay.geometry.attributes.position.array;sp[0]=EP.x;sp[1]=EP.y;sp[2]=EP.z;sp[3]=sunMark.position.x;sp[4]=sunMark.position.y;sp[5]=sunMark.position.z;sunRay.geometry.attributes.position.needsUpdate=true;sunRay.computeLineDistances();}
+ moonMark.position.copy(EP).addScaledVector(_sd.copy(moon.position).normalize(),G*1.004);
+
 }
 
 /* ========================== camera poses ========================== */
@@ -576,7 +565,7 @@ function syncUI(){
  document.querySelectorAll('.seg').forEach(sg=>{const k=sg.dataset.key;sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[k]));});
  $('ckCrystal').checked=S.crystal;$('ckBand').checked=S.zodBand;$('ckSigns').checked=S.zodSigns;
  $('ckCLines').checked=S.consLines;$('ckCNames').checked=S.consNames;$('ckCStars').checked=S.consStars;
- $('ckProj').checked=S.eqProj;$('ckAzProj').checked=S.azProj;$('ckRays').checked=S.eqRays;$('ckConsSmall').checked=S.consSmall;$('ckAxis').checked=S.axis;$('selProj').value=S.projMode;
+ $('ckProj').checked=S.eqProj;$('ckAzProj').checked=S.azProj;$('ckRays').checked=S.eqRays;$('ckConsSmall').checked=S.consSmall;$('ckAxis').checked=S.axis;
  $('ckHorizon').checked=S.horizon;$('ckOrbE').checked=S.orbitE;$('ckOrbM').checked=S.orbitM;$('ckObjL').checked=S.objLabels;$('ckSunDir').checked=S.sunDir;$('ckPlane').checked=S.plane;
  $('btnCons').classList.toggle('on',S.cons);$('btnObs').classList.toggle('on',S.mode==='observer');
  $('btnPlayYear').classList.toggle('on',S.playYear);$('btnPlayYear').textContent=S.playYear?'⏸ إيقاف السنة':'▶ تشغيل السنة';
@@ -590,11 +579,11 @@ function syncUI(){
  $('slDay').value=S.n-YEAR0;$('oDay').textContent=Math.floor(S.n-YEAR0)+1;$('dateTxt').textContent=fmtDate(S.n);
 }
 function syncTimeUI(){$('slDay').value=S.n-YEAR0;$('oDay').textContent=Math.floor(S.n-YEAR0)+1;$('dateTxt').textContent=fmtDate(S.n);$('slHour').value=S.hour;$('oHour').textContent=fmtHour(S.hour);}
-function autoCrystal(){if(!S.crystal){S.crystal=true;
-  if(S.mode==='orbit'&&cam.focus==='sun'&&cam.desiredDist>G*1.05&&cam.desiredDist<520)cam.desiredDist=520;}}
+function crystalView(){if(S.mode==='orbit'&&camera.position.distanceTo(EP)>G*1.02){cam.focus='earth';cam.minD=8.5;cam.desiredDist=Math.max(cam.desiredDist,720);}}
+function autoCrystal(){if(!S.crystal){S.crystal=true;crystalView();}}
 function setFocus(f){
  if(S.mode==='observer'){exitObserver(f);return;}
- cam.focus=f;const d={sun:S.crystal?520:400,earth:85,moon:16}[f];cam.desiredDist=d;cam.minD={sun:20,earth:8.5,moon:3.6}[f];
+ cam.focus=f;const d={sun:S.crystal?560:400,earth:85,moon:16}[f];cam.desiredDist=d;cam.minD={sun:20,earth:8.5,moon:3.6}[f];
  syncUI();
 }
 function enterObserver(){
@@ -622,13 +611,12 @@ document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forE
  const k=sg.dataset.key;S[k]=b.dataset.v;if(S[k]!=='off'){autoCrystal_for(k);}syncUI();})));
 function autoCrystal_for(k){if(k==='zod')autoCrystal();if(k==='eq'&&S.eqProj)autoCrystal();if(k==='az'&&S.azProj)autoCrystal();}
 const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.checked;if(cb)cb();syncUI();});
-bindCk('ckCrystal','crystal');bindCk('ckBand','zodBand');bindCk('ckSigns','zodSigns');
+bindCk('ckCrystal','crystal',()=>{if(S.crystal)crystalView();});bindCk('ckBand','zodBand');bindCk('ckSigns','zodSigns');
 bindCk('ckCLines','consLines');bindCk('ckCNames','consNames');bindCk('ckCStars','consStars');
-bindCk('ckProj','eqProj',()=>{if(S.eqProj){autoCrystal();if(S.eq==='off')S.eq='all';}wallDirty=true;});
+bindCk('ckProj','eqProj',()=>{if(S.eqProj){autoCrystal();if(S.eq==='off')S.eq='all';}});
 bindCk('ckRays','eqRays',()=>{if(S.eqRays){autoCrystal();if(S.eq==='off')S.eq='all';}});
 bindCk('ckAzProj','azProj',()=>{if(S.azProj){autoCrystal();if(S.az==='off')S.az='all';}});bindCk('ckConsSmall','consSmall');bindCk('ckAxis','axis');bindCk('ckHorizon','horizon');
 bindCk('ckOrbE','orbitE');bindCk('ckOrbM','orbitM');bindCk('ckObjL','objLabels');bindCk('ckSunDir','sunDir');bindCk('ckPlane','plane');
-$('selProj').addEventListener('change',e=>{S.projMode=e.target.value;wallDirty=true;});
 $('btnCons').addEventListener('click',()=>{S.cons=!S.cons;if(S.cons)autoCrystal();syncUI();});
 $('slLine').addEventListener('input',e=>{S.lineOp=+e.target.value;$('oLine').textContent=Math.round(S.lineOp*100)+'%';});
 $('slCry').addEventListener('input',e=>{S.crysOp=+e.target.value;$('oCry').textContent=Math.round(S.crysOp*100)+'%';});
@@ -695,8 +683,8 @@ function doHover(){
   if(S.az!=='off')azDir=new V3(dW.dot(O.N),dW.dot(O.U),dW.dot(O.E));
  }else if(wallHit){
   hitP.copy(wallHit.point);
-  if(S.zod!=='off'&&S.crystal)zodDir=hitP.clone().normalize();
-  const dW=S.projMode==='ideal'?hitP.clone().normalize():hitP.clone().sub(EP).normalize();
+  const dW=hitP.clone().sub(EP).normalize();
+  if(S.zod!=='off'&&S.crystal)zodDir=dW.clone();
   if(S.eq!=='off'&&S.eqProj)eqDir=dW.clone().applyAxisAngle(XAX,EPS);
   if(S.az!=='off'&&S.azProj)azDir=new V3(dW.dot(O.N),dW.dot(O.U),dW.dot(O.E));
  }
@@ -712,9 +700,10 @@ function doHover(){
 let viewShift=0,viewShiftY=0;
 let last=performance.now(),wasInside=false,skyAlpha=0,hudT=0,firstFrames=0;
 const smallGridDirLocal=new V3(),wallFocus=new V3();
-const toWorldZod=(d,o)=>o.copy(d).multiplyScalar(G*1.001);
+const toWorldZod=(d,o)=>o.copy(d).multiplyScalar(G*1.001).add(EP);
 const toWorldEqSmall=(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.995);return skyEq.localToWorld(o);};
-const toWorldEqWall=(d,o)=>{tmpB.copy(d).applyAxisAngle(XAX,-EPS);wallMap(tmpB.x,tmpB.y,tmpB.z,o);return o.multiplyScalar(1.0008);};
+const toWorldEqWall=(d,o)=>{o.copy(d).multiplyScalar(G*1.0008);return wallEq.localToWorld(o);};
+const toWorldAzWall=(d,o)=>{o.copy(d).multiplyScalar(G*1.0008);return azWallFrame.localToWorld(o);};
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.1,(now-last)/1000);last=now;
@@ -744,7 +733,7 @@ function frame(now){
  {const pn=$('panel'),open=!pn.classList.contains('hide'),mob=window.innerWidth<=640;const pw=(open&&!mob)?pn.offsetWidth/2:0,ph=(open&&mob)?Math.min(pn.offsetHeight,H*.52)/2:0;const kk=1-Math.exp(-dt*8);viewShift+=(pw-viewShift)*kk;viewShiftY+=(ph-viewShiftY)*kk;
   if(viewShift>.5||viewShiftY>.5)camera.setViewOffset(W,H,viewShift,viewShiftY,W,H);else camera.clearViewOffset();}
  camera.updateProjectionMatrix();camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
- const camPos=camera.position,camR=camPos.length();
+ const camPos=camera.position,camR=camPos.distanceTo(EP);
  // visibility
  atmo.visible=camPos.distanceTo(EP)>R_EARTH*1.14;
  const showCrystal=S.crystal;
@@ -764,13 +753,11 @@ function frame(now){
  if(horizon.visible){horizon.matrix.makeBasis(O.E,O.N,O.U).setPosition(tmpA.copy(EP).add(skyHolder.position));horizon.matrixWorldNeedsUpdate=true;}
  // eq wall & rays
  const wallOn=S.eq!=='off'&&S.eqProj&&showCrystal;
- if(wallOn&&wallDirty){updateEqWall();}
- if(!wallOn)wallDirty=true;
- const azWallOn=S.az!=='off'&&S.azProj&&showCrystal;if(azWallOn)updateAzWall();
+  const azWallOn=S.az!=='off'&&S.azProj&&showCrystal;
  rays.visible=S.eqRays&&S.eq!=='off'&&showCrystal;
  if(rays.visible){const a=rayGeo.attributes.position.array;skyHolder.getWorldPosition(tmpA);
-  rayDirs.forEach((d,i)=>{a[i*6]=tmpA.x+d.x*R_BUB;a[i*6+1]=tmpA.y+d.y*R_BUB;a[i*6+2]=tmpA.z+d.z*R_BUB;wallMap(d.x,d.y,d.z,tmpB);a[i*6+3]=tmpB.x;a[i*6+4]=tmpB.y;a[i*6+5]=tmpB.z;});rayGeo.attributes.position.needsUpdate=true;}
- {const c=tmpA.copy(EP).add(skyHolder.position);azFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(c);azFrame.matrixWorldNeedsUpdate=true;}
+  rayDirs.forEach((d,i)=>{a[i*6]=tmpA.x+d.x*R_BUB;a[i*6+1]=tmpA.y+d.y*R_BUB;a[i*6+2]=tmpA.z+d.z*R_BUB;a[i*6+3]=EP.x+d.x*G;a[i*6+4]=EP.y+d.y*G;a[i*6+5]=EP.z+d.z*G;});rayGeo.attributes.position.needsUpdate=true;}
+ {const c=tmpA.copy(EP).add(skyHolder.position);azFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(c);azFrame.matrixWorldNeedsUpdate=true;azWallFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(EP);azWallFrame.matrixWorldNeedsUpdate=true;}
  scene.updateMatrixWorld(true);
  // hover
  doHover();
@@ -779,7 +766,7 @@ function frame(now){
   const insideG=camR<G*.999;
   // zodiac
   zodGrid.mode=showCrystal?S.zod:'off';
-  viewFocus(tmpA.set(0,0,0),G,Fw);
+  viewFocus(EP,G,Fw);
   updateGrid(zodGrid,dt,Fw,toWorldZod,{visible:showCrystal&&S.zod!=='off',labels:showCrystal&&S.zod!=='off',labelFade:1});
   // equatorial small
   skyHolder.getWorldPosition(smallGridDirLocal);
@@ -792,8 +779,7 @@ function frame(now){
   updateGrid(eqSmall,dt,Fl,toWorldEqSmall,{visible:S.eq!=='off',labels:S.eq!=='off',labelFade:sFade});
   // equatorial wall projection
   eqWall.mode=wallOn?S.eq:'off';
-  viewFocus(tmpA.set(0,0,0),G,Fw);
-  if(S.projMode==='ideal')wallFocus.copy(Fw);else wallFocus.copy(Fw).multiplyScalar(G).sub(EP).normalize();
+  viewFocus(EP,G,Fw);wallFocus.copy(Fw);
   Fl.copy(wallFocus).applyAxisAngle(XAX,EPS);
   updateGrid(eqWall,dt,Fl,toWorldEqWall,{visible:wallOn,labels:wallOn&&S.mode!=='observer',labelFade:1});
   // azimuth grid
@@ -801,10 +787,9 @@ function frame(now){
   azSmall.mode=S.az;
   updateGrid(azSmall,dt,Fl,(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.99);return azFrame.localToWorld(o);},{visible:S.az!=='off',labels:S.az!=='off',labelFade:sFade});
   azWall.mode=azWallOn?S.az:'off';
-  viewFocus(tmpA.set(0,0,0),G,Fw);
-  if(S.projMode==='ideal')wallFocus.copy(Fw);else wallFocus.copy(Fw).multiplyScalar(G).sub(EP).normalize();
+  viewFocus(EP,G,Fw);wallFocus.copy(Fw);
   Fl.set(wallFocus.dot(O.N),wallFocus.dot(O.U),wallFocus.dot(O.E));
-  updateGrid(azWall,dt,Fl,(d,o)=>{wallMap(O.N.x*d.x+O.U.x*d.y+O.E.x*d.z,O.N.y*d.x+O.U.y*d.y+O.E.y*d.z,O.N.z*d.x+O.U.z*d.y+O.E.z*d.z,o);return o.multiplyScalar(1.0008);},{visible:azWallOn,labels:azWallOn&&S.mode!=='observer',labelFade:1});
+  updateGrid(azWall,dt,Fl,toWorldAzWall,{visible:azWallOn,labels:azWallOn&&S.mode!=='observer',labelFade:1});
   // band opacity
   const bandVis=S.zod==='all'?1:(zodGrid.hoverActive&&Math.abs(zodGrid._bet)<8?1:0);
   bandMat.opacity+=((bandVis*S.lineOp*.2)-bandMat.opacity)*.15;
@@ -812,8 +797,8 @@ function frame(now){
   const hoverSector=zodGrid.hoverActive?Math.floor(zodGrid._lam/30):-1;
   signLabels.forEach(s=>{
    const tv=(showCrystal&&S.zodSigns&&S.zod!=='off')?(S.zod==='all'||s.idx===hoverSector?1:0):0;s.vis+=(tv-s.vis)*.15;
-   let ok=s.vis>.03;if(ok){if(insideG)ok=true;else ok=s.pos.dot(camPos)>G*G*.985;}
-   place(s.L,ok?s.pos:null,s.vis*(.35+.65*S.lineOp+.0));
+   s.wp.copy(s.pos).add(EP);let ok=s.vis>.03;if(ok){if(insideG)ok=true;else ok=s.pos.dot(tmpB.copy(camPos).sub(EP))>G*G*.985;}
+   place(s.L,ok?s.wp:null,s.vis*(.35+.65*S.lineOp+.0));
   });
  }
  // constellation names
@@ -825,7 +810,7 @@ function frame(now){
   const vis=(useSmall||useWall)&&S.consNames;
   for(const c of consData){
    if(!vis){place(c.L,null,0);continue;}
-   if(useWall){const P=c.wallPos;const ok=insideG||P.dot(camPos)>G*G*.985;place(c.L,ok?P:null,.9);}
+   if(useWall){const P=c.wallPos.copy(c.dir).multiplyScalar(G*1.004);wallEq.localToWorld(P);const ok=insideG||tmpB.copy(P).sub(EP).dot(tmpC.copy(camPos).sub(EP))>G*G*.985;place(c.L,ok?P:null,.9);}
    else{c.p.copy(c.dir).multiplyScalar(R_BUB*.985);skyEq.localToWorld(c.p);
     const insideB=camPos.distanceTo(cs)<R_BUB*.99;const ok=insideB||(c.p.clone().sub(cs).dot(camPos.clone().sub(cs))>R_BUB*R_BUB*.985);
     place(c.L,ok?c.p:null,.9*(obsMode?1:smooth(70,150,R_BUB/Math.max(1e-3,camPos.distanceTo(cs))*(H/2)/Math.tan(camera.fov*D2R/2))));}
@@ -834,6 +819,9 @@ function frame(now){
  // object labels
  {
   const on=S.objLabels;
+  {const mk=showCrystal&&S.mode!=='observer';sunRay.visible=mk&&S.sunDir;sunMark.visible=mk;moonMark.visible=mk;
+   const fr=P=>camR<G*.999||tmpB.copy(P).sub(EP).dot(tmpC.copy(camPos).sub(EP))>G*G*.6;
+   place(lbSunW,showCrystal&&fr(sunMark.position)?sunMark.position:null,1);place(lbMoonW,showCrystal&&fr(moonMark.position)?moonMark.position:null,1);}
   place(lbSun,on?tmpA.set(0,R_SUN*1.12,0):null,1);
   place(lbEarth,on&&S.mode!=='observer'?tmpA.copy(EP).add(tmpB.set(0,-R_EARTH*1.25,0)):null,1);
   place(lbMoon,on?tmpA.copy(moon.position).add(EP).add(tmpB.set(0,-R_MOON*1.3,0)):null,1);
