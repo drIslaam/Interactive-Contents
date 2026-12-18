@@ -87,9 +87,12 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
    <button class="b" data-focus="sun">☀ الشمس</button>
    <button class="b" data-focus="earth">🌍 الأرض</button>
    <button class="b" data-focus="moon">☾ القمر</button>
+   <button class="b" data-focus="person">🧍 الشخص</button>
   </div>
   <button class="b big gold" id="btnObs">👁 مشهد الراصد (جالس على الأرض)</button>
   <label class="sl"><span>🔍 تكبير الراصد (Zoom)</span><output id="oFov"></output><input type="range" id="slFov" min="1" max="11.5" step="0.02" value="1.53"></label>
+  <label class="sl"><span>🧍 حجم الشخص الجالس</span><output id="oPers"></output><input type="range" id="slPers" min="0.5" max="12" step="0.1" value="3"></label>
+  <label class="sl"><span>👀 اتجاه نظر الشخص (لتحت ↓ / لفوق ↑)</span><output id="oGaze"></output><input type="range" id="slGaze" min="-80" max="80" step="1" value="25"></label>
   <button class="b big" id="btnGeo">🔒 تثبيت الأرض وتحريك كل شيء حولها</button>
   <div class="row"><button class="b" id="btnReset">↺ زي الصورة</button><button class="b" id="btnToday">📅 النهاردة</button></div>
   <p class="hint">اسحب للتدوير · العجلة أو القرصة للزوم · كمّل زوم لحد ما تدخل جوه البلورة. في مشهد الراصد الزوم بيغيّر مجال الرؤية (FOV).</p>
@@ -226,7 +229,7 @@ const S={
  orbitE:true,orbitM:true,objLabels:true,sunDir:true,horizon:true,plane:true,
  n:nOf(2026,8,23,12),hour:12,lat:21.4225,lon:39.8262,
  playYear:false,playDay:false,speed:20,hspeed:2,
- mode:'orbit',geo:false,
+ mode:'orbit',geo:false,personSize:3,gaze:25,
  lyZod:true,lyEqS:true,lyEqW:true,lyAzS:true,lyAzW:true,lyGrid:true,lyGLab:true,lyClS:true,lyClW:true,lyStS:true,lyStW:true
 };
 const cam={az:0,el:.5,dist:400,desiredDist:400,target:new V3(),focus:'sun',minD:20};
@@ -349,8 +352,10 @@ const personYaw=new THREE.Group();rig.add(personYaw);
  const add=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);personYaw.add(m);return m;};
  const s=1; // body units
  add(new THREE.CylinderGeometry(.075*s,.09*s,.34*s,14),cloth,0,.26*s,0);             // torso
- add(new THREE.SphereGeometry(.08*s,18,14),skin,0,.52*s,.012*s);                   // head
- add(new THREE.SphereGeometry(.083*s,18,14,0,TAU,0,Math.PI*.55),cloth,0,.535*s,.0,0,0,0); // headcover
+ const headG=new THREE.Group();headG.position.set(0,.46*s,0);personYaw.add(headG);personYaw.userData.head=headG;
+ {const hm=new THREE.Mesh(new THREE.SphereGeometry(.08*s,18,14),skin);hm.position.set(0,.06*s,.012*s);headG.add(hm);                         // head
+  const hc=new THREE.Mesh(new THREE.SphereGeometry(.083*s,18,14,0,TAU,0,Math.PI*.55),cloth);hc.position.set(0,.075*s,0);headG.add(hc);       // headcover
+  const nz=new THREE.Mesh(new THREE.ConeGeometry(.018*s,.05*s,10),dark);nz.rotation.x=Math.PI/2;nz.position.set(0,.055*s,.1*s);headG.add(nz);} // nose = gaze direction
  add(new THREE.CylinderGeometry(.04*s,.04*s,.34*s,10),cloth,-.055*s,.07*s,.17*s,Math.PI/2,0,0);  // legs forward
  add(new THREE.CylinderGeometry(.04*s,.04*s,.34*s,10),cloth,.055*s,.07*s,.17*s,Math.PI/2,0,0);
  add(new THREE.BoxGeometry(.07*s,.04*s,.1*s),dark,-.055*s,.06*s,.36*s);add(new THREE.BoxGeometry(.07*s,.04*s,.1*s),dark,.055*s,.06*s,.36*s);
@@ -596,6 +601,7 @@ function syncUI(){
  $('ckHorizon').checked=S.horizon;$('ckOrbE').checked=S.orbitE;$('ckOrbM').checked=S.orbitM;$('ckObjL').checked=S.objLabels;$('ckSunDir').checked=S.sunDir;$('ckPlane').checked=S.plane;
  ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>{$(k).checked=S[k];});
  $('btnGeo').classList.toggle('on',S.geo);$('btnGeo').textContent=S.geo?'🔓 فك تثبيت الأرض (رجوع للشمس في المركز)':'🔒 تثبيت الأرض وتحريك كل شيء حولها';lbOrbE.textContent=S.geo?'مدار الشمس الظاهري':'مدار الأرض';
+ $('slPers').value=S.personSize;$('oPers').textContent='×'+S.personSize.toFixed(1);$('slGaze').value=S.gaze;$('oGaze').textContent=(S.gaze>0?'↓ ':S.gaze<0?'↑ ':'')+Math.abs(S.gaze)+'°';
  $('slFov').value=115/obs.fov;$('oFov').textContent='×'+(115/obs.fov).toFixed(1)+' · FOV '+obs.fov.toFixed(0)+'°';
  $('btnCons').classList.toggle('on',S.cons);$('btnObs').classList.toggle('on',S.mode==='observer');
  $('btnPlayYear').classList.toggle('on',S.playYear);$('btnPlayYear').textContent=S.playYear?'⏸ إيقاف السنة':'▶ تشغيل السنة';
@@ -613,7 +619,7 @@ function crystalView(){if(S.mode==='orbit'&&camera.position.distanceTo(EP)>G*1.0
 function autoCrystal(){if(!S.crystal){S.crystal=true;crystalView();}}
 function setFocus(f){
  if(S.mode==='observer'){exitObserver(f);return;}
- cam.focus=f;const d={sun:S.crystal?560:400,earth:85,moon:16}[f];cam.desiredDist=d;cam.minD={sun:20,earth:8.5,moon:3.6}[f];
+ cam.focus=f;const d={sun:S.crystal?560:400,earth:85,moon:16,person:2.4*S.personSize+1}[f];cam.desiredDist=d;cam.minD={sun:20,earth:8.5,moon:3.6,person:.5*S.personSize}[f];if(f==='person'){cam.el=.9;}
  syncUI();
 }
 function enterObserver(){
@@ -642,6 +648,8 @@ document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forE
 function autoCrystal_for(k){if(k==='zod')autoCrystal();if(k==='eq'&&S.eqProj)autoCrystal();if(k==='az'&&S.azProj)autoCrystal();}
 const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.checked;if(cb)cb();syncUI();});
 ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>bindCk(k,k));
+$('slPers').addEventListener('input',e=>{S.personSize=parseFloat(e.target.value);if(S.mode==='orbit'&&cam.focus==='person'){cam.desiredDist=2.4*S.personSize+1;cam.minD=.5*S.personSize;}syncUI();});
+$('slGaze').addEventListener('input',e=>{S.gaze=parseFloat(e.target.value);syncUI();});
 $('slFov').addEventListener('input',e=>{obs.fov=clamp(115/parseFloat(e.target.value),10,115);syncUI();});
 $('btnGeo').addEventListener('click',()=>{const oldEP=EP.clone(),oldS=SUNP.clone();S.geo=!S.geo;updateAstro();
  if(S.mode==='orbit'){const d=cam.focus==='sun'?SUNP.clone().sub(oldS):cam.focus==='earth'?EP.clone().sub(oldEP):EP.clone().sub(oldEP);cam.target.add(d);}
@@ -734,7 +742,7 @@ function doHover(){
 /* ========================== main loop ========================== */
 let viewShift=0,viewShiftY=0;
 let last=performance.now(),wasInside=false,skyAlpha=0,hudT=0,firstFrames=0;
-const smallGridDirLocal=new V3(),wallFocus=new V3();
+const smallGridDirLocal=new V3(),wallFocus=new V3(),azC=new V3();let azK=1;const AZ_DOME=4.2;const lerp=(a,b,t)=>a+(b-a)*t;
 const toWorldZod=(d,o)=>o.copy(d).multiplyScalar(G*1.001).add(WC);
 const toWorldEqSmall=(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.995);return skyEq.localToWorld(o);};
 const toWorldEqWall=(d,o)=>{o.copy(d).multiplyScalar(G*1.0008);return wallEq.localToWorld(o);};
@@ -754,7 +762,7 @@ function frame(now){
  // camera
  const kT=1-Math.exp(-dt*6.5),kD=1-Math.exp(-dt*9);
  if(S.mode==='orbit'||trans.on){
-  const ft=cam.focus==='sun'?tmpA.copy(SUNP):cam.focus==='earth'?tmpA.copy(EP):tmpA.copy(moon.position).add(EP);
+  const ft=cam.focus==='sun'?tmpA.copy(SUNP):cam.focus==='earth'?tmpA.copy(EP):cam.focus==='person'?tmpA.copy(O.surf):tmpA.copy(moon.position).add(EP);
   if(S.mode==='orbit')cam.target.lerp(ft,kT);
   cam.dist+=(cam.desiredDist-cam.dist)*kD;
  }
@@ -784,7 +792,7 @@ function frame(now){
  const smallC=S.consSmall;smallStars.visible=smallC&&S.consStars&&S.lyStS;smallLines.visible=smallC&&S.consLines&&S.lyClS;
  wallLinesMat.opacity=.75*Math.max(.35,S.lineOp);smallLinesMat.opacity=.8*Math.max(.35,S.lineOp);
  // person / pin
- personYaw.visible=S.mode!=='observer'||trans.on;personYaw.rotation.y=-obs.az;
+ personYaw.visible=S.mode!=='observer'||trans.on;personYaw.rotation.y=-obs.az;personYaw.scale.setScalar(S.personSize);personYaw.userData.head.rotation.x=S.gaze*D2R;
  rig.userData.beam.visible=rig.userData.pin.visible=S.mode!=='observer';
  horizon.visible=S.horizon&&skyAlpha>.02;
  if(horizon.visible){horizon.matrix.makeBasis(O.E,O.N,O.U).setPosition(tmpA.copy(EP).add(skyHolder.position));horizon.matrixWorldNeedsUpdate=true;}
@@ -794,7 +802,7 @@ function frame(now){
  rays.visible=S.eqRays&&S.eq!=='off'&&showCrystal;
  if(rays.visible){const a=rayGeo.attributes.position.array;skyHolder.getWorldPosition(tmpA);
   rayDirs.forEach((d,i)=>{a[i*6]=tmpA.x+d.x*R_BUB;a[i*6+1]=tmpA.y+d.y*R_BUB;a[i*6+2]=tmpA.z+d.z*R_BUB;a[i*6+3]=WC.x+d.x*G;a[i*6+4]=WC.y+d.y*G;a[i*6+5]=WC.z+d.z*G;});rayGeo.attributes.position.needsUpdate=true;}
- {const c=tmpA.copy(EP).add(skyHolder.position);azFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(c);azFrame.matrixWorldNeedsUpdate=true;azWallFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(WC);azWallFrame.matrixWorldNeedsUpdate=true;}
+ {azK=lerp(AZ_DOME/R_BUB,1,skyAlpha);azC.copy(O.surf).lerp(tmpB.copy(EP).add(skyHolder.position),skyAlpha);azFrame.matrix.makeBasis(O.N,O.U,O.E).scale(tmpC.set(azK,azK,azK)).setPosition(azC);azFrame.matrixWorldNeedsUpdate=true;azWallFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(WC);azWallFrame.matrixWorldNeedsUpdate=true;}
  scene.updateMatrixWorld(true);
  // hover
  doHover();
@@ -820,7 +828,7 @@ function frame(now){
   Fl.copy(wallFocus).applyAxisAngle(XAX,EPS);
   updateGrid(eqWall,dt,Fl,toWorldEqWall,{visible:wallOn&&S.lyEqW&&S.lyGrid,labels:wallOn&&S.lyEqW&&S.lyGLab&&S.mode!=='observer',labelFade:1});
   // azimuth grid
-  skyHolder.getWorldPosition(tmpA);viewFocus(tmpA,R_BUB,Fw);Fl.set(Fw.dot(O.N),Fw.dot(O.U),Fw.dot(O.E));
+  viewFocus(azC,R_BUB*azK,Fw);Fl.set(Fw.dot(O.N),Fw.dot(O.U),Fw.dot(O.E));
   azSmall.mode=S.az;
   updateGrid(azSmall,dt,Fl,(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.99);return azFrame.localToWorld(o);},{visible:S.az!=='off'&&S.lyAzS&&S.lyGrid,labels:S.az!=='off'&&S.lyAzS&&S.lyGLab,labelFade:sFade});
   azWall.mode=azWallOn?S.az:'off';
