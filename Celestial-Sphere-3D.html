@@ -118,6 +118,12 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
   <select id="selProj"><option value="ideal">مثالي: النجوم بعيدة لانهائيًا (بدون parallax)</option><option value="toy">هندسي: أشعة من مركز الأرض (parallax واضح)</option></select>
  </div></details>
 
+ <details open><summary>🧿 شبكة السمت والارتفاع (Azimuth / Altitude)</summary><div class="in">
+  <div class="seg" data-key="az"><button data-v="off">إيقاف</button><button data-v="all">إظهار الكل</button><button data-v="hover">عند المرور فقط</button></div>
+  <label class="ck"><input type="checkbox" id="ckAzProj"> إسقاطها على البلورة العملاقة</label>
+  <p class="hint">شبكة أفق الراصد: السمت Az يُقاس من الشمال باتجاه الشرق، والارتفاع Alt من الأفق (0°) لسمت الرأس (+90°). بتدور مع دوران الأرض، وبتتمركز على الراصد في مشهد الراصد.</p>
+ </div></details>
+
  <details open><summary>🗓 الزمن</summary><div class="in">
   <div id="dateTxt" style="font-weight:700;color:#fff"></div>
   <label class="sl"><span>اليوم في السنة</span><output id="oDay"></output><input type="range" id="slDay" min="0" max="365" step="0.05" value="265"></label>
@@ -190,7 +196,7 @@ function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a
 const S={
  zod:'off',zodBand:true,zodSigns:true,crystal:false,
  cons:false,consLines:true,consNames:true,consStars:true,
- eq:'off',eqProj:false,eqRays:false,projMode:'ideal',consSmall:false,axis:true,
+ eq:'off',az:'off',azProj:false,eqProj:false,eqRays:false,projMode:'ideal',consSmall:false,axis:true,
  lineOp:.7,crysOp:.5,labelScale:1,
  orbitE:true,orbitM:true,objLabels:true,sunDir:true,horizon:true,plane:true,
  n:nOf(2026,8,23,12),hour:12,lat:21.4225,lon:39.8262,
@@ -449,6 +455,19 @@ const eqSmall=buildGrid({color:0x4fe0d4,labelColor:'#8ff3ea',radius:R_BUB*.995,p
  text:(k,v)=>k==='m'?('α '+(v/15)+'h'):(v===0?'δ 0° · خط الاستواء السماوي':'δ '+(v>0?'+':'')+v+'°'),bright:(k,v)=>k==='p'&&v===0});
 const eqWall=buildGrid({color:0x4fe0d4,labelColor:'#8ff3ea',radius:G,dynamic:true,parent:scene,mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'down',
  text:(k,v)=>k==='m'?('α '+(v/15)+'h'):(v===0?'δ 0° · خط الاستواء السماوي':'δ '+(v>0?'+':'')+v+'°'),bright:(k,v)=>k==='p'&&v===0});
+// azimuth/altitude (horizon) grid: local frame x=North, y=Zenith, z=East (local lon a ↔ azimuth = 360-a)
+const azFrame=new THREE.Group();azFrame.matrixAutoUpdate=false;scene.add(azFrame);
+const CARD={0:'شمال',90:'شرق',180:'جنوب',270:'غرب'};
+const azCfg=(o)=>Object.assign({color:0xff9f5a,labelColor:'#ffc08f',mer:[0,30,60,90,120,150,180,210,240,270,300,330],par:[-75,-60,-45,-30,-15,0,15,30,45,60,75],anchor:'mid',
+ text:(k,v)=>{if(k==='m'){const az=mod(360-v,360);return 'Az '+az+'°'+(CARD[az]?(' · '+CARD[az]):'');}return v===0?'Alt 0° · الأفق':'Alt '+(v>0?'+':'')+v+'°';},bright:(k,v)=>k==='p'&&v===0},o);
+const azSmall=buildGrid(azCfg({radius:R_BUB*.99,parent:azFrame}));
+const azWall=buildGrid(azCfg({radius:G,dynamic:true,parent:scene}));
+function updateAzWall(){
+ const N=O.N,U=O.U,E=O.E;
+ for(const ln of azWall.lines){const d=ln.dl;for(let i=0;i<ln.n;i++){const x=d[i*3],y=d[i*3+1],z=d[i*3+2];
+  wallMap(N.x*x+U.x*y+E.x*z,N.y*x+U.y*y+E.y*z,N.z*x+U.z*y+E.z*z,toW);ln.pos[i*3]=toW.x*1.0008;ln.pos[i*3+1]=toW.y*1.0008;ln.pos[i*3+2]=toW.z*1.0008;}
+  ln.geo.attributes.position.needsUpdate=true;}
+}
 // world-direction cache for the equatorial wall grid
 eqWall.lines.forEach(ln=>{ln.dw=new Float32Array(ln.n*3);const v=new V3();for(let i=0;i<ln.n;i++){v.set(ln.dl[i*3],ln.dl[i*3+1],ln.dl[i*3+2]).applyAxisAngle(XAX,-EPS);ln.dw[i*3]=v.x;ln.dw[i*3+1]=v.y;ln.dw[i*3+2]=v.z;}});
 function wallMap(dx,dy,dz,out){
@@ -557,7 +576,7 @@ function syncUI(){
  document.querySelectorAll('.seg').forEach(sg=>{const k=sg.dataset.key;sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[k]));});
  $('ckCrystal').checked=S.crystal;$('ckBand').checked=S.zodBand;$('ckSigns').checked=S.zodSigns;
  $('ckCLines').checked=S.consLines;$('ckCNames').checked=S.consNames;$('ckCStars').checked=S.consStars;
- $('ckProj').checked=S.eqProj;$('ckRays').checked=S.eqRays;$('ckConsSmall').checked=S.consSmall;$('ckAxis').checked=S.axis;$('selProj').value=S.projMode;
+ $('ckProj').checked=S.eqProj;$('ckAzProj').checked=S.azProj;$('ckRays').checked=S.eqRays;$('ckConsSmall').checked=S.consSmall;$('ckAxis').checked=S.axis;$('selProj').value=S.projMode;
  $('ckHorizon').checked=S.horizon;$('ckOrbE').checked=S.orbitE;$('ckOrbM').checked=S.orbitM;$('ckObjL').checked=S.objLabels;$('ckSunDir').checked=S.sunDir;$('ckPlane').checked=S.plane;
  $('btnCons').classList.toggle('on',S.cons);$('btnObs').classList.toggle('on',S.mode==='observer');
  $('btnPlayYear').classList.toggle('on',S.playYear);$('btnPlayYear').textContent=S.playYear?'⏸ إيقاف السنة':'▶ تشغيل السنة';
@@ -601,13 +620,13 @@ function resetView(){
 /* ---- bind controls ---- */
 document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
  const k=sg.dataset.key;S[k]=b.dataset.v;if(S[k]!=='off'){autoCrystal_for(k);}syncUI();})));
-function autoCrystal_for(k){if(k==='zod')autoCrystal();if(k==='eq'&&S.eqProj)autoCrystal();}
+function autoCrystal_for(k){if(k==='zod')autoCrystal();if(k==='eq'&&S.eqProj)autoCrystal();if(k==='az'&&S.azProj)autoCrystal();}
 const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.checked;if(cb)cb();syncUI();});
 bindCk('ckCrystal','crystal');bindCk('ckBand','zodBand');bindCk('ckSigns','zodSigns');
 bindCk('ckCLines','consLines');bindCk('ckCNames','consNames');bindCk('ckCStars','consStars');
 bindCk('ckProj','eqProj',()=>{if(S.eqProj){autoCrystal();if(S.eq==='off')S.eq='all';}wallDirty=true;});
 bindCk('ckRays','eqRays',()=>{if(S.eqRays){autoCrystal();if(S.eq==='off')S.eq='all';}});
-bindCk('ckConsSmall','consSmall');bindCk('ckAxis','axis');bindCk('ckHorizon','horizon');
+bindCk('ckAzProj','azProj',()=>{if(S.azProj){autoCrystal();if(S.az==='off')S.az='all';}});bindCk('ckConsSmall','consSmall');bindCk('ckAxis','axis');bindCk('ckHorizon','horizon');
 bindCk('ckOrbE','orbitE');bindCk('ckOrbM','orbitM');bindCk('ckObjL','objLabels');bindCk('ckSunDir','sunDir');bindCk('ckPlane','plane');
 $('selProj').addEventListener('change',e=>{S.projMode=e.target.value;wallDirty=true;});
 $('btnCons').addEventListener('click',()=>{S.cons=!S.cons;if(S.cons)autoCrystal();syncUI();});
@@ -661,26 +680,31 @@ window.addEventListener('resize',resize);resize();
 const rc=new THREE.Raycaster(),ndc=new THREE.Vector2();const hitP=new V3(),hitL=new V3();
 let readoutText='';
 function doHover(){
- const want=(S.zod!=='off'&&S.crystal)||S.eq!=='off';
+ const want=(S.zod!=='off'&&S.crystal)||S.eq!=='off'||S.az!=='off';
  let wallHit=null,bubHit=null;
  if(want&&mouse.has&&!ptrs.size||(want&&stickyHover&&mouse.has)){
   ndc.set(mouse.px/W*2-1,-(mouse.py/H)*2+1);rc.setFromCamera(ndc,camera);
   const hw=(S.crystal||S.zod!=='off')?rc.intersectObject(pickWall,false):[];
-  const hb=S.eq!=='off'?rc.intersectObject(pickBub,false):[];
+  const hb=(S.eq!=='off'||S.az!=='off')?rc.intersectObject(pickBub,false):[];
   if(hw.length)wallHit=hw[0];if(hb.length)bubHit=hb[0];
  }
- let zodDir=null,eqDir=null,txt='';
- const center=tmpB.set(0,0,0);
- if(bubHit&&(!wallHit||bubHit.distance<wallHit.distance)&&S.eq!=='off'){
-  skyHolder.getWorldPosition(hitL);hitP.copy(bubHit.point).sub(hitL).normalize().applyAxisAngle(XAX,EPS);eqDir=hitP.clone();
+ let zodDir=null,eqDir=null,azDir=null;const parts=[];
+ if(bubHit&&(!wallHit||bubHit.distance<wallHit.distance)){
+  skyHolder.getWorldPosition(hitL);const dW=hitP.copy(bubHit.point).sub(hitL).normalize().clone();
+  if(S.eq!=='off')eqDir=dW.clone().applyAxisAngle(XAX,EPS);
+  if(S.az!=='off')azDir=new V3(dW.dot(O.N),dW.dot(O.U),dW.dot(O.E));
  }else if(wallHit){
   hitP.copy(wallHit.point);
   if(S.zod!=='off'&&S.crystal)zodDir=hitP.clone().normalize();
-  if(S.eq!=='off'&&S.eqProj){if(S.projMode==='ideal')eqDir=hitP.clone().normalize().applyAxisAngle(XAX,EPS);else eqDir=hitP.clone().sub(EP).normalize().applyAxisAngle(XAX,EPS);}
+  const dW=S.projMode==='ideal'?hitP.clone().normalize():hitP.clone().sub(EP).normalize();
+  if(S.eq!=='off'&&S.eqProj)eqDir=dW.clone().applyAxisAngle(XAX,EPS);
+  if(S.az!=='off'&&S.azProj)azDir=new V3(dW.dot(O.N),dW.dot(O.U),dW.dot(O.E));
  }
- pickLines(zodGrid,zodDir);pickLines(eqSmall,eqDir);pickLines(eqWall,eqDir);
- if(zodDir){const lam=zodGrid._lam,bet=zodGrid._bet;txt='λ = '+lam.toFixed(1)+'°  ·  '+signStr(lam)+'  ·  β = '+(bet>=0?'+':'')+bet.toFixed(1)+'°';}
- else if(eqDir){const ra=eqSmall._lam/15,h=Math.floor(ra),m=(ra-h)*60;txt='α = '+h+'h '+m.toFixed(1)+'m  ·  δ = '+(eqSmall._bet>=0?'+':'')+eqSmall._bet.toFixed(1)+'°';}
+ pickLines(zodGrid,zodDir);pickLines(eqSmall,eqDir);pickLines(eqWall,eqDir);pickLines(azSmall,azDir);pickLines(azWall,azDir);
+ if(zodDir){const lam=zodGrid._lam,bet=zodGrid._bet;parts.push('λ = '+lam.toFixed(1)+'°  ·  '+signStr(lam)+'  ·  β = '+(bet>=0?'+':'')+bet.toFixed(1)+'°');}
+ if(eqDir){const ra=eqSmall._lam/15,h=Math.floor(ra),m=(ra-h)*60;parts.push('α = '+h+'h '+m.toFixed(1)+'m  ·  δ = '+(eqSmall._bet>=0?'+':'')+eqSmall._bet.toFixed(1)+'°');}
+ if(azDir){const az=mod(360-azSmall._lam,360);parts.push('Az = '+az.toFixed(1)+'°  ·  Alt = '+(azSmall._bet>=0?'+':'')+azSmall._bet.toFixed(1)+'°');}
+ const txt=parts.join('   |   ');
  const ro=$('readout');if(txt!==readoutText){readoutText=txt;ro.textContent=txt;ro.style.opacity=txt?1:0;}
 }
 
@@ -742,9 +766,11 @@ function frame(now){
  const wallOn=S.eq!=='off'&&S.eqProj&&showCrystal;
  if(wallOn&&wallDirty){updateEqWall();}
  if(!wallOn)wallDirty=true;
+ const azWallOn=S.az!=='off'&&S.azProj&&showCrystal;if(azWallOn)updateAzWall();
  rays.visible=S.eqRays&&S.eq!=='off'&&showCrystal;
  if(rays.visible){const a=rayGeo.attributes.position.array;skyHolder.getWorldPosition(tmpA);
   rayDirs.forEach((d,i)=>{a[i*6]=tmpA.x+d.x*R_BUB;a[i*6+1]=tmpA.y+d.y*R_BUB;a[i*6+2]=tmpA.z+d.z*R_BUB;wallMap(d.x,d.y,d.z,tmpB);a[i*6+3]=tmpB.x;a[i*6+4]=tmpB.y;a[i*6+5]=tmpB.z;});rayGeo.attributes.position.needsUpdate=true;}
+ {const c=tmpA.copy(EP).add(skyHolder.position);azFrame.matrix.makeBasis(O.N,O.U,O.E).setPosition(c);azFrame.matrixWorldNeedsUpdate=true;}
  scene.updateMatrixWorld(true);
  // hover
  doHover();
@@ -761,6 +787,7 @@ function frame(now){
   viewFocus(cSmall,R_BUB,Fw);Fl.copy(Fw).applyAxisAngle(XAX,EPS);
   const dEarth=camPos.distanceTo(cSmall),screenR=R_BUB/Math.max(1e-3,dEarth)*(H/2)/Math.tan(camera.fov*D2R/2);
   const sFade=S.mode==='observer'?1:smooth(70,150,screenR);
+  smallStars.material.uniforms.uOp.value=sFade;smallLinesMat.opacity*=sFade;
   eqSmall.mode=S.eq;
   updateGrid(eqSmall,dt,Fl,toWorldEqSmall,{visible:S.eq!=='off',labels:S.eq!=='off',labelFade:sFade});
   // equatorial wall projection
@@ -769,6 +796,15 @@ function frame(now){
   if(S.projMode==='ideal')wallFocus.copy(Fw);else wallFocus.copy(Fw).multiplyScalar(G).sub(EP).normalize();
   Fl.copy(wallFocus).applyAxisAngle(XAX,EPS);
   updateGrid(eqWall,dt,Fl,toWorldEqWall,{visible:wallOn,labels:wallOn&&S.mode!=='observer',labelFade:1});
+  // azimuth grid
+  skyHolder.getWorldPosition(tmpA);viewFocus(tmpA,R_BUB,Fw);Fl.set(Fw.dot(O.N),Fw.dot(O.U),Fw.dot(O.E));
+  azSmall.mode=S.az;
+  updateGrid(azSmall,dt,Fl,(d,o)=>{o.copy(d).multiplyScalar(R_BUB*.99);return azFrame.localToWorld(o);},{visible:S.az!=='off',labels:S.az!=='off',labelFade:sFade});
+  azWall.mode=azWallOn?S.az:'off';
+  viewFocus(tmpA.set(0,0,0),G,Fw);
+  if(S.projMode==='ideal')wallFocus.copy(Fw);else wallFocus.copy(Fw).multiplyScalar(G).sub(EP).normalize();
+  Fl.set(wallFocus.dot(O.N),wallFocus.dot(O.U),wallFocus.dot(O.E));
+  updateGrid(azWall,dt,Fl,(d,o)=>{wallMap(O.N.x*d.x+O.U.x*d.y+O.E.x*d.z,O.N.y*d.x+O.U.y*d.y+O.E.y*d.z,O.N.z*d.x+O.U.z*d.y+O.E.z*d.z,o);return o.multiplyScalar(1.0008);},{visible:azWallOn,labels:azWallOn&&S.mode!=='observer',labelFade:1});
   // band opacity
   const bandVis=S.zod==='all'?1:(zodGrid.hoverActive&&Math.abs(zodGrid._bet)<8?1:0);
   bandMat.opacity+=((bandVis*S.lineOp*.2)-bandMat.opacity)*.15;
@@ -826,7 +862,7 @@ function frame(now){
 /* ========================== init ========================== */
 setRig();updateAstro();cam.target.set(0,0,0);syncUI();
 document.documentElement.style.setProperty('--ls',S.labelScale);
-window.__sky={sunGlow,planeDisc,crystal,bubble,band,sunMesh,moon,earthMesh,atmo,S,cam,obs,THREE,scene,camera,renderer,updateAstro,setRig,syncUI,enterObserver,exitObserver,resetView,frame,zodGrid,eqSmall,eqWall,G,R_BUB,consData,trans};
+window.__sky={azSmall,azWall,sunGlow,planeDisc,crystal,bubble,band,sunMesh,moon,earthMesh,atmo,S,cam,obs,THREE,scene,camera,renderer,updateAstro,setRig,syncUI,enterObserver,exitObserver,resetView,frame,zodGrid,eqSmall,eqWall,G,R_BUB,consData,trans};
 requestAnimationFrame(frame);
 })();
 </script>
