@@ -90,7 +90,7 @@ select{width:100%;background:#101a33;color:var(--txt);border:1px solid var(--lin
    <button class="b" data-focus="person">🧍 الشخص</button>
   </div>
   <button class="b big gold" id="btnObs">👁 مشهد الراصد (جالس على الأرض)</button>
-  <label class="sl"><span>🔍 تكبير الراصد (Zoom)</span><output id="oFov"></output><input type="range" id="slFov" min="1" max="11.5" step="0.02" value="1.53"></label>
+  <label class="sl"><span>🔍 تكبير الراصد (Zoom)</span><output id="oFov"></output><input type="range" id="slFov" min="1.28" max="11.5" step="0.02" value="1.53"></label>
   <label class="sl"><span>🧍 حجم الشخص الجالس</span><output id="oPers"></output><input type="range" id="slPers" min="0.5" max="12" step="0.1" value="3"></label>
   <label class="sl"><span>👀 اتجاه نظر الشخص (لتحت ↓ / لفوق ↑)</span><output id="oGaze"></output><input type="range" id="slGaze" min="-80" max="80" step="1" value="25"></label>
   <button class="b big" id="btnGeo">🔒 تثبيت الأرض وتحريك كل شيء حولها</button>
@@ -650,7 +650,7 @@ const bindCk=(id,key,cb)=>$(id).addEventListener('change',e=>{S[key]=e.target.ch
 ['lyZod','lyEqS','lyEqW','lyAzS','lyAzW','lyGrid','lyGLab','lyClS','lyClW','lyStS','lyStW'].forEach(k=>bindCk(k,k));
 $('slPers').addEventListener('input',e=>{S.personSize=parseFloat(e.target.value);if(S.mode==='orbit'&&cam.focus==='person'){cam.desiredDist=2.4*S.personSize+1;cam.minD=.5*S.personSize;}syncUI();});
 $('slGaze').addEventListener('input',e=>{S.gaze=parseFloat(e.target.value);syncUI();});
-$('slFov').addEventListener('input',e=>{obs.fov=clamp(115/parseFloat(e.target.value),10,115);syncUI();});
+$('slFov').addEventListener('input',e=>{obs.fov=clamp(115/parseFloat(e.target.value),10,90);syncUI();});
 $('btnGeo').addEventListener('click',()=>{const oldEP=EP.clone(),oldS=SUNP.clone();S.geo=!S.geo;updateAstro();
  if(S.mode==='orbit'){const d=cam.focus==='sun'?SUNP.clone().sub(oldS):cam.focus==='earth'?EP.clone().sub(oldEP):EP.clone().sub(oldEP);cam.target.add(d);}
  syncUI();});
@@ -682,7 +682,7 @@ if(window.innerWidth<=640)$('panel').classList.add('hide');
 /* ========================== pointer / camera controls ========================== */
 const ptrs=new Map();let moved=0,lastPinch=0,stickyHover=false;const mouse={px:0,py:0,has:false,x:0,y:0};
 function minDist(){return cam.minD;}
-function zoomBy(f){if(S.mode==='observer'){obs.fov=clamp(obs.fov*f,10,115);}else{cam.desiredDist=clamp(cam.desiredDist*f,minDist(),1500);}}
+function zoomBy(f){if(S.mode==='observer'){obs.fov=clamp(obs.fov*f,10,90);}else{cam.desiredDist=clamp(cam.desiredDist*f,minDist(),1500);}}
 function rotateBy(dx,dy){
  if(S.mode==='observer'){const k=obs.fov*D2R/H*1.0;obs.az=mod(obs.az-dx*k,TAU);obs.alt=clamp(obs.alt+dy*k,-80*D2R,89*D2R);}
  else{cam.az-=dx*.0055;cam.el=clamp(cam.el+dy*.0055,-1.52,1.52);}
@@ -756,6 +756,7 @@ function frame(now){
  updateObserverFrame();
  // sky holder follows the eye in observer mode
  const skyT=S.mode==='observer'?1:0;skyAlpha+=(skyT-skyAlpha)*(1-Math.exp(-dt*3.2));if(Math.abs(skyT-skyAlpha)<.002)skyAlpha=skyT;
+ sunMesh.scale.setScalar(lerp(1,.17,skyAlpha));sunGlow.scale.setScalar(88*lerp(1,.2,skyAlpha));moon.scale.setScalar(lerp(1,.28,skyAlpha));
  skyHolder.position.copy(O.eye).sub(EP).multiplyScalar(skyAlpha);wallPivot.position.copy(skyHolder.position);WC.copy(EP).add(skyHolder.position);
  sunMark.position.copy(WC).addScaledVector(dirSunE,G*1.004);moonMark.position.copy(WC).addScaledVector(_sd.copy(moon.position).normalize(),G*1.004);
  {const sp=sunRay.geometry.attributes.position.array;sp[0]=EP.x;sp[1]=EP.y;sp[2]=EP.z;sp[3]=sunMark.position.x;sp[4]=sunMark.position.y;sp[5]=sunMark.position.z;sunRay.geometry.attributes.position.needsUpdate=true;sunRay.computeLineDistances();}
@@ -784,7 +785,7 @@ function frame(now){
  const showCrystal=S.crystal;
  crystal.visible=showCrystal&&skyAlpha<.98;crysMat.uniforms.uOp.value=S.crysOp*(1-skyAlpha)*(camR<G*.999?.55:1);
  bubMat.uniforms.uOp.value=(Math.min(1,.2+S.crysOp*.9))*(1-.9*skyAlpha);
- orbitE.visible=S.orbitE;orbitArrows.forEach(a=>a.visible=S.orbitE);moonOrbit.visible=S.orbitM;planeDisc.visible=S.plane;
+ {const inSky=skyAlpha>.5;orbitE.visible=S.orbitE&&!inSky;orbitArrows.forEach(a=>a.visible=S.orbitE&&!inSky);moonOrbit.visible=S.orbitM&&!inSky;planeDisc.visible=S.plane&&!inSky;}
  sunDirLine.visible=S.sunDir;sunDirRing.visible=S.sunDir&&skyAlpha<.5;axisLine.visible=S.axis;
  band.visible=showCrystal&&S.zod!=='off'&&S.zodBand;
  const showWallC=S.cons&&showCrystal;
