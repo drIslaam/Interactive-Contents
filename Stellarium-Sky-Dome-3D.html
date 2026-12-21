@@ -403,7 +403,7 @@ const PRESETS=[
 ];
 const S={t:Date.now(),lat:24.7136,lon:46.6753,playing:false,speed:60,mode:'inside',lang:'both',conMaster:true,night:false,
  az:180,alt:28,fov:100,oAz:200,oEl:24,oDist:500,magLim:6.3,starSize:1,bodySize:3,moonSpan:14,
- sunSize:3,moonSize:3,earthSize:1,gridW:1.8,arrowSpeed:14,arrowSize:.15,signStyle:'slice',signExt:90,signApex:'cel',skyFixed:false,nearSky:.12,nearLine:1,rotAz:0,rotEl:0,autoRot:false,planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
+ sunSize:3,moonSize:3,earthSize:1,gridW:1.8,arrowSpeed:14,arrowSize:.15,signStyle:'slice',signExt:90,signApex:'cel',gridShade:false,skyFixed:false,nearSky:.12,nearLine:1,rotAz:0,rotEl:0,autoRot:false,planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
 const LAYERS={
  landscape:['Landscape — الأرض/المشهد',1,.85],atmo:['Atmosphere — الغلاف الجوي',0,.9],cardinal:['الاتجاهات N E S W',1,.9],
  conArt:['Drawings — رسومات الكوكبات',1,.55],conLines:['Lines — خطوط الكوكبات',1,.65],conLabels:['Labels — أسماء الكوكبات',1,.85],
@@ -726,7 +726,7 @@ const SIGN={};
  const tl=[10,20].map(d=>{const l=addLabel(sun?'sunSign':'moonSign',d+'°','TROP',new THREE.Vector3(0,0,R),'zod');l.el.style.fontSize='10px';l.el.style.opacity='.85';l.el.style.color=sun?'#ffe39a':'#b5e6ff';l.deg=d;return l;});
  SIGN[w]={idx:-1,rib,sl,sl2,fat:null,fat2:null,tl,mk:null,lab,w:sun?1.2:2.6,color:sun?0xffc94d:0x6fd0ff,key:sun?'sunSign':'moonSign',sun,lon:0};});
 const raOf=l=>{l*=D2R;return (Math.atan2(Math.sin(l)*Math.cos(EPS),Math.cos(l))*R2D+360)%360;};
-function celFill(s,idx){const ra0=raOf(idx*30),ra1=raOf(idx*30+30),dr=(ra1-ra0+360)%360,q=s.sl2.geometry.attributes.position,ai=s.sl2.geometry.attributes.aI;
+function celFill(s,idx){let ra0=raOf(idx*30),ra1=raOf(idx*30+30),dr=(ra1-ra0+360)%360;if(S.gridShade){const e=Math.ceil((ra0+dr)/15-1e-9)*15;ra0=Math.floor(ra0/15+1e-9)*15;dr=e-ra0;ra1=ra0+dr;}const q=s.sl2.geometry.attributes.position,ai=s.sl2.geometry.attributes.aI;
  for(let i=0;i<=30;i++)for(let j=0;j<=60;j++){const dec=-90+j*3,v=vecRD(ra0+dr*i/30,dec).multiplyScalar(R*.984);q.setXYZ(i*61+j,v.x,v.y,v.z);
   const u=Math.abs(i/15-1);ai.setX(i*61+j,.28+.1*Math.exp(-(dec/50)*(dec/50))+Math.pow(u,4)*.34*Math.pow(Math.max(0,Math.cos(dec*D2R)),.35));}
  q.needsUpdate=true;ai.needsUpdate=true;
@@ -741,7 +741,7 @@ function setSign(w,idx){const s=SIGN[w];s.idx=idx;const p=s.rib.geometry.attribu
  if(s.fat)removeFat(s.fat);const seg=[];for(let i=0;i<30;i++){const a=TR(idx*30+i,0,R*.988),b=TR(idx*30+i+1,0,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}
  for(const l of [idx*30,idx*30+30]){if(S.signStyle==='band'){const a=TR(l,-8,R*.988),b=TR(l,8,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}else{const E=S.signExt,st=2*E/40;for(let k=0;k<40;k++){const b0=-E+k*st,p=TR(l,b0,R*.988),q=TR(l,b0+st,R*.988);seg.push(p.x,p.y,p.z,q.x,q.y,q.z);}}}
  if(S.signStyle!=='band'&&S.signExt<90)for(const b of [-S.signExt,S.signExt])for(let k=0;k<30;k++){const p=TR(idx*30+k,b,R*.988),q=TR(idx*30+k+1,b,R*.988);seg.push(p.x,p.y,p.z,q.x,q.y,q.z);}
- s.apex=S.signApex;let grp=gTrop,sg=seg;if(S.signStyle!=='band'&&S.signApex==='cel'){grp=gEQD;sg=celFill(s,idx);}
+ s.apex=S.signApex;s.snap=S.gridShade;let grp=gTrop,sg=seg;if(S.signStyle!=='band'&&S.signApex==='cel'){grp=gEQD;sg=celFill(s,idx);}
  s.fat=fatObj(sg,s.color,5,s.key,2,grp);
  if(s.fat2)removeFat(s.fat2);const tk=[];for(let k=1;k<30;k++){const L=k%10===0?2.4:k%5===0?1.5:.7,a=TR(idx*30+k,-L,R*.988),b=TR(idx*30+k,L,R*.988);tk.push(a.x,a.y,a.z,b.x,b.y,b.z);}
  s.fat2=fatObj(tk,s.color,5,s.key,.8,gTrop);
@@ -786,10 +786,10 @@ const LT=x=>'<bdi dir="ltr">'+x+'</bdi>';
 const REFINFO={};
 function updateTropical(){
  const t=Astronomy.MakeTime(new Date(S.t));
- if(CIRC.lat!==S.lat)buildCircum();
+ if(CIRC.lat!==S.lat||CIRC.snap!==S.gridShade)buildCircum();
  gTrop.matrix.makeRotationAxis(POLE,-precDeg(S.t)*D2R);gTrop.matrixWorldNeedsUpdate=true;
  const sl=Astronomy.SunPosition(t).elon,ml=Astronomy.EclipticGeoMoon(t).lon;
- for(const [w,lon] of [['sun',sl],['moon',ml]]){const s=SIGN[w];s.lon=lon;const idx=Math.floor(lon/30)%12;if(s.idx!==idx||s.style!==S.signStyle||s.ext!==S.signExt||s.apex!==S.signApex)setSign(w,idx);
+ for(const [w,lon] of [['sun',sl],['moon',ml]]){const s=SIGN[w];s.lon=lon;const idx=Math.floor(lon/30)%12;if(s.idx!==idx||s.style!==S.signStyle||s.ext!==S.signExt||s.apex!==S.signApex||s.snap!==S.gridShade)setSign(w,idx);
   const z=ZOD[idx];const html=`${LT((s.sun?'☀ ':'☾ ')+z[0]+' '+z[1])} · ${z[2]} <b>${dm(lon%30)}</b>`;
   if(!s.mk)s.mk=refPt(gTrop,new THREE.Vector3(),s.color,s.key);{const mv=TR(lon,0,R*.985),pa=s.mk.geometry.attributes.position;pa.setXYZ(0,mv.x,mv.y,mv.z);pa.needsUpdate=true;}if(s.html!==html){s.html=html;s.lab.el.innerHTML=html;}}
  // مراجع: ارتفاع/سمت للموقع الحالي
@@ -812,14 +812,18 @@ function applyTropLayers(){
 const CIRC={objs:[],lat:null};
 const circLab=[addLabel('circum','','EQD',new THREE.Vector3(0,0,R),'ref'),addLabel('circum','','EQD',new THREE.Vector3(0,0,R),'ref')];
 function buildCircum(){
- CIRC.lat=S.lat;for(const o of CIRC.objs){if(o.isFat)removeFat(o);else{if(o.parent)o.parent.remove(o);o.geometry.dispose();}}CIRC.objs=[];
+ CIRC.lat=S.lat;CIRC.snap=S.gridShade;for(const o of CIRC.objs){if(o.isFat)removeFat(o);else{if(o.parent)o.parent.remove(o);o.geometry.dispose();}}CIRC.objs=[];
  const db=90-Math.abs(S.lat),north=S.lat>=0;circLab.forEach(l=>{l.cat='circumOff';});
  if(db>=89.5)return;
  [[1,0],[-1,1]].forEach(([sg,i])=>{const never=(sg>0)===north;const color=never?0x4fe39a:0xff5d5d;const dec=sg*db;
   const ring=[];for(let r=0;r<=360;r+=3)ring.push(vecRD(r,dec).multiplyScalar(R*.987));
-  const c=vecRD(0,sg*90).multiplyScalar(R*.987),pos=[c.x,c.y,c.z];ring.forEach(v=>pos.push(v.x,v.y,v.z));
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const ix=[];for(let k=1;k<ring.length;k++)ix.push(0,k,k+1);g.setIndex(ix);
-  const m=new THREE.Mesh(g,ribMat(color));m.frustumCulled=false;m.renderOrder=3;m.userData.circ=1;gEQD.add(m);CIRC.objs.push(m);
+  const edge=S.gridShade?Math.min(90,Math.ceil(db/15)*15):db;
+  if(edge<90){const nR=Math.max(2,Math.ceil((90-edge)/2.5)),NK=120,pos=[],ix=[];
+   for(let r=0;r<=nR;r++){const d=sg*(90-(90-edge)*r/nR);for(let k=0;k<=NK;k++){const v=vecRD(k*360/NK,d).multiplyScalar(R*.984);pos.push(v.x,v.y,v.z);}}
+   for(let r=0;r<nR;r++)for(let k=0;k<NK;k++){const a=r*(NK+1)+k,b=(r+1)*(NK+1)+k;ix.push(a,b,a+1,a+1,b,b+1);}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);
+   const m=new THREE.Mesh(g,ribMat(color));m.material.uniforms.uK.value=.3;m.frustumCulled=false;m.renderOrder=3;m.userData.circ=1;gEQD.add(m);CIRC.objs.push(m);}
+  CIRC.snap=S.gridShade;
   const f=fatObj(polySeg(ring.slice(0,-1),true),color,6,'circum',1.8,gEQD);f.isFat=true;CIRC.objs.push(f);
   const l=circLab[i];l.cat='circum';l.v.copy(vecRD(270,sg*(db+(90-db)*.5)).multiplyScalar(R*.99));
   l.el.style.color=never?'#8dffc6':'#ff9a9a';
@@ -1047,6 +1051,7 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
  seg(p,[['1','وضوح: عادي'],['2','أوضح'],['3','أقصى']],()=>S._gp||'',v=>{S._gp=v;const P={1:[1.2,.35],2:[2.2,.65],3:[3.6,1]}[v];S.gridW=P[0];const r=$('#gridWS');r.value=P[0];r.nextElementSibling.textContent=P[0]+'px';
   for(const k of ['eqGrid','azGrid','eclGrid']){const L=S.layers[k];L.op=P[1];if(L.ui){L.ui.rg.value=Math.round(P[1]*100);L.ui.pc.textContent=Math.round(P[1]*100)+'%';}}});
  H3(p,'Circumpolar — منطقة لا تشرق ولا تغرب (على الشبكة الاستوائية)');
+ seg(p,[['0','تظليل بالحدود الدقيقة'],['1','تظليل متوافق مع الشبكة']],()=>S.gridShade?'1':'0',v=>{S.gridShade=v==='1';updateTropical();});
  layerRow(p,'circum');
  p.insertAdjacentHTML('beforeend','<div class="note">الأخضر: نجوم/أجرام انحرافها δ أكبر من (90° − خط العرض) حول القطب المرئي = لا تغرب أبدًا. الأحمر: حول القطب المقابل = لا تشرق أبدًا. تتغير الحدود تلقائيًا بتغيير الموقع.</div>');
  H3(p,'Reference — نقطة وخط العدّ المرجعي والأسهم');
