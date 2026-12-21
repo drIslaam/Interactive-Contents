@@ -411,7 +411,7 @@ const LAYERS={
  sun:['Sun — الشمس',1,1],moon:['Moon — القمر',1,1],planets:['Planets — الكواكب',1,1],bodyLabels:['Labels — أسماء الأجرام',1,.95],
  ecliptic:['Ecliptic — مسار الشمس الظاهري',1,.85],moonPath:['Moon Path — مسار القمر بين النجوم',1,.75],
  sunSign:['برج الشمس الاستوائي — Sun Sign',1,.9],moonSign:['برج القمر الاستوائي — Moon Sign',1,.9],zodiac:['حدود الأبراج الـ12 — Tropical Signs',0,.7],
- eclGrid:['Ecliptic Grid — الشبكة الكسوفية',0,.45],refEq:['مرجع الاستوائية — γ و RA 0h',0,.95],refAz:['مرجع الأفقية — N و Az 0°',0,.95],refEcl:['مرجع الكسوفية — ♈ 0°',1,.95],
+ eclGrid:['Ecliptic Grid — الشبكة الكسوفية',1,.5],refEq:['مرجع الاستوائية — γ و RA 0h',0,.95],refAz:['مرجع الأفقية — N و Az 0°',0,.95],refEcl:['مرجع الكسوفية — ♈ 0°',1,.95],
  arrows:['أسهم متحركة — اتجاه العد',1,.95],circum:['Circumpolar — مناطق لا تغرب / لا تشرق',0,.7],
  sunDaily:['مسار الشمس اليومي (أفقي)',0,.85],moonDaily:['مسار القمر اليومي (أفقي)',0,.85],
  eqGrid:['Equatorial Grid — الشبكة الاستوائية',1,.45],equator:['Celestial Equator — خط الاستواء السماوي',0,.65],
@@ -704,6 +704,8 @@ const TR=(l,b,r)=>eclV(l,b).multiplyScalar(r||R*.985);
 (function(){const a=[];for(let l=0;l<360;l+=30)for(let b=-90;b<90;b+=3){const p=TR(l,b),q=TR(l,b+3);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}
  for(let b=-75;b<=75;b+=15){if(!b)continue;for(let l=0;l<360;l+=3){const p=TR(l,b),q=TR(l+3,b);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}}
  fatObj(a,0xffa05a,2,'eclGrid',1,gTrop);
+ for(let l=0;l<360;l+=30){const e=addLabel('eclGrid','λ '+l+'°','TROP',TR(l,2.2,R*.99),'zod');e.el.style.cssText+=';font-size:10px;color:#ffb97a;font-weight:600';}
+ for(const l of [0,180])for(const b of [-75,-60,-45,-30,-15,15,30,45,60,75]){const e=addLabel('eclGrid','β '+(b>0?'+':'')+b+'°','TROP',TR(l+1.5,b,R*.99),'zod');e.el.style.cssText+=';font-size:9.5px;color:#ffb97a;font-weight:600';}
  const z=[];for(let k=0;k<12;k++){const p=TR(30*k,-6,R*.988),q=TR(30*k,6,R*.988);z.push(p.x,p.y,p.z,q.x,q.y,q.z);
   addLabel('zodiac',`${ZOD[k][0]} ${ZOD[k][1]}<small style="display:block;text-align:center;direction:rtl">${ZOD[k][2]}</small>`,'TROP',TR(30*k+15,-6.5,R*.99),'zod');}
  fatObj(z,0xffe9a8,3,'zodiac',1.4,gTrop);})();
