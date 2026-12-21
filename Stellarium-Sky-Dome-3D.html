@@ -22,6 +22,9 @@ html,body{margin:0;height:100%;background:#02040a;color:var(--tx);font-family:"N
 .lb.card{color:#ff8080;font-weight:800;font-size:16px}
 .lb.card.m{font-size:11px;font-weight:600;color:#ffb0b0}
 .lb.mpath{color:#ffd27a;font-size:10px}
+.lb.ref{font-size:10.5px;line-height:1.5;text-align:center;font-weight:600;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:9px;white-space:nowrap;direction:rtl}
+.lb.zod{color:#ffe9a8;font-size:12px;font-weight:700;text-align:center}
+.lb.sign{font-size:12px;font-weight:700;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:9px}
 .lb.you{color:#ffe08a;font-weight:700;font-size:12px;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:8px}
 #night{position:absolute;inset:0;background:#ff1d00;mix-blend-mode:multiply;pointer-events:none;display:none}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 8px 6px;pointer-events:none;z-index:5}
@@ -76,6 +79,10 @@ input[type=number]{width:96px}
 .chips button{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:11.5px;cursor:pointer}
 .chips button.on{background:rgba(94,200,255,.18);border-color:rgba(94,200,255,.55);color:#dff5ff}
 .chips button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+#rot{position:absolute;left:8px;top:64px;display:none;flex-direction:column;align-items:center;gap:3px;z-index:5}
+#rot button{width:38px;height:34px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--tx);font-size:15px;cursor:pointer;touch-action:none;backdrop-filter:blur(10px)}
+#rot button:active,#rot button.on{background:rgba(242,180,65,.3);border-color:var(--ac)}
+#rot .rr{display:flex;gap:3px}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.78);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-size:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .3s;max-width:88%;text-align:center}
 #toast.show{opacity:1}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:20;background:#02040a;font-size:14px;line-height:1.8}
@@ -100,6 +107,7 @@ input[type=number]{width:96px}
     <button class="chip btn" id="btnPlay" title="تشغيل/إيقاف الزمن">▶</button>
     <button class="chip btn" id="btnMode" title="تبديل المنظور">داخل ⇄ خارج</button>
   </div>
+  <div id="rot"><button data-r="u">▲</button><div class="rr"><button data-r="l">◀</button><button id="rAuto" title="دوران تلقائي 360°">⟳</button><button data-r="r">▶</button></div><button data-r="d">▼</button></div>
   <div id="toast"></div>
   <div id="panel">
     <div id="grab"><i></i></div>
@@ -395,20 +403,23 @@ const PRESETS=[
 ];
 const S={t:Date.now(),lat:24.7136,lon:46.6753,playing:false,speed:60,mode:'inside',lang:'both',conMaster:true,night:false,
  az:180,alt:28,fov:100,oAz:200,oEl:24,oDist:500,magLim:6.3,starSize:1,bodySize:3,moonSpan:14,
- planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
+ sunSize:3,moonSize:3,earthSize:1,gridW:1.8,arrowSpeed:14,arrowSize:1,skyFixed:false,nearSky:.12,nearLine:1,rotAz:0,rotEl:0,autoRot:false,planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
 const LAYERS={
  landscape:['Landscape — الأرض/المشهد',1,.85],atmo:['Atmosphere — الغلاف الجوي',0,.9],cardinal:['الاتجاهات N E S W',1,.9],
  conArt:['Drawings — رسومات الكوكبات',1,.55],conLines:['Lines — خطوط الكوكبات',1,.65],conLabels:['Labels — أسماء الكوكبات',1,.85],
  stars:['Stars — النجوم',1,1],starNames:['أسماء النجوم',0,.85],mw:['Milky Way — درب التبانة',1,.7],
  sun:['Sun — الشمس',1,1],moon:['Moon — القمر',1,1],planets:['Planets — الكواكب',1,1],bodyLabels:['Labels — أسماء الأجرام',1,.95],
  ecliptic:['Ecliptic — مسار الشمس الظاهري',1,.85],moonPath:['Moon Path — مسار القمر بين النجوم',1,.75],
+ sunSign:['برج الشمس الاستوائي — Sun Sign',1,.9],moonSign:['برج القمر الاستوائي — Moon Sign',1,.9],zodiac:['حدود الأبراج الـ12 — Tropical Signs',0,.7],
+ eclGrid:['Ecliptic Grid — الشبكة الكسوفية',0,.45],refEq:['مرجع الاستوائية — γ و RA 0h',0,.95],refAz:['مرجع الأفقية — N و Az 0°',0,.95],refEcl:['مرجع الكسوفية — ♈ 0°',1,.95],
+ arrows:['أسهم متحركة — اتجاه العد',1,.95],circum:['Circumpolar — مناطق لا تغرب / لا تشرق',0,.7],
  sunDaily:['مسار الشمس اليومي (أفقي)',0,.85],moonDaily:['مسار القمر اليومي (أفقي)',0,.85],
- eqGrid:['Equatorial Grid — الشبكة الاستوائية',1,.3],equator:['Celestial Equator — خط الاستواء السماوي',0,.65],
- azGrid:['Azimuthal Grid — الشبكة الأفقية',0,.3],meridian:['Meridian — خط الزوال',0,.65],earth:['Earth — كرة الأرض (منظور خارجي)',1,1]
+ eqGrid:['Equatorial Grid — الشبكة الاستوائية',1,.45],equator:['Celestial Equator — خط الاستواء السماوي',0,.65],
+ azGrid:['Azimuthal Grid — الشبكة الأفقية',0,.45],meridian:['Meridian — خط الزوال',0,.65],earth:['Earth — كرة الأرض (منظور خارجي)',1,1]
 };
 for(const k in LAYERS)S.layers[k]={on:!!LAYERS[k][1],op:LAYERS[k][2]};
 try{const sv=JSON.parse(localStorage.getItem('skydome.loc')||'null');if(sv&&isFinite(sv.lat)&&isFinite(sv.lon)){S.lat=sv.lat;S.lon=sv.lon;}}catch(e){}
-const eff=k=>{const L=S.layers[k];return L.on?L.op:0;};
+const eff=k=>{const L=S.layers[k];return L&&L.on?L.op:0;};
 
 /* ================= WebGL ================= */
 const canvas=$('#gl');
@@ -420,11 +431,12 @@ const DPR=Math.min(window.devicePixelRatio||1,2);
 renderer.setPixelRatio(DPR);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,1,.3,1800);
-const U={uCamDir:{value:new THREE.Vector3(0,0,1)},uOut:{value:0},uStarVis:{value:1},uPx:{value:DPR},uZoom:{value:1}};
-const HEMI=`uniform vec3 uCamDir;uniform float uOut;
-float hemi(vec3 wp){float s=dot(normalize(wp),uCamDir);return uOut>.5?mix(1.,.12,smoothstep(-.05,.25,s)):1.;}`;
+const U={uCamDir:{value:new THREE.Vector3(0,0,1)},uOut:{value:0},uNear:{value:.12},uNearL:{value:1},uStarVis:{value:1},uPx:{value:DPR},uZoom:{value:1}};
+const HEMI=`uniform vec3 uCamDir;uniform float uOut,uNear,uNearL;
+float hemi(vec3 wp){float s=dot(normalize(wp),uCamDir);return uOut>.5?mix(1.,uNear,smoothstep(-.05,.25,s)):1.;}
+float hemiL(vec3 wp){float s=dot(normalize(wp),uCamDir);return uOut>.5?mix(1.,uNearL,smoothstep(-.05,.25,s)):1.;}`;
 function sm(o){o.transparent=true;o.depthWrite=false;return new THREE.ShaderMaterial(o);}
-const root=new THREE.Group();scene.add(root);
+const root=new THREE.Group();root.matrixAutoUpdate=false;scene.add(root);
 const gEQJ=new THREE.Group(),gEQD=new THREE.Group(),gHOR=new THREE.Group();
 [gEQJ,gEQD].forEach(g=>{g.matrixAutoUpdate=false;});
 root.add(gEQJ,gEQD,gHOR);
@@ -523,28 +535,46 @@ const artMat=sm({uniforms:Object.assign({uTex:{value:null},uOp:{value:1}},U),sid
 /* ---------- خطوط عامة (دوائر عظمى) ---------- */
 function lineObj(pts,color,order,loop){const g=new THREE.BufferGeometry().setFromPoints(pts);const m=lineMat(color);const o=loop?new THREE.LineLoop(g,m):new THREE.Line(g,m);o.frustumCulled=false;o.renderOrder=order;return o;}
 function segObj(arr,color,order){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const o=new THREE.LineSegments(g,lineMat(color));o.frustumCulled=false;o.renderOrder=order;return o;}
-// مسار الشمس الظاهري (الكسوف) — J2000
+// ---- خطوط سميكة (Fat lines) ----
+const RES=new THREE.Vector2(1,1);
+function fatMat(color){return sm({uniforms:Object.assign({uCol:{value:new THREE.Color(color)},uOp:{value:1},uW:{value:1.6},uRes:{value:RES}},U),side:THREE.DoubleSide,
+ vertexShader:HEMI+`attribute vec3 aO;attribute float aS;uniform float uW;uniform vec2 uRes;varying float vH;varying float vS;
+ void main(){vec4 wp=modelMatrix*vec4(position,1.);vec4 wo=modelMatrix*vec4(aO,1.);vec4 c=projectionMatrix*viewMatrix*wp;vec4 co=projectionMatrix*viewMatrix*wo;
+ vH=hemiL(wp.xyz);vS=aS;
+ if(c.w<.3||co.w<.3){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec2 s=c.xy/c.w*uRes*.5;vec2 so=co.xy/co.w*uRes*.5;vec2 d=s-so;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);vec2 n=vec2(-d.y,d.x);float hw=uW*.5;
+ s+=d*hw+n*aS*hw;gl_Position=vec4(s/(uRes*.5)*c.w,c.z,c.w);}`,
+ fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;varying float vS;void main(){float a=smoothstep(1.,.55,abs(vS));gl_FragColor=vec4(uCol,uOp*vH*a);}`});}
+function fatGeo(seg){const n=seg.length/6,P=new Float32Array(n*12),O=new Float32Array(n*12),Sd=new Float32Array(n*4),idx=new Uint32Array(n*6);
+ for(let i=0;i<n;i++){const a=[seg[i*6],seg[i*6+1],seg[i*6+2]],b=[seg[i*6+3],seg[i*6+4],seg[i*6+5]];
+  [[a,b,-1],[a,b,1],[b,a,-1],[b,a,1]].forEach((v,k)=>{const o=i*4+k;P.set(v[0],o*3);O.set(v[1],o*3);Sd[o]=v[2];});
+  const q=i*4;idx.set([q,q+1,q+2,q+2,q+1,q+3],i*6);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aO',new THREE.BufferAttribute(O,3));g.setAttribute('aS',new THREE.BufferAttribute(Sd,1));g.setIndex(new THREE.BufferAttribute(idx,1));return g;}
+const FAT=[];
+function fatObj(seg,color,order,key,wMul,group){const o=new THREE.Mesh(fatGeo(seg),fatMat(color));o.frustumCulled=false;o.renderOrder=order;group.add(o);FAT.push({o,key,wMul:wMul||1});return o;}
+function removeFat(o){if(o.parent)o.parent.remove(o);o.geometry.dispose();const i=FAT.findIndex(f=>f.o===o);if(i>=0)FAT.splice(i,1);}
+function polySeg(pts,loop){const a=[],n=pts.length;for(let i=0;i<(loop?n:n-1);i++){const p=pts[i],q=pts[(i+1)%n];a.push(p.x,p.y,p.z,q.x,q.y,q.z);}return a;}
+// مسار الشمس الظاهري (الإكليبتيك) — J2000
 const EPS=23.4392911*D2R;
 const eclPt=l=>{const x=Math.cos(l),y=Math.sin(l);return new THREE.Vector3(x,y*Math.cos(EPS),y*Math.sin(EPS)).multiplyScalar(R*.99);};
 const eclPts=[];for(let i=0;i<720;i++)eclPts.push(eclPt(i/720*2*Math.PI));
-const eclObj=lineObj(eclPts,0xff4f5e,4,true);gEQJ.add(eclObj);
+const eclObj=fatObj(polySeg(eclPts,true),0xff5566,4,'ecliptic',1.2,gEQJ);
 // شبكة استوائية (EQD)
-const eqGridObj=(()=>{const a=[];const P=(ra,de)=>{const v=vecRD(ra,de).multiplyScalar(R*.985);return v;};
+const eqGridObj=(()=>{const a=[];const P=(ra,de)=>vecRD(ra,de).multiplyScalar(R*.985);
  for(let h=0;h<24;h++){for(let d=-90;d<90;d+=3){const p=P(h*15,d),q=P(h*15,d+3);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}}
  for(let d=-75;d<=75;d+=15){if(d===0)continue;for(let r=0;r<360;r+=3){const p=P(r,d),q=P(r+3,d);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}}
- return segObj(a,0x3b9fd1,2);})();gEQD.add(eqGridObj);
-const equatorObj=(()=>{const p=[];for(let r=0;r<360;r+=2)p.push(vecRD(r,0).multiplyScalar(R*.985));return lineObj(p,0xffd36b,3,true);})();gEQD.add(equatorObj);
-// شبكة أفقية + خط الزوال (HOR)
+ return fatObj(a,0x5cc0ff,2,'eqGrid',1,gEQD);})();
+const equatorObj=(()=>{const p=[];for(let r=0;r<360;r+=2)p.push(vecRD(r,0).multiplyScalar(R*.985));return fatObj(polySeg(p,true),0xffd36b,3,'equator',1.3,gEQD);})();
 const hv=(az,alt,r)=>{const a=az*D2R,b=alt*D2R;return new THREE.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b)).multiplyScalar(r||R*.985);};
 const azGridObj=(()=>{const a=[];
  for(let az=0;az<360;az+=30)for(let al=0;al<90;al+=3){const p=hv(az,al),q=hv(az,al+3);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}
  for(let al=15;al<90;al+=15)for(let az=0;az<360;az+=3){const p=hv(az,al),q=hv(az+3,al);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}
- return segObj(a,0x6de08a,2);})();gHOR.add(azGridObj);
-const meridianObj=(()=>{const q=[];for(let t=0;t<360;t+=2){const a=t*D2R;q.push(new THREE.Vector3(0,Math.sin(a),Math.cos(a)).multiplyScalar(R*.985));}return lineObj(q,0xffffff,3,true);})();gHOR.add(meridianObj);
+ return fatObj(a,0x66e58a,2,'azGrid',1,gHOR);})();
+const meridianObj=(()=>{const q=[];for(let t=0;t<360;t+=2){const a=t*D2R;q.push(new THREE.Vector3(0,Math.sin(a),Math.cos(a)).multiplyScalar(R*.985));}return fatObj(polySeg(q,true),0xffffff,3,'meridian',1.2,gHOR);})();
 // مسار القمر بين النجوم
 const moonPathMat=lineMat(0xffcf6b);
 let moonPathObj=null,moonTickObj=null;
-const moonTickMat=sm({uniforms:Object.assign({uOp:{value:1}},U),vertexShader:HEMI+`varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemi(wp.xyz);gl_PointSize=5.*uPx;gl_Position=projectionMatrix*viewMatrix*wp;}`.replace('void main','uniform float uPx;void main'),
+const moonTickMat=sm({uniforms:Object.assign({uOp:{value:1}},U),vertexShader:HEMI+`varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_PointSize=5.*uPx;gl_Position=projectionMatrix*viewMatrix*wp;}`.replace('void main','uniform float uPx;void main'),
  fragmentShader:`uniform float uOp;varying float vH;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(1.,.82,.42,uOp*vH);}`});
 // مسارات يومية (HOR)
 let sunDailyObj=null,moonDailyObj=null;
@@ -632,10 +662,10 @@ const llz=(lat,lon,r)=>{const a=lat*D2R,b=lon*D2R;return new THREE.Vector3(Math.
  earthG.children[earthG.children.length-1].computeLineDistances();
 })();
 const sunLight=new THREE.DirectionalLight(0xffffff,2.2);const amb=new THREE.AmbientLight(0x6f89b4,.7);scene.add(sunLight,amb);
-const pinG=new THREE.Group();gHOR.add(pinG);
+const pinG=new THREE.Group();gHOR.add(pinG);const pinTop=new THREE.Group();pinG.add(pinTop);
 (function(){
- const pin=new THREE.Mesh(new THREE.ConeGeometry(.85,3.2,16),new THREE.MeshBasicMaterial({color:0xffd24a}));pin.position.set(0,Re+1.6,0);pin.rotation.x=Math.PI;pinG.add(pin);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),new THREE.MeshBasicMaterial({color:0xff5a3c}));head.position.set(0,Re+3.8,0);pinG.add(head);
+ const pin=new THREE.Mesh(new THREE.ConeGeometry(.85,3.2,16),new THREE.MeshBasicMaterial({color:0xffd24a}));pin.position.set(0,Re+1.6,0);pin.rotation.x=Math.PI;pinTop.add(pin);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),new THREE.MeshBasicMaterial({color:0xff5a3c}));head.position.set(0,Re+3.8,0);pinTop.add(head);
  const zl=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,Re+4.8,0),new THREE.Vector3(0,R*.99,0)]);
  const zline=new THREE.Line(zl,new THREE.LineDashedMaterial({color:0xffe08a,dashSize:1.5,gapSize:1.5,transparent:true,opacity:.75}));zline.computeLineDistances();pinG.add(zline);
  const disc=new THREE.Mesh(new THREE.CircleGeometry(R*.975,72),new THREE.MeshBasicMaterial({color:0x4da3ff,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.renderOrder=19;pinG.add(disc);pinG.userData.disc=disc;
@@ -663,6 +693,116 @@ for(let h=0;h<24;h+=2)addLabel('eqGrid',h+'h','EQD',vecRD(h*15,2.5).multiplyScal
 [40,130,220,310].forEach(l=>addLabel('ecliptic','Ecliptic','EQJ',eclPt(l*D2R).multiplyScalar(1.0),'ecl'));
 const youLbl=addLabel('earth','أنت هنا · You','HOR',new THREE.Vector3(0,Re+8.5,0),'you');
 const mpLbl=[];
+
+/* ======== البروج الاستوائية + المراجع + الأسهم ======== */
+const ZOD=[['♈','Aries','الحمل'],['♉','Taurus','الثور'],['♊','Gemini','الجوزاء'],['♋','Cancer','السرطان'],['♌','Leo','الأسد'],['♍','Virgo','السنبلة'],['♎','Libra','الميزان'],['♏','Scorpio','العقرب'],['♐','Sagittarius','القوس'],['♑','Capricorn','الجدي'],['♒','Aquarius','الدلو'],['♓','Pisces','الحوت']];
+const gTrop=new THREE.Group();gTrop.matrixAutoUpdate=false;gEQJ.add(gTrop);frameOf.TROP=gTrop;
+const eclV=(l,b)=>{l*=D2R;b*=D2R;const x=Math.cos(b)*Math.cos(l),y=Math.cos(b)*Math.sin(l),z=Math.sin(b);return new THREE.Vector3(x,y*Math.cos(EPS)-z*Math.sin(EPS),y*Math.sin(EPS)+z*Math.cos(EPS));};
+const POLE=new THREE.Vector3(0,-Math.sin(EPS),Math.cos(EPS));
+const precDeg=ms=>{const T=(ms-946728000000)/(36525*86400000);return 1.39697*T+.000308*T*T;};
+const TR=(l,b,r)=>eclV(l,b).multiplyScalar(r||R*.985);
+(function(){const a=[];for(let l=0;l<360;l+=30)for(let b=-90;b<90;b+=3){const p=TR(l,b),q=TR(l,b+3);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}
+ for(let b=-75;b<=75;b+=15){if(!b)continue;for(let l=0;l<360;l+=3){const p=TR(l,b),q=TR(l+3,b);a.push(p.x,p.y,p.z,q.x,q.y,q.z);}}
+ fatObj(a,0xffa05a,2,'eclGrid',1,gTrop);
+ const z=[];for(let k=0;k<12;k++){const p=TR(30*k,-6,R*.988),q=TR(30*k,6,R*.988);z.push(p.x,p.y,p.z,q.x,q.y,q.z);
+  addLabel('zodiac',`${ZOD[k][0]} ${ZOD[k][1]}<small style="display:block;text-align:center;direction:rtl">${ZOD[k][2]}</small>`,'TROP',TR(30*k+15,-6.5,R*.99),'zod');}
+ fatObj(z,0xffe9a8,3,'zodiac',1.4,gTrop);})();
+const ribMat=c=>sm({uniforms:Object.assign({uCol:{value:new THREE.Color(c)},uOp:{value:1}},U),side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ vertexShader:HEMI+`varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+ fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;void main(){gl_FragColor=vec4(uCol*uOp*vH*.55,1.);}`});
+const SIGN={};
+['sun','moon'].forEach(w=>{const sun=w==='sun';const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(62*3),3));
+ const ix=[];for(let i=0;i<30;i++){const a=i*2;ix.push(a,a+1,a+2,a+2,a+1,a+3);}g.setIndex(ix);
+ const rib=new THREE.Mesh(g,ribMat(sun?0xffc94d:0x6fd0ff));rib.frustumCulled=false;rib.renderOrder=3;gTrop.add(rib);
+ const lab=addLabel(sun?'sunSign':'moonSign','','TROP',new THREE.Vector3(0,0,R),'sign');lab.el.style.color=sun?'#ffd873':'#8fdcff';lab.dy=sun?-14:14;
+ SIGN[w]={idx:-1,rib,fat:null,lab,w:sun?1.2:2.6,color:sun?0xffc94d:0x6fd0ff,key:sun?'sunSign':'moonSign',sun,lon:0};});
+function setSign(w,idx){const s=SIGN[w];s.idx=idx;const p=s.rib.geometry.attributes.position;
+ for(let i=0;i<=30;i++){const l=idx*30+i,a=TR(l,s.w,R*.986),b=TR(l,-s.w,R*.986);p.setXYZ(i*2,a.x,a.y,a.z);p.setXYZ(i*2+1,b.x,b.y,b.z);}p.needsUpdate=true;
+ if(s.fat)removeFat(s.fat);const seg=[];for(let i=0;i<30;i++){const a=TR(idx*30+i,0,R*.988),b=TR(idx*30+i+1,0,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}
+ for(const l of [idx*30,idx*30+30]){const a=TR(l,-8,R*.988),b=TR(l,8,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}
+ s.fat=fatObj(seg,s.color,5,s.key,2,gTrop);s.lab.v.copy(TR(idx*30+15,s.sun?5.4:-5.4,R*.99));}
+// نقاط/خطوط المرجع
+const REFPT=[],ARR=[];
+const refPtMat=c=>sm({uniforms:Object.assign({uCol:{value:new THREE.Color(c)},uOp:{value:1}},U),
+ vertexShader:HEMI+`uniform float uPx;varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_PointSize=24.*uPx;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+ fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;void main(){float d=length(gl_PointCoord-.5)*2.;float ring=smoothstep(1.,.88,d)*smoothstep(.62,.74,d);float dt=smoothstep(.34,.2,d);float a=max(ring,dt);if(a<.01)discard;gl_FragColor=vec4(uCol,a*uOp*vH);}`});
+function refPt(group,v,c,key){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([v.x,v.y,v.z],3));const o=new THREE.Points(g,refPtMat(c));o.frustumCulled=false;o.renderOrder=13;group.add(o);REFPT.push({o,key});}
+function arrowSet(group,key,color,pathFn){const N=15,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*12),3));const ix=[];for(let i=0;i<N;i++){const q=i*4;ix.push(q,q+1,q+2,q,q+2,q+3);}g.setIndex(ix);
+ const m=sm({uniforms:Object.assign({uCol:{value:new THREE.Color(color)},uOp:{value:1}},U),side:THREE.DoubleSide,
+  vertexShader:HEMI+`varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;void main(){gl_FragColor=vec4(uCol,uOp*vH);}`});
+ const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=12;group.add(o);
+ const P=th=>pathFn(th).normalize(),pos=g.attributes.position;const a={o,key,update(ts){const len=7*S.arrowSize,wd=2.4*S.arrowSize*D2R;
+  for(let i=0;i<N;i++){const th=(i*360/N+ts*S.arrowSpeed)%360,c=P(th),T=P(th+.5).sub(P(th-.5)).normalize(),sd=new THREE.Vector3().crossVectors(c,T).normalize();
+   const tip=P(th+len/2),tail=P(th-len/2),notch=P(th-len/4);const L=tail.clone().addScaledVector(sd,wd).normalize(),Rr=tail.clone().addScaledVector(sd,-wd).normalize();
+   [tip,L,notch,Rr].forEach((v,k)=>{pos.setXYZ(i*4+k,v.x*R*.99,v.y*R*.99,v.z*R*.99);});}pos.needsUpdate=true;}};ARR.push(a);return a;}
+(function(){
+ // استوائي: خط الاستواء + دائرة الساعة RA 0h
+ {const eq=[];for(let r=0;r<360;r+=2)eq.push(vecRD(r,0).multiplyScalar(R*.987));fatObj(polySeg(eq,true),0x5cd6ff,12,'refEq',2.2,gEQD);
+  const hc=[];for(let d=-90;d<=90;d+=2)hc.push(vecRD(0,d).multiplyScalar(R*.987));fatObj(polySeg(hc,false),0x5cd6ff,12,'refEq',2.2,gEQD);
+  refPt(gEQD,vecRD(0,0).multiplyScalar(R*.985),0x5cd6ff,'refEq');arrowSet(gEQD,'refEq',0x7fe3ff,th=>vecRD(th,0));
+  addLabel('refEq','','EQD',vecRD(0,0).multiplyScalar(R*.985),'ref').dy=24;}
+ // أفقي: الأفق + خط السمت 0°
+ {const hz=[];for(let a=0;a<360;a+=2)hz.push(hv(a,0,R*.987));fatObj(polySeg(hz,true),0x6dff9a,12,'refAz',2.2,gHOR);
+  const nm=[];for(let al=0;al<=90;al+=2)nm.push(hv(0,al,R*.987));fatObj(polySeg(nm,false),0x6dff9a,12,'refAz',2.2,gHOR);
+  refPt(gHOR,hv(0,0,R*.985),0x6dff9a,'refAz');arrowSet(gHOR,'refAz',0x9dffb9,th=>hv(th,1,1));
+  addLabel('refAz','','HOR',hv(0,0,R*.985),'ref').dy=24;}
+ // كسوفي: دائرة البروج + خط الطول الكسوفي 0°
+ {const ec=[];for(let l=0;l<360;l+=2)ec.push(TR(l,0,R*.987));fatObj(polySeg(ec,true),0xffa347,12,'refEcl',2.4,gTrop);
+  const cl=[];for(let b=-90;b<=90;b+=2)cl.push(TR(0,b,R*.987));fatObj(polySeg(cl,false),0xffa347,12,'refEcl',2.2,gTrop);
+  refPt(gTrop,TR(0,0,R*.985),0xffa347,'refEcl');arrowSet(gTrop,'refEcl',0xffc27a,th=>eclV(th,0));
+  addLabel('refEcl','','TROP',TR(0,0,R*.985),'ref').dy=24;}
+})();
+const refLbl={};LBL.forEach(o=>{if(o.cat==='refEq'||o.cat==='refAz'||o.cat==='refEcl'){refLbl[o.cat]=o;o.el.style.color=o.cat==='refEq'?'#8fe6ff':o.cat==='refAz'?'#9dffb9':'#ffc27a';}});
+const altaz=w=>{const n=w.clone().normalize();return {alt:Math.asin(clamp(n.y,-1,1))*R2D,az:(Math.atan2(n.x,-n.z)*R2D+360)%360};};
+const dm=d=>Math.floor(d)+'°'+String(Math.floor((d%1)*60)).padStart(2,'0')+'′';
+const REFINFO={};
+function updateTropical(){
+ const t=Astronomy.MakeTime(new Date(S.t));
+ if(CIRC.lat!==S.lat)buildCircum();
+ gTrop.matrix.makeRotationAxis(POLE,-precDeg(S.t)*D2R);gTrop.matrixWorldNeedsUpdate=true;
+ const sl=Astronomy.SunPosition(t).elon,ml=Astronomy.EclipticGeoMoon(t).lon;
+ for(const [w,lon] of [['sun',sl],['moon',ml]]){const s=SIGN[w];s.lon=lon;const idx=Math.floor(lon/30)%12;if(s.idx!==idx)setSign(w,idx);
+  const z=ZOD[idx];const html=`${s.sun?'☀':'☾'} ${z[0]} ${z[1]} · ${z[2]} <b>${dm(lon%30)}</b>`;if(s.html!==html){s.html=html;s.lab.el.innerHTML=html;}}
+ // مراجع: ارتفاع/سمت للموقع الحالي
+ const toH=(v,fr)=>{const w=v.clone();if(fr==='TROP')w.applyMatrix4(gTrop.matrix).applyMatrix4(gEQJ.matrix);else if(fr==='EQD')w.applyMatrix4(gEQD.matrix);return altaz(w);};
+ const e=toH(vecRD(0,0),'EQD'),c=toH(TR(0,0,1),'TROP');
+ REFINFO.eq=e;REFINFO.ecl=c;
+ const st=a=>`ارتفاع ${a.alt.toFixed(1)}° · سمت ${a.az.toFixed(0)}°${a.alt<0?' (تحت الأفق)':''}`;
+ refLbl.refEq.el.innerHTML=`<b>γ نقطة الاعتدال الربيعي</b><br>RA 0h · Dec 0° — بداية العدّ<br>${st(e)}`;
+ refLbl.refAz.el.innerHTML=`<b>N نقطة الشمال</b><br>Az 0° — بداية العدّ ↻ (N→E→S→W)<br>ارتفاع 0°`;
+ refLbl.refEcl.el.innerHTML=`<b>♈ 0° الحمل (الاعتدال الربيعي)</b><br>بداية الأبراج الاستوائية — λ=0°<br>${st(c)}`;
+}
+function applyTropLayers(){
+ for(const k of ['sun','moon']){const s=SIGN[k];s.rib.visible=eff(s.key)>0;s.rib.material.uniforms.uOp.value=eff(s.key);}
+ for(const o of CIRC.objs){if(o.userData.circ){o.visible=eff('circum')>0;o.material.uniforms.uOp.value=eff('circum');}}
+ for(const r of REFPT){r.o.visible=eff(r.key)>0;r.o.material.uniforms.uOp.value=Math.min(1,eff(r.key)*1.2);}
+ for(const a of ARR){const e=Math.min(eff('arrows'),eff(a.key));a.o.visible=e>0;a.o.material.uniforms.uOp.value=Math.min(1,e*1.2);}
+}
+
+/* ===== مناطق لا تشرق ولا تغرب (Circumpolar) ===== */
+const CIRC={objs:[],lat:null};
+const circLab=[addLabel('circum','','EQD',new THREE.Vector3(0,0,R),'ref'),addLabel('circum','','EQD',new THREE.Vector3(0,0,R),'ref')];
+function buildCircum(){
+ CIRC.lat=S.lat;for(const o of CIRC.objs){if(o.isFat)removeFat(o);else{if(o.parent)o.parent.remove(o);o.geometry.dispose();}}CIRC.objs=[];
+ const db=90-Math.abs(S.lat),north=S.lat>=0;circLab.forEach(l=>{l.cat='circumOff';});
+ if(db>=89.5)return;
+ [[1,0],[-1,1]].forEach(([sg,i])=>{const never=(sg>0)===north;const color=never?0x4fe39a:0xff5d5d;const dec=sg*db;
+  const ring=[];for(let r=0;r<=360;r+=3)ring.push(vecRD(r,dec).multiplyScalar(R*.987));
+  const c=vecRD(0,sg*90).multiplyScalar(R*.987),pos=[c.x,c.y,c.z];ring.forEach(v=>pos.push(v.x,v.y,v.z));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const ix=[];for(let k=1;k<ring.length;k++)ix.push(0,k,k+1);g.setIndex(ix);
+  const m=new THREE.Mesh(g,ribMat(color));m.frustumCulled=false;m.renderOrder=3;m.userData.circ=1;gEQD.add(m);CIRC.objs.push(m);
+  const f=fatObj(polySeg(ring.slice(0,-1),true),color,6,'circum',1.8,gEQD);f.isFat=true;CIRC.objs.push(f);
+  const l=circLab[i];l.cat='circum';l.v.copy(vecRD(270,sg*(db+(90-db)*.5)).multiplyScalar(R*.99));
+  l.el.style.color=never?'#8dffc6':'#ff9a9a';
+  l.el.innerHTML=never?`<b>منطقة لا تغرب أبدًا</b><br>Circumpolar · δ ${sg>0?'>':'<'} ${(sg*db).toFixed(1)}°`:`<b>منطقة لا تشرق أبدًا</b><br>Never rises · δ ${sg>0?'>':'<'} ${(sg*db).toFixed(1)}°`;});
+}
+function gEQDHolder(){return gEQD;}
+function applyRoot(){
+ if(S.mode==='outside'&&S.skyFixed){const Mi=gEQD.matrix.clone().invert();root.matrix.set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1).multiply(Mi);}else root.matrix.identity();
+ root.matrixWorldNeedsUpdate=true;
+ if(BODY.Sun)sunLight.position.copy(BODY.Sun.w).multiplyScalar(60).applyMatrix4(root.matrix);
+}
 setConLang();setBodyLang();
 
 /* ================= الفلك ================= */
@@ -681,7 +821,7 @@ function updateAstro(){
  const t=Astronomy.MakeTime(new Date(S.t)),obs=OBS();
  frameMat(Astronomy.Rotation_EQJ_HOR(t,obs),t,gEQJ.matrix);gEQJ.matrixWorldNeedsUpdate=true;
  frameMat(Astronomy.Rotation_EQD_HOR(t,obs),t,gEQD.matrix);gEQD.matrixWorldNeedsUpdate=true;
- gEQJ.matrixWorld.copy(gEQJ.matrix);gEQD.matrixWorld.copy(gEQD.matrix);
+ 
  const names=['Sun','Moon',...PLN];
  for(const n of names){const eq=Astronomy.Equator(n,t,obs,false,true);const v=pvec(eq.vec);const w=eqjToHor(v);const alt=Math.asin(clamp(w.y/R,-1,1))*R2D;
   const az=(Math.atan2(w.x,-w.z)*R2D+360)%360;BODY[n]={v,alt,az,w:w.clone().divideScalar(R)};}
@@ -689,7 +829,7 @@ function updateAstro(){
  const sv=BODY.Sun.v.clone().multiplyScalar(R*.985);sunGlow.position.copy(sv);sunDisc.position.copy(sv);
  // القمر
  const mv=BODY.Moon.v;moonObj.position.copy(mv.clone().multiplyScalar(R*.985));
- const mr=R*.985*Math.tan(.2725*D2R*S.bodySize*(1+.0)); // نصف قطر زاوي ≈ 0.27° × المقياس
+ const mr=R*.985*Math.tan(.2725*D2R*S.moonSize); // نصف قطر زاوي ≈ 0.27° × المقياس
  moonObj.scale.setScalar(Math.max(mr,0.05));
  const Nv=new THREE.Vector3(0,-Math.sin(EPS),Math.cos(EPS));Nv.addScaledVector(mv,-Nv.dot(mv)).normalize();
  const uU=mv.clone().negate(),uE=new THREE.Vector3().crossVectors(mv,Nv).normalize();
@@ -703,10 +843,10 @@ function updateAstro(){
  planetGeo.attributes.position.needsUpdate=true;planetGeo.attributes.aSz.needsUpdate=true;
  try{const il=Astronomy.Illumination('Moon',t);moonInfo.frac=il.phase_fraction;moonInfo.mag=il.mag;moonInfo.phase=Astronomy.MoonPhase(t);}catch(e){}
  // ضوء الشمس على كرة الأرض + الغلاف الجوي
- const sd=BODY.Sun.w.clone();sunLight.position.copy(sd.multiplyScalar(60));
  groundMat.uniforms.uSunDir.value.copy(BODY.Sun.w);atmoMat.uniforms.uSunDir.value.copy(BODY.Sun.w);
  const sa=BODY.Sun.alt;const dayF=clamp((sa+10)/16,0,1);groundMat.uniforms.uLight.value=.22+.78*dayF;
  const moonUp=BODY.Moon.alt>0?clamp(BODY.Moon.alt/20,0,1)*moonInfo.frac:0;groundMat.uniforms.uLight.value=Math.max(groundMat.uniforms.uLight.value,.22+.18*moonUp);
+ updateTropical();
  // مسار القمر
  if(!updateAstro.mt||Math.abs(S.t-updateAstro.mt)>6*3600e3||updateAstro.ms!==S.moonSpan)buildMoonPath();
  const dk=day0(S.t)+'|'+S.lat.toFixed(3)+'|'+S.lon.toFixed(3);if(updateAstro.dk!==dk){updateAstro.dk=dk;buildDaily();}
@@ -717,13 +857,13 @@ function updateAstro(){
 }
 function buildMoonPath(){
  updateAstro.mt=S.t;updateAstro.ms=S.moonSpan;
- if(moonPathObj){gEQJ.remove(moonPathObj);moonPathObj.geometry.dispose();}
+ if(moonPathObj){removeFat(moonPathObj);moonPathObj=null;}
  if(moonTickObj){gEQJ.remove(moonTickObj);moonTickObj.geometry.dispose();}
  mpLbl.forEach(o=>{o.el.remove();LBL.splice(LBL.indexOf(o),1);});mpLbl.length=0;
  const span=S.moonSpan,step=3*3600e3,pts=[];
  const t0=S.t-span*86400e3,t1=S.t+span*86400e3;
  for(let tt=t0;tt<=t1;tt+=step){const v=pvec(Astronomy.GeoVector('Moon',Astronomy.MakeTime(new Date(tt)),true));pts.push(v.multiplyScalar(R*.99));}
- const g=new THREE.BufferGeometry().setFromPoints(pts);moonPathObj=new THREE.Line(g,moonPathMat);moonPathObj.frustumCulled=false;moonPathObj.renderOrder=4;gEQJ.add(moonPathObj);
+ moonPathObj=fatObj(polySeg(pts,false),0xffcf6b,4,'moonPath',1.4,gEQJ);
  const tk=[];const fmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit'});
  const mid=day0(S.t)+12*3600e3;
  for(let k=-Math.ceil(span);k<=Math.ceil(span);k++){const tt=mid+k*86400e3;if(tt<t0||tt>t1)continue;const v=pvec(Astronomy.GeoVector('Moon',Astronomy.MakeTime(new Date(tt)),true)).multiplyScalar(R*.99);tk.push(v.x,v.y,v.z);
@@ -736,7 +876,7 @@ function dailyLine(body,col){
  for(let k=0;k<=144;k++){const tt=Astronomy.MakeTime(new Date(m0+k*600e3));const eq=Astronomy.Equator(body,tt,obs,true,true);const h=Astronomy.Horizon(tt,obs,eq.ra,eq.dec,null);
   pts.push(hv(h.azimuth,h.altitude,R*.985));const a=h.altitude>0?1:.22;cols.push(col[0],col[1],col[2],a);}
  const g=new THREE.BufferGeometry().setFromPoints(pts);g.setAttribute('aC',new THREE.Float32BufferAttribute(cols,4));
- const m=sm({uniforms:Object.assign({uOp:{value:1}},U),vertexShader:HEMI+`attribute vec4 aC;varying vec4 vC;varying float vH;void main(){vC=aC;vec4 wp=modelMatrix*vec4(position,1.);vH=hemi(wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+ const m=sm({uniforms:Object.assign({uOp:{value:1}},U),vertexShader:HEMI+`attribute vec4 aC;varying vec4 vC;varying float vH;void main(){vC=aC;vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
   fragmentShader:`uniform float uOp;varying vec4 vC;varying float vH;void main(){gl_FragColor=vec4(vC.rgb,vC.a*uOp*vH);}`});
  const o=new THREE.Line(g,m);o.frustumCulled=false;o.renderOrder=11;return o;
 }
@@ -749,7 +889,7 @@ function setEarthMatrix(){
  const Ee=new THREE.Vector3(-Math.sin(l),Math.cos(l),0),Ne=new THREE.Vector3(-Math.sin(f)*Math.cos(l),-Math.sin(f)*Math.sin(l),Math.cos(f)),Ue=new THREE.Vector3(Math.cos(f)*Math.cos(l),Math.cos(f)*Math.sin(l),Math.sin(f));
  // Q_e أعمدته (Ee,Ne,Ue) ; Q_h أعمدته (1,0,0),(0,0,-1),(0,1,0) ; Rm = Q_h * Q_e^T
  const Qe=new THREE.Matrix4().makeBasis(Ee,Ne,Ue),Qh=new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0));
- earthG.matrix.copy(Qh).multiply(Qe.transpose());earthG.matrixWorldNeedsUpdate=true;
+ const es=S.earthSize;earthG.matrix.copy(Qh).multiply(Qe.transpose()).multiply(new THREE.Matrix4().makeScale(es,es,es));pinTop.position.y=Re*(es-1);if(typeof youLbl!=='undefined')youLbl.v.y=Re*es+8.5;earthG.matrixWorldNeedsUpdate=true;
 }
 
 /* ================= الكاميرا والتحكم ================= */
@@ -821,6 +961,17 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
  p.insertAdjacentHTML('beforeend',`<div class="note">«من الداخل»: أنت في مركز القبة تنظر للسماء. «من الخارج»: ترى الأرض كاملة في المركز والدبوس الأصفر هو موقعك والقرص الأزرق هو مستوى أفقك — قلّل شفافية Landscape لترى كيف يقطع الأفق القبة السماوية.</div>`);
  H3(p,'المشهد الأرضي — Landscape');
  layerRow(p,'landscape');layerRow(p,'atmo');layerRow(p,'cardinal');layerRow(p,'earth');
+ H3(p,'تثبيت المشهد الخارجي — Fixed Frame');
+ seg(p,[['0','🌍 الأرض ثابتة · القبة تدور'],['1','🔮 القبة ثابتة · الأرض تدور']],()=>S.skyFixed?'1':'0',v=>{S.skyFixed=v==='1';if(S.skyFixed){setMode('outside');toast('القبة ثابتة الآن — شغّل الزمن (▶) لترى الأرض تدور بالنسبة للنجوم',3600);}});
+ p.insertAdjacentHTML('beforeend','<div class="note">الخيار الأول: الأفق والأرض ثابتان والسماء تدور (كما نراها). الخيار الثاني: السماء (البللورة) ثابتة والأرض ومعها الأفق تدور — يفيد لفهم سبب شروق وغروب الأجرام.</div>');
+ H3(p,'الأحجام — Sizes');
+ sliderRow(p,'حجم الشمس',1,15,.5,()=>S.sunSize,v=>{S.sunSize=v;},v=>'×'+v);
+ sliderRow(p,'حجم القمر',1,15,.5,()=>S.moonSize,v=>{S.moonSize=v;updateAstro.dirty=true;},v=>'×'+v);
+ sliderRow(p,'حجم الكواكب',1,10,.5,()=>S.bodySize,v=>{S.bodySize=v;},v=>'×'+v);
+ sliderRow(p,'حجم الأرض (خارجي)',.5,5,.1,()=>S.earthSize,v=>{S.earthSize=v;updateAstro.dirty=true;},v=>'×'+v.toFixed(1));
+ H3(p,'ظهور النصف القريب من القبة (منظور خارجي)');
+ sliderRow(p,'النجوم والرسومات',0,100,1,()=>S.nearSky*100,v=>{S.nearSky=v/100;},v=>v+'%');
+ sliderRow(p,'الخطوط والمسارات',0,100,1,()=>S.nearLine*100,v=>{S.nearLine=v/100;},v=>v+'%');
  H3(p,'الكاميرا');
  sliderRow(p,'زاوية الرؤية FOV',6,140,1,()=>S.fov,v=>{S.fov=v;},v=>v+'°','fovS');
  const rb=document.createElement('div');rb.className='fld';rb.innerHTML='<button class="btn" id="btnReset">إعادة ضبط الكاميرا</button><button class="btn" id="btnS">↓ جنوبًا</button><button class="btn" id="btnN">↑ شمالًا</button><button class="btn" id="btnZ">⊙ السمت</button>';p.appendChild(rb);
@@ -839,7 +990,6 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
 (function(){
  const p=tabDiv.obj;H3(p,'الشمس والقمر والكواكب');
  layerRow(p,'sun');layerRow(p,'moon');layerRow(p,'planets');layerRow(p,'bodyLabels');
- sliderRow(p,'حجم الأجرام',1,10,.5,()=>S.bodySize,v=>{S.bodySize=v;updateAstro.dirty=true;},v=>'×'+v);
  const ch=document.createElement('div');ch.className='chips';
  const mk=(n,ar,c)=>{const b=document.createElement('button');b.innerHTML=`<span class="dot" style="background:${c}"></span>${ar}`;b.className=n==='Sun'||n==='Moon'?'':'on';if(PL[n]){b.onclick=()=>{S.planetOn[n]=S.planetOn[n]?0:1;b.classList.toggle('on',!!S.planetOn[n]);};}
   const go=document.createElement('span');go.textContent=' 🎯';go.onclick=e=>{e.stopPropagation();lookAt(n);};b.appendChild(go);if(!PL[n])b.style.pointerEvents='auto';ch.appendChild(b);};
@@ -852,13 +1002,27 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
 })();
 /* ---- تبويب المسارات ---- */
 (function(){
- const p=tabDiv.path;H3(p,'Ecliptic & Paths — المسارات');
+ const p=tabDiv.path;H3(p,'Ecliptic & Moon Path — مسار الشمس والقمر');
  layerRow(p,'ecliptic');layerRow(p,'moonPath');
  sliderRow(p,'مدى مسار القمر (± أيام)',2,28,1,()=>S.moonSpan,v=>{S.moonSpan=v;},v=>'±'+v+' يوم');
  layerRow(p,'sunDaily');layerRow(p,'moonDaily');
- p.insertAdjacentHTML('beforeend',`<div class="note">الإكليبتيك هو الطريق الظاهري للشمس بين النجوم خلال السنة، والكواكب والقمر يسيرون قريبًا منه. مسار القمر الحقيقي مائل ≈5° عنه، والنقاط الصفراء = منتصف كل يوم. «المسار اليومي» هو قوس الشمس/القمر فوق أفقك في اليوم المختار (الجزء الأخفت تحت الأفق).</div>`);
- H3(p,'Grids & Lines — الشبكات والخطوط');
- layerRow(p,'eqGrid');layerRow(p,'equator');layerRow(p,'azGrid');layerRow(p,'meridian');
+ p.insertAdjacentHTML('beforeend','<div class="note">الإكليبتيك: الطريق الظاهري للشمس بين النجوم. مسار القمر الحقيقي مائل ≈5° عنه، والنقاط الصفراء = منتصف كل يوم. «اليومي» = قوس الجرم فوق أفقك في اليوم المختار.</div>');
+ H3(p,'Tropical Zodiac — هايلايت برج الشمس والقمر (قطاع 30°)');
+ layerRow(p,'sunSign');layerRow(p,'moonSign');layerRow(p,'zodiac');
+ p.insertAdjacentHTML('beforeend','<div class="note">البروج الاستوائية (Tropical) تبدأ من نقطة الاعتدال الربيعي الحالية (♈ 0°) لا من كوكبة الحمل، وتُحسب بالتصحيح التسايري للتاريخ المختار. القطاع المضيء الذهبي = برج الشمس، والأزرق = برج القمر.</div>');
+ H3(p,'Grids — الشبكات (استوائية · أفقية · كسوفية)');
+ layerRow(p,'eqGrid');layerRow(p,'azGrid');layerRow(p,'eclGrid');layerRow(p,'equator');layerRow(p,'meridian');
+ const gw=sliderRow(p,'سُمك خطوط الشبكة',1,6,.5,()=>S.gridW,v=>{S.gridW=v;},v=>v+'px','gridWS');
+ seg(p,[['1','وضوح: عادي'],['2','أوضح'],['3','أقصى']],()=>S._gp||'',v=>{S._gp=v;const P={1:[1.2,.35],2:[2.2,.65],3:[3.6,1]}[v];S.gridW=P[0];const r=$('#gridWS');r.value=P[0];r.nextElementSibling.textContent=P[0]+'px';
+  for(const k of ['eqGrid','azGrid','eclGrid']){const L=S.layers[k];L.op=P[1];if(L.ui){L.ui.rg.value=Math.round(P[1]*100);L.ui.pc.textContent=Math.round(P[1]*100)+'%';}}});
+ H3(p,'Circumpolar — منطقة لا تشرق ولا تغرب (على الشبكة الاستوائية)');
+ layerRow(p,'circum');
+ p.insertAdjacentHTML('beforeend','<div class="note">الأخضر: نجوم/أجرام انحرافها δ أكبر من (90° − خط العرض) حول القطب المرئي = لا تغرب أبدًا. الأحمر: حول القطب المقابل = لا تشرق أبدًا. تتغير الحدود تلقائيًا بتغيير الموقع.</div>');
+ H3(p,'Reference — نقطة وخط العدّ المرجعي والأسهم');
+ layerRow(p,'refEq');layerRow(p,'refAz');layerRow(p,'refEcl');layerRow(p,'arrows');
+ sliderRow(p,'سرعة الأسهم',2,60,1,()=>S.arrowSpeed,v=>{S.arrowSpeed=v;},v=>v+'°/ث');
+ sliderRow(p,'حجم الأسهم',.5,3,.1,()=>S.arrowSize,v=>{S.arrowSize=v;},v=>'×'+v.toFixed(1));
+ p.insertAdjacentHTML('beforeend','<div class="note">كل خريطة إحداثيات لها نقطة بداية: الاستوائية γ (RA 0h)، الأفقية الشمال (Az 0°)، الكسوفية ♈ 0°. الأسهم المتحركة تجري من نقطة البداية في اتجاه زيادة العدّ، وتظهر على المراجع المفعّلة فقط، مع ارتفاع وسمت النقطة للموقع الحالي.</div>');
 })();
 showTab('loc');
 
@@ -912,6 +1076,10 @@ function setMode(m){S.mode=m;if(m==='outside'&&!setMode.once){setMode.once=1;}if
 $('#btnMode').onclick=()=>setMode(S.mode==='inside'?'outside':'inside');
 function resetView(){if(S.mode==='inside'){S.az=180;S.alt=28;S.fov=100;const s=$('#fovS');if(s){s.value=100;s.nextElementSibling.textContent='100°';}}else{S.oAz=200;S.oEl=24;S.oDist=500;}}
 $('#btnReset').onclick=resetView;$('#btnS').onclick=()=>{setMode('inside');S.az=180;S.alt=25;};$('#btnN').onclick=()=>{setMode('inside');S.az=0;S.alt=25;};$('#btnZ').onclick=()=>{setMode('inside');S.alt=88;};
+document.querySelectorAll('#rot [data-r]').forEach(b=>{const r=b.dataset.r;const set=v=>{if(r==='l')S.rotAz=v?60:0;if(r==='r')S.rotAz=v?-60:0;if(r==='u')S.rotEl=v?40:0;if(r==='d')S.rotEl=v?-40:0;b.classList.toggle('on',!!v);};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}if(r==='l')S.oAz=(S.oAz+8)%360;if(r==='r')S.oAz=(S.oAz-8+360)%360;set(1);});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(0)));});
+$('#rAuto').onclick=()=>{S.autoRot=!S.autoRot;$('#rAuto').classList.toggle('on',S.autoRot);toast(S.autoRot?'دوران تلقائي 360° — اضغط ⟳ للإيقاف':'تم إيقاف الدوران',1800);};
 const panel=$('#panel');const togglePanel=()=>{panel.classList.toggle('collapsed');$('#top').classList.toggle('full',panel.classList.contains('collapsed'));};
 $('#btnPanel').onclick=togglePanel;$('#grab').onclick=togglePanel;
 if(window.innerWidth<820)panel.classList.remove('collapsed');
@@ -931,7 +1099,11 @@ function infoUpdate(){
  <div><b>طور القمر</b><span class="v" style="direction:rtl">${moonPhaseName(moonInfo.phase)} · ${(moonInfo.frac*100).toFixed(0)}%</span></div>
  <div><b>الزمن النجمي المحلي LST</b><span class="v">${pad(hh)}h ${pad(mm)}m</span></div>
  <div><b>الزهرة / المشتري</b><span class="v">${f(BODY.Venus)} | ${f(BODY.Jupiter)}</span></div>
- <div><b>زحل / المريخ</b><span class="v">${f(BODY.Saturn)} | ${f(BODY.Mars)}</span></div>`;
+ <div><b>زحل / المريخ</b><span class="v">${f(BODY.Saturn)} | ${f(BODY.Mars)}</span></div>
+ <div><b>برج الشمس ☀ (استوائي)</b><span class="v" style="direction:rtl">${ZOD[SIGN.sun.idx]?ZOD[SIGN.sun.idx][0]+' '+ZOD[SIGN.sun.idx][2]+' '+dm(SIGN.sun.lon%30):'--'}</span></div>
+ <div><b>برج القمر ☾ (استوائي)</b><span class="v" style="direction:rtl">${ZOD[SIGN.moon.idx]?ZOD[SIGN.moon.idx][0]+' '+ZOD[SIGN.moon.idx][2]+' '+dm(SIGN.moon.lon%30):'--'}</span></div>
+ <div><b>γ نقطة الاعتدال (ارتفاع/سمت)</b><span class="v">${REFINFO.eq?REFINFO.eq.alt.toFixed(1)+'° / '+REFINFO.eq.az.toFixed(0)+'°':'--'}</span></div>
+ <div><b>لا تغرب / لا تشرق (δ)</b><span class="v">${(90-Math.abs(S.lat)).toFixed(1)>=89.5?'—':(S.lat>=0?'> +':'< −')+(90-Math.abs(S.lat)).toFixed(1)+'° | '+(S.lat>=0?'< −':'> +')+(90-Math.abs(S.lat)).toFixed(1)+'°'}</span></div>`;
 }
 
 /* ================= تطبيق الطبقات + الرسم ================= */
@@ -943,20 +1115,18 @@ function applyLayers(){
  conLinesObj.visible=eff('conLines')>0&&M;conLinesMat.uniforms.uOp.value=eff('conLines');
  starsObj.visible=eff('stars')>0;starsMat.uniforms.uOp.value=eff('stars');starsMat.uniforms.uMagLim.value=S.magLim;starsMat.uniforms.uSize.value=S.starSize;
  mwObj.visible=eff('mw')>0;mwMat.uniforms.uOp.value=eff('mw');
- eclObj.visible=eff('ecliptic')>0;eclObj.material.uniforms.uOp.value=eff('ecliptic');
- eqGridObj.visible=eff('eqGrid')>0;eqGridObj.material.uniforms.uOp.value=eff('eqGrid');
- equatorObj.visible=eff('equator')>0;equatorObj.material.uniforms.uOp.value=eff('equator');
- azGridObj.visible=eff('azGrid')>0;azGridObj.material.uniforms.uOp.value=eff('azGrid');
- meridianObj.visible=eff('meridian')>0;meridianObj.material.uniforms.uOp.value=eff('meridian');
- if(moonPathObj){moonPathObj.visible=eff('moonPath')>0;moonPathMat.uniforms.uOp.value=eff('moonPath');}
  if(moonTickObj){moonTickObj.visible=eff('moonPath')>0;moonTickMat.uniforms.uOp.value=eff('moonPath');}
  if(sunDailyObj){sunDailyObj.visible=eff('sunDaily')>0;sunDailyObj.material.uniforms.uOp.value=eff('sunDaily');}
  if(moonDailyObj){moonDailyObj.visible=eff('moonDaily')>0;moonDailyObj.material.uniforms.uOp.value=eff('moonDaily');}
  groundObj.visible=eff('landscape')>0;groundMat.uniforms.uOp.value=eff('landscape');
  atmoObj.visible=eff('atmo')>0;atmoMat.uniforms.uOp.value=eff('atmo');
  horizonRing.visible=eff('cardinal')>0||eff('landscape')>0;horizonRing.material.uniforms.uOp.value=Math.max(.5*eff('cardinal'),.5*eff('landscape'),.0);
+ RES.set(canvas.clientWidth,canvas.clientHeight);U.uNear.value=S.nearSky;U.uNearL.value=S.nearLine;
+ for(const f of FAT){const e=eff(f.key);f.o.visible=e>0;const u=f.o.material.uniforms;u.uOp.value=Math.min(1,e*1.25);u.uW.value=S.gridW*f.wMul;}
+ applyTropLayers();
+ $('#rot').style.display=out?'flex':'none';
  const so=eff('sun');sunGlow.visible=sunDisc.visible=so>0;
- const sz=S.bodySize;const sd=R*.985;sunGlow.scale.setScalar(2*sd*Math.tan(6.5*D2R*sz*.5*1.0));sunDisc.scale.setScalar(2*sd*Math.tan(1.15*D2R*sz*.5*1.0));
+ const sz=S.sunSize;const sd=R*.985;sunGlow.scale.setScalar(2*sd*Math.tan(6.5*D2R*sz*.5));sunDisc.scale.setScalar(2*sd*Math.tan(1.15*D2R*sz*.5));
  sunGlow.material.opacity=so;sunDisc.material.opacity=so;
  const mo=eff('moon');moonObj.visible=mo>0;moonMat.uniforms.uOp.value=mo;moonGlow.visible=mo>0;moonGlow.material.opacity=mo*.5;moonGlow.scale.setScalar(moonObj.scale.x*5.2);
  const po=eff('planets');planetObj.visible=po>0;planetMat.uniforms.uOp.value=po;planetMat.uniforms.uSize.value=Math.max(.6,Math.sqrt(S.bodySize/3));
@@ -964,7 +1134,7 @@ function applyLayers(){
  earthG.visible=out&&eff('earth')>0;pinG.visible=out&&eff('earth')>0;sunLight.visible=amb.visible=out&&eff('earth')>0;pinG.userData.disc.visible=out&&eff('landscape')>0;
  pinG.userData.disc.material.opacity=.05+.1*eff('landscape');
 }
-const tv=new THREE.Vector3(),tc=new THREE.Vector3();
+const tv=new THREE.Vector3(),tc=new THREE.Vector3();const NEARCATS=new Set(['earth','cardinal','ecliptic','moonPath','zodiac','sunSign','moonSign','eqGrid','eclGrid','azGrid','refEq','refAz','refEcl','bodyLabels']);
 function updateLabels(){
  const W=canvas.clientWidth,H=canvas.clientHeight;const out=S.mode==='outside';
  const lo=eff('landscape');
@@ -977,7 +1147,7 @@ function updateLabels(){
   const g=frameOf[o.frame];tv.copy(o.v).applyMatrix4(g.matrixWorld);
   let f=1;
   if(!out&&tv.y<0)f=1-lo; // تحت الأفق: يخفت بقدر عتامة الأرض
-  if(out){const d=tv.clone().normalize().dot(U.uCamDir.value);if(o.cat!=='earth'&&o.cat!=='cardinal'){f*=d>.1?.0:1;}}
+  if(out){const d=tv.clone().normalize().dot(U.uCamDir.value);if(!NEARCATS.has(o.cat)){f*=d>.1?.0:1;}}
   tc.copy(tv).applyMatrix4(camera.matrixWorldInverse);
   if(tc.z>=-.01){if(o.shown){o.el.style.display='none';o.shown=false;}continue;}
   tv.project(camera);const x=(tv.x*.5+.5)*W,y=(-tv.y*.5+.5)*H;
@@ -991,7 +1161,8 @@ function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.playing){S.t+=dt*S.speed*1000;updateAstro.dirty=true;}
  if(updateAstro.dirty){updateAstro();if(S.playing)syncTimeUI();}
- applyLayers();applyCamera();
+ if(S.mode==='outside'){S.oAz=((S.oAz+(S.rotAz+(S.autoRot?18:0))*dt)%360+360)%360;S.oEl=clamp(S.oEl+S.rotEl*dt,-88,88);}
+ applyRoot();applyLayers();{const ts=performance.now()/1000;for(const a of ARR)if(a.o.visible)a.update(ts);}applyCamera();
  renderer.render(scene,camera);
  scene.updateMatrixWorld();
  updateLabels();
