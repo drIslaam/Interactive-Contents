@@ -403,7 +403,7 @@ const PRESETS=[
 ];
 const S={t:Date.now(),lat:24.7136,lon:46.6753,playing:false,speed:60,mode:'inside',lang:'both',conMaster:true,night:false,
  az:180,alt:28,fov:100,oAz:200,oEl:24,oDist:500,magLim:6.3,starSize:1,bodySize:3,moonSpan:14,
- sunSize:3,moonSize:3,earthSize:1,gridW:1.8,arrowSpeed:14,arrowSize:1,skyFixed:false,nearSky:.12,nearLine:1,rotAz:0,rotEl:0,autoRot:false,planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
+ sunSize:3,moonSize:3,earthSize:1,gridW:1.8,arrowSpeed:14,arrowSize:.15,signStyle:'slice',skyFixed:false,nearSky:.12,nearLine:1,rotAz:0,rotEl:0,autoRot:false,planetOn:{Mercury:1,Venus:1,Mars:1,Jupiter:1,Saturn:1,Uranus:1,Neptune:1},layers:{}};
 const LAYERS={
  landscape:['Landscape — الأرض/المشهد',1,.85],atmo:['Atmosphere — الغلاف الجوي',0,.9],cardinal:['الاتجاهات N E S W',1,.9],
  conArt:['Drawings — رسومات الكوكبات',1,.55],conLines:['Lines — خطوط الكوكبات',1,.65],conLabels:['Labels — أسماء الكوكبات',1,.85],
@@ -544,10 +544,10 @@ function fatMat(color){return sm({uniforms:Object.assign({uCol:{value:new THREE.
  if(c.w<.3||co.w<.3){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec2 s=c.xy/c.w*uRes*.5;vec2 so=co.xy/co.w*uRes*.5;vec2 d=s-so;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);vec2 n=vec2(-d.y,d.x);float hw=uW*.5;
  s+=d*hw+n*aS*hw;gl_Position=vec4(s/(uRes*.5)*c.w,c.z,c.w);}`,
- fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;varying float vS;void main(){float a=smoothstep(1.,.55,abs(vS));gl_FragColor=vec4(uCol,uOp*vH*a);}`});}
+ fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;varying float vS;void main(){float a=smoothstep(1.,.35,abs(vS));gl_FragColor=vec4(uCol,uOp*vH*a);}`});}
 function fatGeo(seg){const n=seg.length/6,P=new Float32Array(n*12),O=new Float32Array(n*12),Sd=new Float32Array(n*4),idx=new Uint32Array(n*6);
  for(let i=0;i<n;i++){const a=[seg[i*6],seg[i*6+1],seg[i*6+2]],b=[seg[i*6+3],seg[i*6+4],seg[i*6+5]];
-  [[a,b,-1],[a,b,1],[b,a,-1],[b,a,1]].forEach((v,k)=>{const o=i*4+k;P.set(v[0],o*3);O.set(v[1],o*3);Sd[o]=v[2];});
+  [[a,b,-1],[a,b,1],[b,a,1],[b,a,-1]].forEach((v,k)=>{const o=i*4+k;P.set(v[0],o*3);O.set(v[1],o*3);Sd[o]=v[2];});
   const q=i*4;idx.set([q,q+1,q+2,q+2,q+1,q+3],i*6);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aO',new THREE.BufferAttribute(O,3));g.setAttribute('aS',new THREE.BufferAttribute(Sd,1));g.setIndex(new THREE.BufferAttribute(idx,1));return g;}
 const FAT=[];
@@ -707,19 +707,24 @@ const TR=(l,b,r)=>eclV(l,b).multiplyScalar(r||R*.985);
  const z=[];for(let k=0;k<12;k++){const p=TR(30*k,-6,R*.988),q=TR(30*k,6,R*.988);z.push(p.x,p.y,p.z,q.x,q.y,q.z);
   addLabel('zodiac',`${ZOD[k][0]} ${ZOD[k][1]}<small style="display:block;text-align:center;direction:rtl">${ZOD[k][2]}</small>`,'TROP',TR(30*k+15,-6.5,R*.99),'zod');}
  fatObj(z,0xffe9a8,3,'zodiac',1.4,gTrop);})();
-const ribMat=c=>sm({uniforms:Object.assign({uCol:{value:new THREE.Color(c)},uOp:{value:1}},U),side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+const ribMat=c=>sm({uniforms:Object.assign({uCol:{value:new THREE.Color(c)},uOp:{value:1},uK:{value:.55}},U),side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  vertexShader:HEMI+`varying float vH;void main(){vec4 wp=modelMatrix*vec4(position,1.);vH=hemiL(wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
- fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vH;void main(){gl_FragColor=vec4(uCol*uOp*vH*.55,1.);}`});
+ fragmentShader:`uniform vec3 uCol;uniform float uOp,uK;varying float vH;void main(){gl_FragColor=vec4(uCol*uOp*vH*uK,1.);}`});
 const SIGN={};
 ['sun','moon'].forEach(w=>{const sun=w==='sun';const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(62*3),3));
  const ix=[];for(let i=0;i<30;i++){const a=i*2;ix.push(a,a+1,a+2,a+2,a+1,a+3);}g.setIndex(ix);
  const rib=new THREE.Mesh(g,ribMat(sun?0xffc94d:0x6fd0ff));rib.frustumCulled=false;rib.renderOrder=3;gTrop.add(rib);
+ const NL=30,NB=60,pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array((NL+1)*(NB+1)*3),3));
+ const six=[];for(let i=0;i<NL;i++)for(let j=0;j<NB;j++){const a=i*(NB+1)+j,b=(i+1)*(NB+1)+j;six.push(a,b,a+1,a+1,b,b+1);}pg.setIndex(six);
+ const sl=new THREE.Mesh(pg,ribMat(sun?0xffc94d:0x6fd0ff));sl.material.uniforms.uK.value=.2;sl.frustumCulled=false;sl.renderOrder=2;gTrop.add(sl);
  const lab=addLabel(sun?'sunSign':'moonSign','','TROP',new THREE.Vector3(0,0,R),'sign');lab.el.style.color=sun?'#ffd873':'#8fdcff';lab.dy=sun?-14:14;
- SIGN[w]={idx:-1,rib,fat:null,lab,w:sun?1.2:2.6,color:sun?0xffc94d:0x6fd0ff,key:sun?'sunSign':'moonSign',sun,lon:0};});
+ SIGN[w]={idx:-1,rib,sl,fat:null,lab,w:sun?1.2:2.6,color:sun?0xffc94d:0x6fd0ff,key:sun?'sunSign':'moonSign',sun,lon:0};});
 function setSign(w,idx){const s=SIGN[w];s.idx=idx;const p=s.rib.geometry.attributes.position;
  for(let i=0;i<=30;i++){const l=idx*30+i,a=TR(l,s.w,R*.986),b=TR(l,-s.w,R*.986);p.setXYZ(i*2,a.x,a.y,a.z);p.setXYZ(i*2+1,b.x,b.y,b.z);}p.needsUpdate=true;
+ {const q=s.sl.geometry.attributes.position;for(let i=0;i<=30;i++)for(let j=0;j<=60;j++){const v=TR(idx*30+i,-90+j*3,R*.984);q.setXYZ(i*61+j,v.x,v.y,v.z);}q.needsUpdate=true;}
+ s.style=S.signStyle;
  if(s.fat)removeFat(s.fat);const seg=[];for(let i=0;i<30;i++){const a=TR(idx*30+i,0,R*.988),b=TR(idx*30+i+1,0,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}
- for(const l of [idx*30,idx*30+30]){const a=TR(l,-8,R*.988),b=TR(l,8,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}
+ for(const l of [idx*30,idx*30+30]){if(S.signStyle==='band'){const a=TR(l,-8,R*.988),b=TR(l,8,R*.988);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}else for(let b=-90;b<90;b+=3){const p=TR(l,b,R*.988),q=TR(l,b+3,R*.988);seg.push(p.x,p.y,p.z,q.x,q.y,q.z);}}
  s.fat=fatObj(seg,s.color,5,s.key,2,gTrop);s.lab.v.copy(TR(idx*30+15,s.sun?5.4:-5.4,R*.99));}
 // نقاط/خطوط المرجع
 const REFPT=[],ARR=[];
@@ -762,7 +767,7 @@ function updateTropical(){
  if(CIRC.lat!==S.lat)buildCircum();
  gTrop.matrix.makeRotationAxis(POLE,-precDeg(S.t)*D2R);gTrop.matrixWorldNeedsUpdate=true;
  const sl=Astronomy.SunPosition(t).elon,ml=Astronomy.EclipticGeoMoon(t).lon;
- for(const [w,lon] of [['sun',sl],['moon',ml]]){const s=SIGN[w];s.lon=lon;const idx=Math.floor(lon/30)%12;if(s.idx!==idx)setSign(w,idx);
+ for(const [w,lon] of [['sun',sl],['moon',ml]]){const s=SIGN[w];s.lon=lon;const idx=Math.floor(lon/30)%12;if(s.idx!==idx||s.style!==S.signStyle)setSign(w,idx);
   const z=ZOD[idx];const html=`${s.sun?'☀':'☾'} ${z[0]} ${z[1]} · ${z[2]} <b>${dm(lon%30)}</b>`;if(s.html!==html){s.html=html;s.lab.el.innerHTML=html;}}
  // مراجع: ارتفاع/سمت للموقع الحالي
  const toH=(v,fr)=>{const w=v.clone();if(fr==='TROP')w.applyMatrix4(gTrop.matrix).applyMatrix4(gEQJ.matrix);else if(fr==='EQD')w.applyMatrix4(gEQD.matrix);return altaz(w);};
@@ -774,7 +779,7 @@ function updateTropical(){
  refLbl.refEcl.el.innerHTML=`<b>♈ 0° الحمل (الاعتدال الربيعي)</b><br>بداية الأبراج الاستوائية — λ=0°<br>${st(c)}`;
 }
 function applyTropLayers(){
- for(const k of ['sun','moon']){const s=SIGN[k];s.rib.visible=eff(s.key)>0;s.rib.material.uniforms.uOp.value=eff(s.key);}
+ for(const k of ['sun','moon']){const s=SIGN[k];const e=eff(s.key);s.rib.visible=e>0&&S.signStyle!=='slice';s.rib.material.uniforms.uOp.value=e;s.sl.visible=e>0&&S.signStyle!=='band';s.sl.material.uniforms.uOp.value=e;}
  for(const o of CIRC.objs){if(o.userData.circ){o.visible=eff('circum')>0;o.material.uniforms.uOp.value=eff('circum');}}
  for(const r of REFPT){r.o.visible=eff(r.key)>0;r.o.material.uniforms.uOp.value=Math.min(1,eff(r.key)*1.2);}
  for(const a of ARR){const e=Math.min(eff('arrows'),eff(a.key));a.o.visible=e>0;a.o.material.uniforms.uOp.value=Math.min(1,e*1.2);}
@@ -1009,7 +1014,8 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
  p.insertAdjacentHTML('beforeend','<div class="note">الإكليبتيك: الطريق الظاهري للشمس بين النجوم. مسار القمر الحقيقي مائل ≈5° عنه، والنقاط الصفراء = منتصف كل يوم. «اليومي» = قوس الجرم فوق أفقك في اليوم المختار.</div>');
  H3(p,'Tropical Zodiac — هايلايت برج الشمس والقمر (قطاع 30°)');
  layerRow(p,'sunSign');layerRow(p,'moonSign');layerRow(p,'zodiac');
- p.insertAdjacentHTML('beforeend','<div class="note">البروج الاستوائية (Tropical) تبدأ من نقطة الاعتدال الربيعي الحالية (♈ 0°) لا من كوكبة الحمل، وتُحسب بالتصحيح التسايري للتاريخ المختار. القطاع المضيء الذهبي = برج الشمس، والأزرق = برج القمر.</div>');
+ seg(p,[['slice','شريحة كاملة (قطب↔قطب)'],['band','شريط ضيق'],['both','الاتنين']],()=>S.signStyle,v=>{S.signStyle=v;updateTropical();});
+ p.insertAdjacentHTML('beforeend','<div class="note">البروج الاستوائية (Tropical) تبدأ من نقطة الاعتدال الربيعي الحالية (♈ 0°) لا من كوكبة الحمل، وتُحسب بالتصحيح التسايري للتاريخ المختار. الشريحة الكاملة تملأ المنطقة بين خطّي حدود البرج (λ=30k و30k+30) من القطب للقطب، الذهبي = برج الشمس والأزرق = برج القمر. أوقف الخيارات من المفاتيح أعلاه.</div>');
  H3(p,'Grids — الشبكات (استوائية · أفقية · كسوفية)');
  layerRow(p,'eqGrid');layerRow(p,'azGrid');layerRow(p,'eclGrid');layerRow(p,'equator');layerRow(p,'meridian');
  const gw=sliderRow(p,'سُمك خطوط الشبكة',1,6,.5,()=>S.gridW,v=>{S.gridW=v;},v=>v+'px','gridWS');
@@ -1021,7 +1027,7 @@ function toggleRow(p,label,get,set){const r=document.createElement('div');r.clas
  H3(p,'Reference — نقطة وخط العدّ المرجعي والأسهم');
  layerRow(p,'refEq');layerRow(p,'refAz');layerRow(p,'refEcl');layerRow(p,'arrows');
  sliderRow(p,'سرعة الأسهم',2,60,1,()=>S.arrowSpeed,v=>{S.arrowSpeed=v;},v=>v+'°/ث');
- sliderRow(p,'حجم الأسهم',.5,3,.1,()=>S.arrowSize,v=>{S.arrowSize=v;},v=>'×'+v.toFixed(1));
+ sliderRow(p,'حجم الأسهم',.05,1,.05,()=>S.arrowSize,v=>{S.arrowSize=v;},v=>'×'+v.toFixed(2));
  p.insertAdjacentHTML('beforeend','<div class="note">كل خريطة إحداثيات لها نقطة بداية: الاستوائية γ (RA 0h)، الأفقية الشمال (Az 0°)، الكسوفية ♈ 0°. الأسهم المتحركة تجري من نقطة البداية في اتجاه زيادة العدّ، وتظهر على المراجع المفعّلة فقط، مع ارتفاع وسمت النقطة للموقع الحالي.</div>');
 })();
 showTab('loc');
